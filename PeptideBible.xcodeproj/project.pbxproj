@@ -16,6 +16,7 @@
 		129655D39C78712418CEB48E /* Peptide.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5808ED0920452CC38D65464 /* Peptide.swift */; };
 		13D41E369B0653E59CE423E3 /* PeptideBibleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C57330F246864EE7414465 /* PeptideBibleApp.swift */; };
 		144A7353F4D1CA58A6734ADE /* KnowledgeLevelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4409BB2C7AF6490B2561D64 /* KnowledgeLevelView.swift */; };
+		155D67B7494392A3C2291C8A /* HomeView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 222D657AE39677C651135279 /* HomeView.swift.bak */; };
 		16F113F9E06F34760EEC983D /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE586484BB7AFCBF9F69DAF /* WelcomeView.swift */; };
 		1E386EA2A63C7144946ACF10 /* GoalSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9549BABA98463450BF0DFA0 /* GoalSearchView.swift */; };
 		21E03D42B821495E6D97B681 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A457957D4168B1886CEB80 /* HomeView.swift */; };
@@ -135,6 +136,7 @@
 		10726E8157BEAEE21DC69F62 /* hero_welcome.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_welcome.png; sourceTree = "<group>"; };
 		13D3A411A5A93E7D878F0F0C /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		143DDE9BF44F510685561EDC /* SecretLabSectionPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretLabSectionPreviewView.swift; sourceTree = "<group>"; };
+		222D657AE39677C651135279 /* HomeView.swift.bak */ = {isa = PBXFileReference; path = HomeView.swift.bak; sourceTree = "<group>"; };
 		24259A21CD311E8565F97924 /* SubscriptionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionServiceTests.swift; sourceTree = "<group>"; };
 		26EABDB98E7104ADDE0F0789 /* EvidencePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvidencePreviewView.swift; sourceTree = "<group>"; };
 		27A5AA545F1F45FE3B68987F /* hero_journey.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_journey.png; sourceTree = "<group>"; };
@@ -338,6 +340,7 @@
 			isa = PBXGroup;
 			children = (
 				04A457957D4168B1886CEB80 /* HomeView.swift */,
+				222D657AE39677C651135279 /* HomeView.swift.bak */,
 				F98E5846AFDD9E5A65E81789 /* TrendingPeptidesView.swift */,
 			);
 			path = Home;
@@ -632,6 +635,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5A9A4E455FE719BC09697330 /* Assets.xcassets in Resources */,
+				155D67B7494392A3C2291C8A /* HomeView.swift.bak in Resources */,
 				D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */,
 				3B129E390DB9D56B330C047B /* app_icon_1024.png in Resources */,
 				302D9438F2180B3F0630D2CD /* hero_bible.png in Resources */,

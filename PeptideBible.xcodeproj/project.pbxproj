@@ -103,8 +103,10 @@
 		BE134C6013A0A4666B6D59B1 /* PBButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED6F90ABD32B0DEE4B16F31 /* PBButton.swift */; };
 		BED6A589365B175DB55C3216 /* SecretLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD22BEEE416C4FE7C8A08ABE /* SecretLabView.swift */; };
 		BF04F130C851F6A563BC201B /* InjectionSiteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440BC6470B47DB1A7437B29F /* InjectionSiteMapView.swift */; };
+		C22C383A1B06AB23261382AC /* NewsArticleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 213CE08F59ECCE2A2D5B9DAD /* NewsArticleDetailView.swift */; };
 		C651D96D29D5A5ED0918AD14 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 2D3426A46C9A7D221BAD9536 /* RevenueCat */; };
 		C67CD1B7CF90513C89B837C2 /* MoleculeAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785A73D7D3D01CD92EEEF62B /* MoleculeAnimationView.swift */; };
+		CDD1EF413AC57F0547F5C631 /* NewsFeedView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 74CB38A4714A42C5226B6F85 /* NewsFeedView.swift.bak */; };
 		D001A3EF932CB7835E134D4E /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7CBF5D0A4CBD43AEB1FC28 /* SupabaseService.swift */; };
 		D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 288A146DF715238B4A213D6B /* PeptideDetailView.swift.bak */; };
 		DAAC839E894864089DD35870 /* JourneyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA6DB8846D1468EA88A76F79 /* JourneyHomeView.swift */; };
@@ -145,6 +147,7 @@
 		10726E8157BEAEE21DC69F62 /* hero_welcome.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_welcome.png; sourceTree = "<group>"; };
 		13D3A411A5A93E7D878F0F0C /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		143DDE9BF44F510685561EDC /* SecretLabSectionPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretLabSectionPreviewView.swift; sourceTree = "<group>"; };
+		213CE08F59ECCE2A2D5B9DAD /* NewsArticleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsArticleDetailView.swift; sourceTree = "<group>"; };
 		222D657AE39677C651135279 /* HomeView.swift.bak */ = {isa = PBXFileReference; path = HomeView.swift.bak; sourceTree = "<group>"; };
 		24259A21CD311E8565F97924 /* SubscriptionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionServiceTests.swift; sourceTree = "<group>"; };
 		26EABDB98E7104ADDE0F0789 /* EvidencePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvidencePreviewView.swift; sourceTree = "<group>"; };
@@ -184,6 +187,7 @@
 		6C9D0999B2E3F04708A9990E /* NewsFeedViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsFeedViewModelTests.swift; sourceTree = "<group>"; };
 		6FDD2070AA185FD5AF5B1463 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
 		703E61BDFAE97CD63CE5F841 /* CalendarHeatMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHeatMapView.swift; sourceTree = "<group>"; };
+		74CB38A4714A42C5226B6F85 /* NewsFeedView.swift.bak */ = {isa = PBXFileReference; path = NewsFeedView.swift.bak; sourceTree = "<group>"; };
 		7572E0CF65EF1942A66010BA /* app_icon_1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon_1024.png; sourceTree = "<group>"; };
 		77589F901751A06344F10EFE /* ShareableCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareableCardView.swift; sourceTree = "<group>"; };
 		785A73D7D3D01CD92EEEF62B /* MoleculeAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoleculeAnimationView.swift; sourceTree = "<group>"; };
@@ -553,7 +557,9 @@
 		F25EFB65903D7620BDDBE23C /* News */ = {
 			isa = PBXGroup;
 			children = (
+				213CE08F59ECCE2A2D5B9DAD /* NewsArticleDetailView.swift */,
 				7FBAC7429BC68B537875CB2C /* NewsFeedView.swift */,
+				74CB38A4714A42C5226B6F85 /* NewsFeedView.swift.bak */,
 			);
 			path = News;
 			sourceTree = "<group>";
@@ -659,6 +665,7 @@
 				23EE7B39E69C39D6BD33A9DC /* GoalSearchView.swift.bak in Resources */,
 				155D67B7494392A3C2291C8A /* HomeView.swift.bak in Resources */,
 				984DFEC6773C0A8EB4B933E7 /* JourneyHomeView.swift.bak in Resources */,
+				CDD1EF413AC57F0547F5C631 /* NewsFeedView.swift.bak in Resources */,
 				5EE03F1F4676B2DB518E45B2 /* PaywallView.swift.bak in Resources */,
 				D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */,
 				91159EB8A6E7A25A653ECC2D /* PeptideListView.swift.bak in Resources */,
@@ -716,6 +723,7 @@
 				450239678842D4BFDC8AE1A1 /* MetricsView.swift in Sources */,
 				C67CD1B7CF90513C89B837C2 /* MoleculeAnimationView.swift in Sources */,
 				F40ABEA5F27DE42AD2ECDC16 /* MyStackView.swift in Sources */,
+				C22C383A1B06AB23261382AC /* NewsArticleDetailView.swift in Sources */,
 				A2B2607D288EAC23A7C82115 /* NewsFeedView.swift in Sources */,
 				3C553AE980E3E44CB30B9FF1 /* NewsFeedViewModel.swift in Sources */,
 				5FD2744223BA3E0EE5EBAAEF /* NotificationPermissionView.swift in Sources */,

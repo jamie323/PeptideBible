@@ -1,109 +1,177 @@
 import SwiftUI
 
+// MARK: - CurrentUsageView (redesign v1, step 04)
+// Implements `S04Usage` from Onboarding.jsx — pill chip row + "None yet"
+// dashed pill + privacy callout.
+
 struct CurrentUsageView: View {
     @Binding var selectedPeptides: Set<String>
+    var onNext: () -> Void = {}
+    var onBack: () -> Void = {}
 
-    private let popularPeptides = [
-        "BPC-157", "Semaglutide", "Tirzepatide", "GHK-Cu",
-        "TB-500", "Ipamorelin", "PT-141", "Selank"
+    private let pool = [
+        "BPC-157", "Semaglutide", "Tirzepatide", "GHK-Cu", "TB-500",
+        "CJC-1295", "Ipamorelin", "PT-141", "Epithalon", "Melanotan II",
+        "Selank", "Semax", "AOD-9604", "DSIP", "Thymosin Alpha-1"
     ]
 
+    private let noneKey = "__none__"
+
+    private var noneSelected: Bool { selectedPeptides.contains(noneKey) }
+
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: PBSpacing.sm) {
-                Text("Any in your routine?")
-                    .font(PBFont.sectionTitle)
-                    .foregroundStyle(PBColors.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, PBSpacing.lg)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            PBOnboardingChrome(step: 4, total: 11, label: "Usage", onBack: onBack, onSkip: onNext)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Any peptides in\nyour routine?")
+                        .font(PBType.sans(30, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundColor(PB.Text.primary)
+                        .lineSpacing(1)
+                    Text("Select anything you're researching, using, or have tried.")
+                        .font(PBType.sans(14.5))
+                        .foregroundColor(PB.Text.secondary)
+                        .lineSpacing(2)
 
-                Text("Pick current or past use.")
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, PBSpacing.lg)
-            }
-            .padding(.top, PBSpacing.xxl)
-
-            FlowLayout(spacing: PBSpacing.sm) {
-                ForEach(popularPeptides, id: \.self) { peptide in
-                    Button {
-                        selectedPeptides = CurrentUsageSelection.toggled(peptide, in: selectedPeptides)
-                    } label: {
-                        Text(peptide)
-                            .font(PBFont.labelSmall)
-                            .padding(.horizontal, PBSpacing.md)
-                            .padding(.vertical, PBSpacing.sm + 2)
-                            .background(selectedPeptides.contains(peptide) ? PBColors.cardDarkElevated : PBColors.cardDark)
-                            .foregroundStyle(selectedPeptides.contains(peptide) ? PBColors.textPrimary : PBColors.textSecondary)
-                            .clipShape(Capsule())
-                            .overlay(
-                                Capsule()
-                                    .stroke(selectedPeptides.contains(peptide) ? PBColors.neonCyan : Color.white.opacity(0.08), lineWidth: 1.5)
-                            )
-                    }
+                    chipsWrap.padding(.top, 16)
+                    privacyCallout.padding(.top, 20)
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 120)
+            }
+            .scrollIndicators(.hidden)
+            PBOnboardingCTABar(primary: "Continue", onPrimary: onNext)
+        }
+    }
 
-                Button {
-                    selectedPeptides = CurrentUsageSelection.noneYet(from: selectedPeptides)
-                } label: {
-                    Text("None yet")
-                        .font(PBFont.labelSmall)
-                        .padding(.horizontal, PBSpacing.md)
-                        .padding(.vertical, PBSpacing.sm + 2)
-                        .background(selectedPeptides.isEmpty ? PBColors.cardDarkElevated : PBColors.cardDark)
-                        .foregroundStyle(selectedPeptides.isEmpty ? PBColors.textPrimary : PBColors.textSecondary)
-                        .clipShape(Capsule())
+    private var chipsWrap: some View {
+        FlexibleWrap(items: pool + ["— None yet"], spacing: 8) { label in
+            if label == "— None yet" {
+                noneChip
+            } else {
+                peptideChip(label)
+            }
+        }
+    }
+
+    private func peptideChip(_ name: String) -> some View {
+        let isOn = selectedPeptides.contains(name) && !noneSelected
+        return Button {
+            if noneSelected { selectedPeptides.remove(noneKey) }
+            if selectedPeptides.contains(name) {
+                selectedPeptides.remove(name)
+            } else {
+                selectedPeptides.insert(name)
+            }
+        } label: {
+            Text(name)
+                .font(PBType.sans(13, weight: isOn ? .semibold : .medium))
+                .foregroundColor(isOn ? PB.Surface.bg0 : PB.Text.primary)
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(
+                    Capsule()
+                        .fill(isOn ? PB.Accent.a500 : PB.Surface.bg3)
                         .overlay(
-                            Capsule()
-                                .stroke(selectedPeptides.isEmpty ? PBColors.neonCyan : Color.white.opacity(0.08), lineWidth: 1.5)
+                            Capsule().stroke(isOn ? Color.clear : PB.Hairline.regular, lineWidth: 1)
                         )
-                }
+                )
+                .opacity(noneSelected ? 0.35 : 1)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var noneChip: some View {
+        Button {
+            if noneSelected {
+                selectedPeptides.remove(noneKey)
+            } else {
+                selectedPeptides.removeAll()
+                selectedPeptides.insert(noneKey)
             }
-            .padding(.horizontal)
-            .padding(.top, PBSpacing.lg)
-            .padding(.bottom, PBSpacing.xxl)
+        } label: {
+            Text("— None yet")
+                .font(PBType.sans(13, weight: .medium))
+                .foregroundColor(noneSelected ? PB.Text.primary : PB.Text.tertiary)
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(
+                    Capsule()
+                        .fill(noneSelected ? PB.Surface.bg4 : Color.clear)
+                        .overlay(
+                            Capsule().strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                                .foregroundColor(noneSelected ? PB.Hairline.stronger : PB.Hairline.regular)
+                        )
+                )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var privacyCallout: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "shield")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(PB.Accent.a300)
+                .padding(.top, 2)
+            Text("Your selections stay on-device. We use them only to prioritise profiles in your library.")
+                .font(PBType.sans(12))
+                .foregroundColor(PB.Text.secondary)
+                .lineSpacing(2)
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Accent.bg)
+                .overlay(
+                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                        .stroke(PB.Accent.a500.opacity(0.25), lineWidth: 1)
+                )
+        )
+    }
+}
+
+// MARK: - FlexibleWrap (tiny flex-wrap for chip rows)
+
+struct FlexibleWrap<Item: Hashable, Content: View>: View {
+    let items: [Item]
+    var spacing: CGFloat = 8
+    @ViewBuilder let content: (Item) -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            wrapBody(totalWidth: geo.size.width)
+        }
+        .frame(minHeight: 100)
+    }
+
+    private func wrapBody(totalWidth: CGFloat) -> some View {
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowH: CGFloat = 0
+        return ZStack(alignment: .topLeading) {
+            ForEach(items, id: \.self) { item in
+                content(item)
+                    .alignmentGuide(.leading) { d in
+                        if x + d.width > totalWidth {
+                            x = 0
+                            y += rowH + spacing
+                            rowH = 0
+                        }
+                        let result = x
+                        x += d.width + spacing
+                        rowH = max(rowH, d.height)
+                        return -result
+                    }
+                    .alignmentGuide(.top) { _ in -y }
+            }
         }
     }
 }
 
-// MARK: - Flow Layout
-
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let result = arrange(proposal: proposal, subviews: subviews)
-        return result.size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = arrange(proposal: proposal, subviews: subviews)
-        for (index, position) in result.positions.enumerated() {
-            subviews[index].place(at: CGPoint(x: bounds.minX + position.x, y: bounds.minY + position.y), proposal: .unspecified)
-        }
-    }
-
-    private func arrange(proposal: ProposedViewSize, subviews: Subviews) -> (positions: [CGPoint], size: CGSize) {
-        let maxWidth = proposal.width ?? .infinity
-        var positions: [CGPoint] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > maxWidth, x > 0 {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            positions.append(CGPoint(x: x, y: y))
-            rowHeight = max(rowHeight, size.height)
-            x += size.width + spacing
-        }
-
-        return (positions, CGSize(width: maxWidth, height: y + rowHeight))
-    }
+#Preview {
+    CurrentUsageView(selectedPeptides: .constant(["BPC-157", "Semaglutide"]))
+        .background(PB.Surface.bg1)
+        .preferredColorScheme(.dark)
 }

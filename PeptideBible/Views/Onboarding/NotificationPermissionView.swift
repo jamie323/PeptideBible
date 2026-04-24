@@ -1,172 +1,170 @@
 import SwiftUI
-import UIKit
+
+// MARK: - NotificationPermissionView (redesign v1, step 10)
+// Implements `S10Notifications` — 5-item notification preference list with
+// toggles + Enable / Maybe-later CTAs. Real permission prompt handled via
+// NotificationService when the user taps Enable.
 
 struct NotificationPermissionView: View {
-    let onComplete: () -> Void
-
+    var onNext: () -> Void = {}
+    var onBack: () -> Void = {}
     @Environment(\.openURL) private var openURL
     @State private var permissionState: NotificationPermissionStepState = .readyToAsk
-    @State private var isCheckingStatus = true
+    @State private var toggles: [Bool] = [true, true, true, true, false]
+
+    private struct PrefItem: Identifiable {
+        let id = UUID()
+        let name: String
+        let sub: String
+        let icon: String
+    }
+
+    private var items: [PrefItem] { [
+        PrefItem(name: "Evidence updates", sub: "New studies on peptides you follow", icon: "doc.text.magnifyingglass"),
+        PrefItem(name: "Ranking changes", sub: "When your tracked peptides move", icon: "chart.line.uptrend.xyaxis"),
+        PrefItem(name: "Pipeline alerts", sub: "Phase transitions on watchlist items", icon: "flask"),
+        PrefItem(name: "Dose reminders", sub: "Scheduled doses, never miss a day", icon: "syringe"),
+        PrefItem(name: "Supply alerts", sub: "When your vials are running low", icon: "pill")
+    ] }
 
     var body: some View {
-        VStack(spacing: PBSpacing.xl) {
-            Spacer()
+        VStack(spacing: 0) {
+            PBOnboardingChrome(step: 10, total: 11, label: "Notifications", onBack: onBack, onSkip: onNext)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Image(systemName: "bell")
+                        .font(.system(size: 22))
+                        .foregroundColor(PB.Accent.a300)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(PB.Accent.bg)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .stroke(PB.Accent.a500.opacity(0.30), lineWidth: 1)
+                                )
+                        )
+                        .padding(.bottom, 8)
 
-            Image(systemName: "bell.badge.fill")
-                .font(.system(size: 60))
-                .foregroundStyle(PBColors.electricBlue)
+                    Text("Stay in the loop.")
+                        .font(PBType.sans(30, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundColor(PB.Text.primary)
+                    Text("Turn on notifications for what's worth interrupting for.")
+                        .font(PBType.sans(14.5))
+                        .foregroundColor(PB.Text.secondary)
+                        .lineSpacing(2)
 
-            VStack(spacing: PBSpacing.sm) {
-                Text("Stay in the Loop")
-                    .font(PBFont.screenTitle)
-                    .foregroundStyle(PBColors.textPrimary)
-
-                Text("Get notified about what matters to you")
-                    .font(PBFont.bodyMedium)
-                    .foregroundStyle(PBColors.textSecondary)
-            }
-
-            VStack(alignment: .leading, spacing: PBSpacing.md) {
-                NotificationOption(icon: "chart.line.uptrend.xyaxis", text: "Peptide ranking changes", detail: "When your tracked peptides move up or down")
-                NotificationOption(icon: "doc.text.magnifyingglass", text: "New research & evidence", detail: "Fresh studies and clinical trial results")
-                NotificationOption(icon: "flask.fill", text: "Emerging research updates", detail: "New compounds and pipeline watch summaries")
-                NotificationOption(icon: "syringe.fill", text: "Dose reminders", detail: "Never miss your scheduled peptides")
-                NotificationOption(icon: "exclamationmark.triangle", text: "Supply alerts", detail: "When your vials are running low")
-            }
-            .padding(.horizontal)
-
-            VStack(spacing: PBSpacing.md) {
-                if isCheckingStatus {
-                    ProgressView()
-                        .tint(PBColors.electricBlue)
-                } else {
-                    primaryActionButton
-
-                    secondaryAction
-
-                    helperCopy
+                    VStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { idx, item in
+                            prefRow(item: item, isOn: toggles[idx], isLast: idx == items.count - 1) {
+                                toggles[idx].toggle()
+                            }
+                        }
+                    }
+                    .padding(.top, 22)
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 130)
             }
-            .padding(.horizontal, PBSpacing.xl)
+            .scrollIndicators(.hidden)
 
-            Spacer()
+            PBOnboardingCTABar(
+                primary: primaryTitle,
+                secondary: secondaryTitle,
+                onPrimary: { Task { await handlePrimary() } },
+                onSecondary: { onNext() }
+            )
         }
-        .task {
-            await refreshPermissionState()
-        }
+        .task { await refresh() }
     }
 
-    private var primaryActionButton: some View {
-        Button {
-            Task {
-                await handlePrimaryAction()
-            }
-        } label: {
-            Text(primaryButtonTitle)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(PBPrimaryButtonStyle())
-        .disabled(permissionState == .requesting)
-    }
-
-    @ViewBuilder
-    private var secondaryAction: some View {
+    private var primaryTitle: String {
         switch permissionState {
-        case .readyToAsk:
-            Button("Maybe Later", action: onComplete)
-                .foregroundStyle(PBColors.textMuted)
-                .font(PBFont.bodySmall)
-        case .denied:
-            Button("Open Settings") {
-                guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else { return }
-                openURL(settingsURL)
-            }
-            .foregroundStyle(PBColors.electricBlue)
-            .font(PBFont.bodySmall)
-        case .authorized, .requesting:
-            EmptyView()
+        case .readyToAsk, .requesting: "Enable Notifications"
+        case .authorized:              "Continue"
+        case .denied:                  "Open Settings"
         }
     }
 
-    @ViewBuilder
-    private var helperCopy: some View {
-        switch permissionState {
-        case .authorized:
-            Text("Notifications are enabled. You can change this any time in Settings.")
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.bioGreen)
-                .multilineTextAlignment(.center)
-        case .denied:
-            Text("Notifications are currently off. You can continue now and enable them later in Settings.")
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.textSecondary)
-                .multilineTextAlignment(.center)
-        case .requesting:
-            Text("Waiting for your notification preference…")
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.textSecondary)
-                .multilineTextAlignment(.center)
-        case .readyToAsk:
-            EmptyView()
-        }
+    private var secondaryTitle: String? {
+        permissionState == .readyToAsk ? "Maybe later" : nil
     }
 
-    private var primaryButtonTitle: String {
-        switch permissionState {
-        case .readyToAsk:
-            "Enable Notifications"
-        case .requesting:
-            "Checking…"
-        case .authorized, .denied:
-            "Continue"
-        }
-    }
-
-    private func refreshPermissionState() async {
-        isCheckingStatus = true
+    private func refresh() async {
         let status = await NotificationService.shared.checkPermission()
         permissionState = NotificationPermissionStepState(status: status)
-        isCheckingStatus = false
     }
 
-    private func handlePrimaryAction() async {
+    private func handlePrimary() async {
         switch permissionState {
         case .readyToAsk:
             permissionState = .requesting
             let granted = await NotificationService.shared.requestPermission()
             if granted {
                 permissionState = .authorized
+                onNext()
             } else {
-                let status = await NotificationService.shared.checkPermission()
-                permissionState = NotificationPermissionStepState(status: status)
+                await refresh()
             }
-        case .authorized, .denied:
-            onComplete()
+        case .authorized:
+            onNext()
+        case .denied:
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         case .requesting:
             break
         }
     }
-}
 
-struct NotificationOption: View {
-    let icon: String
-    let text: String
-    let detail: String
-
-    var body: some View {
-        HStack(spacing: PBSpacing.md) {
-            Image(systemName: icon)
-                .foregroundStyle(PBColors.electricBlue)
-                .frame(width: 24)
-
+    private func prefRow(item: PrefItem, isOn: Bool, isLast: Bool, toggle: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: item.icon)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(PB.Accent.a300)
+                .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(text)
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textPrimary)
-                Text(detail)
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textSecondary)
+                Text(item.name)
+                    .font(PBType.sans(14, weight: .semibold))
+                    .foregroundColor(PB.Text.primary)
+                Text(item.sub)
+                    .font(PBType.sans(12))
+                    .foregroundColor(PB.Text.tertiary)
             }
+            Spacer()
+            pillToggle(on: isOn, action: toggle)
+        }
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            if !isLast { Rectangle().fill(PB.Hairline.regular).frame(height: 1) }
         }
     }
+
+    private func pillToggle(on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ZStack(alignment: on ? .trailing : .leading) {
+                Capsule()
+                    .fill(on ? PB.Accent.a500 : Color.white.opacity(0.08))
+                    .frame(width: 40, height: 24)
+                    .overlay(
+                        Capsule().stroke(
+                            on ? Color.clear : PB.Hairline.stronger,
+                            lineWidth: 1
+                        )
+                    )
+                Circle()
+                    .fill(on ? PB.Surface.bg0 : PB.Text.secondary)
+                    .frame(width: 18, height: 18)
+                    .padding(.horizontal, 3)
+            }
+        }
+        .buttonStyle(.plain)
+        .animation(.easeOut(duration: 0.18), value: on)
+    }
+}
+
+#Preview {
+    NotificationPermissionView()
+        .background(PB.Surface.bg1)
+        .preferredColorScheme(.dark)
 }

@@ -72,10 +72,10 @@ struct ContentView: View {
             RetatrutideTeaser()
                 .background(PBColors.deepSpaceNavy)
         case .onboardingNotifications:
-            NotificationPermissionView(onComplete: {})
+            NotificationPermissionView()
                 .background(PBColors.deepSpaceNavy)
         case .onboardingGetStarted:
-            GetStartedView(onComplete: {})
+            GetStartedView()
                 .background(PBColors.deepSpaceNavy)
         case .home, .encyclopedia, .journey, .secretLab, .goalSearch:
             MainTabView(selectedTab: $selectedTab)

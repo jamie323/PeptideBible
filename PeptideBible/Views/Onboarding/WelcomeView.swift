@@ -1,169 +1,86 @@
 import SwiftUI
 
+// MARK: - WelcomeView (redesign v1, step 01)
+// Implements `S01Welcome` from Onboarding.jsx — quiet research monogram,
+// evidence-orbit dots, balanced title, three status badges.
+
 struct WelcomeView: View {
-    @State private var showBook = false
-    @State private var showTitle = false
-    @State private var showTagline = false
-    @State private var showBadges = false
-    @State private var titleShimmer = false
+    var onNext: () -> Void = {}
 
     var body: some View {
-        ZStack {
-            HeroBackgroundView(imageAsset: "HeroWelcome")
-            LinearGradient(
-                colors: [
-                    PBColors.deepSpaceNavy.opacity(0.1),
-                    PBColors.deepSpaceNavy.opacity(0.45),
-                    PBColors.deepSpaceNavy.opacity(0.92)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            VStack(spacing: PBSpacing.xl) {
-                Spacer(minLength: PBSpacing.xxl)
-
-                // Glowing emblem
-                ZStack {
-                    Circle()
-                        .stroke(
-                            AngularGradient(
-                                colors: [
-                                    PBColors.bibleMagenta,
-                                    PBColors.electricBlue,
-                                    PBColors.neonCyan,
-                                    PBColors.moltenGold,
-                                    PBColors.bibleMagenta
-                                ],
-                                center: .center
-                            ),
-                            lineWidth: 3
-                        )
-                        .frame(width: 180, height: 180)
-                        .rotationEffect(.degrees(titleShimmer ? 360 : 0))
-                        .animation(.linear(duration: 14).repeatForever(autoreverses: false), value: titleShimmer)
-
-                    Circle()
-                        .fill(PBColors.deepSpaceNavy.opacity(0.6))
-                        .frame(width: 160, height: 160)
-                        .overlay(
-                            Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [PBColors.electricBlue.opacity(0.4), .clear],
-                                        center: .center,
-                                        startRadius: 0,
-                                        endRadius: 80
-                                    )
-                                )
-                        )
-
-                    Image(systemName: "book.closed.fill")
-                        .font(.system(size: 72, weight: .bold))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [PBColors.moltenGold, PBColors.goldShimmer],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                        .shadow(color: PBColors.moltenGold.opacity(0.8), radius: 24)
-                }
-                .scaleEffect(showBook ? 1 : 0.4)
-                .opacity(showBook ? 1 : 0)
-
-                VStack(spacing: PBSpacing.md) {
-                    VStack(spacing: PBSpacing.md) {
-                        Text("THE")
-                            .font(PBFont.rounded(28, weight: .heavy))
-                            .tracking(8)
-                            .foregroundStyle(PBColors.moltenGold)
-                            .opacity(showTitle ? 1 : 0)
-
-                        Text("Peptide Bible")
-                            .font(.system(size: 52, weight: .heavy, design: .rounded))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white,
-                                        PBColors.neonCyan,
-                                        Color.white,
-                                        PBColors.neonCyan
-                                    ],
-                                    startPoint: titleShimmer ? .leading : .trailing,
-                                    endPoint: titleShimmer ? .trailing : .leading
-                                )
-                            )
-                            .shadow(color: PBColors.electricBlue.opacity(0.7), radius: 16)
-                            .shadow(color: .black.opacity(0.6), radius: 8, y: 4)
-                            .multilineTextAlignment(.center)
-                            .opacity(showTitle ? 1 : 0)
-                            .scaleEffect(showTitle ? 1 : 0.7)
-
-                        Text("Learn the basics. Track your routine. Watch the frontier.")
-                            .font(PBFont.bodySmall)
-                            .foregroundStyle(PBColors.textSecondary.opacity(0.92))
-                            .multilineTextAlignment(.center)
-                            .padding(.top, PBSpacing.xs)
-                            .opacity(showTagline ? 1 : 0)
-                    }
-
-                    FlowRow(spacing: PBSpacing.sm) {
-                        BadgePill(icon: "book.fill", text: "Learn", color: PBColors.bibleViolet)
-                        BadgePill(icon: "heart.text.clipboard.fill", text: "Track", color: PBColors.journeyEmerald)
-                        BadgePill(icon: "flask.fill", text: "Watch", color: PBColors.moltenGold)
-                    }
-                    .opacity(showBadges ? 1 : 0)
-                    .offset(y: showBadges ? 0 : 20)
-                }
-                .padding(.horizontal, PBSpacing.lg)
-                .padding(.vertical, PBSpacing.lg)
-                .background(PBColors.deepSpaceNavy.opacity(0.45))
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
-                .overlay(
-                    RoundedRectangle(cornerRadius: PBRadius.xl)
-                        .stroke(Color.white.opacity(0.08), lineWidth: 1)
-                )
-                .padding(.horizontal, PBSpacing.md)
-
-                Spacer()
-            }
-            .padding(.horizontal, PBSpacing.md)
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.8, dampingFraction: 0.6).delay(0.1)) { showBook = true }
-            withAnimation(.spring(response: 0.8, dampingFraction: 0.75).delay(0.5)) { showTitle = true }
-            withAnimation(.easeOut(duration: 0.6).delay(1.0)) { showTagline = true }
-            withAnimation(.easeOut(duration: 0.6).delay(1.3)) { showBadges = true }
-            withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) { titleShimmer = true }
+        VStack(spacing: 0) {
+            PBOnboardingChrome(step: 1, total: 11, label: "Welcome")
+            content
+            PBOnboardingCTABar(primary: "Begin", tertiary: "Takes about 60 seconds", onPrimary: onNext)
         }
     }
-}
 
-struct BadgePill: View {
-    let icon: String
-    let text: String
-    let color: Color
+    private var content: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            monogram.padding(.bottom, 32)
+            Text("Peptide Bible").pbEyebrow().padding(.bottom, 8)
+            Text("A reference library\nfor peptides.")
+                .font(PBType.sans(32, weight: .semibold))
+                .tracking(-0.7)
+                .foregroundColor(PB.Text.primary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(2)
+            Text("Evidence-graded profiles, dosing protocols, and tracking — built for people who read papers before they read reddit.")
+                .font(PBType.sans(15))
+                .foregroundColor(PB.Text.secondary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(2)
+                .frame(maxWidth: 300)
+                .padding(.top, 10)
 
-    var body: some View {
-        HStack(spacing: PBSpacing.xs) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .bold))
-            Text(text)
-                .font(PBFont.rounded(14, weight: .semibold))
+            HStack(spacing: 8) {
+                PBBadge(text: "534 peptides", style: .neutral)
+                PBBadge(text: "Evidence-graded", style: .ok)
+                PBBadge(text: "Bible Pass", style: .gold)
+            }
+            .padding(.top, 28)
+            Spacer(minLength: 0)
         }
-        .foregroundStyle(Color.white)
-        .padding(.horizontal, PBSpacing.md)
-        .padding(.vertical, PBSpacing.sm)
-        .background(color.opacity(0.85))
-        .clipShape(Capsule())
-        .overlay(
-            Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1)
-        )
-        .shadow(color: color.opacity(0.5), radius: 10)
+        .padding(.horizontal, 24)
+    }
+
+    private var monogram: some View {
+        ZStack {
+            Circle()
+                .stroke(PB.Accent.a500.opacity(0.28), lineWidth: 1)
+                .frame(width: 124, height: 124)
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [PB.Accent.bg2, .clear],
+                        center: .init(x: 0.5, y: 0.3),
+                        startRadius: 0,
+                        endRadius: 60
+                    )
+                )
+                .frame(width: 96, height: 96)
+            Image(systemName: "book.closed")
+                .font(.system(size: 42, weight: .regular))
+                .foregroundColor(PB.Accent.a300)
+            ForEach(0..<4, id: \.self) { i in
+                let ang = Double(i) * 90 - 45
+                let r: CGFloat = 68
+                let x = cos(ang * .pi / 180) * r
+                let y = sin(ang * .pi / 180) * r
+                Circle()
+                    .fill(PB.Accent.a300)
+                    .frame(width: 6, height: 6)
+                    .shadow(color: PB.Accent.a500, radius: 8)
+                    .opacity(i < 3 ? 1 : 0.3)
+                    .offset(x: x, y: y)
+            }
+        }
     }
 }
 
 #Preview {
     WelcomeView()
+        .background(PB.Surface.bg1)
+        .preferredColorScheme(.dark)
 }

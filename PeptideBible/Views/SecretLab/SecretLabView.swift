@@ -1,298 +1,303 @@
 import SwiftUI
 
+// MARK: - SecretLabView (redesign v1)
+// Implements `design-handoff/.../Phase 2 - Secret Lab.html` / `SecretLab.jsx`
+// adapted to real data. The mockup splits the screen into Stacks / Builder /
+// Trending; the app currently carries curated articles under the Secret Lab
+// category, so the v2 layout is preserved (eyebrow · title · research
+// warning pill · segmented tabs) and real articles fill the "Insights" tab.
+//
+// Stack-building / trending-pairs features need a data model that doesn't
+// exist yet, so they're stubbed as "coming soon" states with TODOs.
+//
+// Pre-redesign layout preserved in `SecretLabView.swift.bak`.
+
 struct SecretLabView: View {
+    @State private var tab: LabTab = .insights
     @State private var showPaywall = false
-    @State private var showFeaturedPreview = false
-    private let secretLabArticles = ArticleCatalog.build()
+
+    private let articles = ArticleCatalog.build()
         .filter { $0.category == .secretLab }
         .sorted { $0.publishedAt > $1.publishedAt }
 
+    enum LabTab: String, CaseIterable {
+        case insights, builder, trending
+
+        var label: String {
+            switch self {
+            case .insights: "Insights"
+            case .builder:  "Builder"
+            case .trending: "Trending"
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: PBSpacing.md) {
-                    VStack(spacing: PBSpacing.xs) {
-                        Text("SECRET LAB")
-                            .font(.system(size: 11, weight: .black, design: .monospaced))
-                            .tracking(1.8)
-                            .foregroundStyle(PBColors.moltenGold)
+            ZStack {
+                PB.Surface.bg1.ignoresSafeArea()
+                scrollContent
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(isPresented: $showPaywall) { PaywallView() }
+    }
 
-                        Text(SecretLabScreenCopy.featuredTitle)
-                            .font(PBFont.sectionTitle)
-                            .foregroundStyle(PBColors.moltenGold)
-                            .multilineTextAlignment(.center)
-
-                        Text(SecretLabScreenCopy.intro)
-                            .font(PBFont.bodyMedium)
-                            .foregroundStyle(PBColors.textSecondary)
-                            .multilineTextAlignment(.center)
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                segmentedTabs
+                Group {
+                    switch tab {
+                    case .insights: insightsList
+                    case .builder:  builderStub
+                    case .trending: trendingStub
                     }
-                    .padding(.top, PBSpacing.lg)
-                    .padding(.bottom, PBSpacing.sm)
+                }
+                .padding(.top, 14)
+                Color.clear.frame(height: 100)
+            }
+            .padding(.horizontal, PB.Space.s4)
+        }
+        .scrollIndicators(.hidden)
+    }
 
-                    VStack(spacing: PBSpacing.sm) {
-                        HStack {
-                            Image(systemName: "star.fill")
-                                .foregroundStyle(PBColors.moltenGold)
-                            Text("FEATURED")
-                                .font(.system(size: 11, weight: .black, design: .monospaced))
-                                .foregroundStyle(PBColors.moltenGold)
-                                .tracking(2)
-                            Spacer()
-                        }
+    // MARK: - Header
 
-                        VStack(alignment: .leading, spacing: PBSpacing.sm) {
-                            Text(featuredHeadline)
-                                .font(.system(size: 22, weight: .black, design: .rounded))
-                                .foregroundStyle(PBColors.textPrimary)
-                                .lineLimit(1)
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("— SECRET LAB").pbMicro()
+                    Text("Stacks & frontier intel")
+                        .font(PBType.sans(22, weight: .semibold))
+                        .tracking(-0.5)
+                        .foregroundColor(PB.Text.primary)
+                }
+                Spacer()
+                researchPill
+            }
+            Text("Community-reported synergies and frontier signals with mechanism-based scoring. Not medical advice. Most combinations lack Phase 3 data.")
+                .font(PBType.sans(12.5))
+                .foregroundColor(PB.Text.secondary)
+                .lineSpacing(2)
+        }
+        .padding(.top, 14)
+    }
 
-                            Text(featuredArticle?.body ?? "Secret Lab follows named public programs with visible trial records and dated source links.")
-                                .font(PBFont.bodySmall)
-                                .foregroundStyle(PBColors.textSecondary)
-                                .lineLimit(1)
+    private var researchPill: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 10, weight: .semibold))
+            Text("RESEARCH")
+                .font(PBType.mono(9, weight: .semibold))
+                .tracking(1.2)
+        }
+        .foregroundColor(PB.Semantic.warn)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                .fill(PB.Semantic.warnBg)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Semantic.warn.opacity(0.30), lineWidth: 1))
+        )
+    }
 
-                            if let tier = featuredArticle?.frontierTier,
-                               let signal = featuredArticle?.truthSignal {
-                                Text("\(tier.title) • \(signal.title)")
-                                    .font(PBFont.labelSmall)
-                                    .foregroundStyle(PBColors.moltenGold)
-                            }
+    // MARK: - Segmented tabs
 
-                        }
+    private var segmentedTabs: some View {
+        HStack(spacing: 2) {
+            ForEach(LabTab.allCases, id: \.self) { t in
+                Button { tab = t } label: {
+                    Text(t.label.uppercased())
+                        .font(PBType.mono(11, weight: .semibold))
+                        .tracking(0.8)
+                        .foregroundColor(tab == t ? PB.Text.primary : PB.Text.tertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(
+                            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                                .fill(tab == t ? PB.Surface.bg4 : Color.clear)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: PB.Radius.sm)
+                                        .stroke(tab == t ? PB.Hairline.stronger : Color.clear, lineWidth: 1)
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+        .padding(.top, 16)
+    }
 
-                        Button {
-                            showFeaturedPreview = true
-                        } label: {
-                            HStack(spacing: 6) {
-                                Text(SecretLabScreenCopy.featuredCTA)
-                                Spacer()
-                                Image(systemName: "arrow.right.circle.fill")
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(PBGoldButtonStyle())
-                    }
-                    .padding(PBSpacing.md)
+    // MARK: - Insights (real articles)
+
+    @ViewBuilder
+    private var insightsList: some View {
+        if articles.isEmpty {
+            emptyInsights
+        } else {
+            VStack(spacing: 8) {
+                ForEach(articles) { article in
+                    insightCard(article: article)
+                }
+            }
+        }
+    }
+
+    private func insightCard(article: Article) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(article.frontierTier?.label.uppercased() ?? "INSIGHT")
+                    .font(PBType.mono(9, weight: .semibold))
+                    .tracking(1.0)
+                    .foregroundColor(tierColor(article.frontierTier))
+                    .padding(.horizontal, 5).padding(.vertical, 2)
                     .background(
-                        RoundedRectangle(cornerRadius: PBRadius.lg)
-                            .fill(PBColors.cardDark)
+                        RoundedRectangle(cornerRadius: PB.Radius.xs)
+                            .fill(tierColor(article.frontierTier).opacity(0.14))
                             .overlay(
-                                RoundedRectangle(cornerRadius: PBRadius.lg)
-                                    .stroke(PBColors.moltenGold.opacity(0.3), lineWidth: 1)
+                                RoundedRectangle(cornerRadius: PB.Radius.xs)
+                                    .stroke(tierColor(article.frontierTier).opacity(0.35), lineWidth: 1)
                             )
                     )
-                    .padding(.horizontal)
-
-                    VStack(spacing: PBSpacing.md) {
-                        NavigationLink {
-                            SecretLabSectionPreviewView(
-                                title: "Verified Frontier",
-                                subtitle: "Named programs with public records and the strongest visible trail",
-                                icon: "waveform.path.ecg",
-                                highlights: [
-                                    "Monitor the programs with the clearest public trial or sponsor evidence.",
-                                    "See why each compound earned a higher credibility score in the watchlist.",
-                                    "Follow the most serious frontier contenders without mixing them with rumor-only compounds."
-                                ]
-                            ) {
-                                showPaywall = true
-                            }
-                        } label: {
-                            SecretLabSection(
-                                icon: "waveform.path.ecg",
-                                title: "Verified Frontier",
-                                subtitle: "Best-backed future compounds",
-                                count: verifiedFrontierArticles.count,
-                                label: "Credible"
-                            )
-                        }
-                        .buttonStyle(.plain)
-
-                        NavigationLink {
-                            SecretLabSectionPreviewView(
-                                title: "Speculative Frontier",
-                                subtitle: "Interesting programs with meaningful signal but less certainty",
-                                icon: "arrow.up.circle.fill",
-                                highlights: [
-                                    "Track compounds that look promising but still need more validation.",
-                                    "Compare the hype cycle against the actual public evidence trail.",
-                                    "Keep frontier curiosity separate from the stricter core reference library."
-                                ]
-                            ) {
-                                showPaywall = true
-                            }
-                        } label: {
-                            SecretLabSection(
-                                icon: "arrow.up.circle.fill",
-                                title: "Speculative Frontier",
-                                subtitle: "Promising, but less certain",
-                                count: speculativeFrontierArticles.count,
-                                label: "Watchlist"
-                            )
-                        }
-                        .buttonStyle(.plain)
-
-                        NavigationLink {
-                            SecretLabSectionPreviewView(
-                                title: "Mythical / Unconfirmed",
-                                subtitle: "Rumored or weakly surfaced compounds kept separate on purpose",
-                                icon: "testtube.2",
-                                highlights: [
-                                    "Follow the sci-fi edge without confusing it for validated reference material.",
-                                    "See which names have hype and conversation but no solid source packet yet.",
-                                    "Use credibility and truth signals to separate curiosity from confidence."
-                                ]
-                            ) {
-                                showPaywall = true
-                            }
-                        } label: {
-                            SecretLabSection(
-                                icon: "testtube.2",
-                                title: "Mythical / Unconfirmed",
-                                subtitle: "Rumors and weak signals",
-                                count: mythicalArticles.count,
-                                label: "Low Certainty"
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal)
-
-                    Spacer(minLength: 120)
-                }
+                Spacer()
+                Text(article.publishedAt.formatted(.dateTime.month(.abbreviated).day())).pbMicro()
             }
-            .pbSectionBackground(PBColors.secretLabGradient, imageAsset: "HeroSecretLab")
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(isPresented: $showFeaturedPreview) {
-                SecretLabSectionPreviewView(
-                    title: "Verified Frontier",
-                    subtitle: "Named programs with public records and the strongest visible trail",
-                    icon: "waveform.path.ecg",
-                    highlights: [
-                        "Monitor the programs with the clearest public trial or sponsor evidence.",
-                        "See why each compound earned a higher credibility score in the watchlist.",
-                        "Follow serious frontier contenders without mixing them with rumor-only names."
-                    ]
-                ) {
-                    showPaywall = true
+
+            Text(article.title)
+                .font(PBType.sans(15, weight: .semibold))
+                .tracking(-0.2)
+                .foregroundColor(PB.Text.primary)
+                .lineSpacing(2)
+
+            Text(article.body)
+                .font(PBType.bodySmall)
+                .foregroundColor(PB.Text.secondary)
+                .lineLimit(3)
+                .lineSpacing(2)
+
+            HStack(spacing: 10) {
+                if let score = article.credibilityScore {
+                    Label("\(score) cred", systemImage: "shield")
+                        .font(PBType.mono(10))
+                        .foregroundColor(PB.Semantic.ok)
+                        .labelStyle(.titleOnly)
+                    Text("CRED \(score)").pbMicro(color: PB.Semantic.ok).tracking(1.0)
                 }
-            }
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "crown.fill")
-                            .foregroundStyle(PBColors.moltenGold)
-                        Text("Secret Lab")
-                            .font(PBFont.rounded(26, weight: .heavy))
-                            .foregroundStyle(PBColors.moltenGold)
+                if let hype = article.hypeScore {
+                    Text("HYPE \(hype)").pbMicro(color: PB.Semantic.warn).tracking(1.0)
+                }
+                Spacer()
+                if let source = article.sourceURL, let url = URL(string: source) {
+                    Link(destination: url) {
+                        Text("READ →").pbMicro(color: PB.Accent.a300).tracking(1.0)
                     }
                 }
             }
-            .sheet(isPresented: $showPaywall) {
-                PaywallView()
-            }
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+    }
+
+    private func tierColor(_ tier: FrontierTier?) -> Color {
+        switch tier {
+        case .verifiedFrontier: return PB.Semantic.ok
+        case .speculativeFrontier: return PB.Accent.a300
+        case .mythical: return PB.Semantic.warn
+        case nil: return PB.Text.tertiary
         }
     }
-}
 
-private extension SecretLabView {
-    var featuredArticle: Article? {
-        verifiedFrontierArticles.first ?? speculativeFrontierArticles.first ?? mythicalArticles.first
-    }
-
-    var featuredHeadline: String {
-        guard let title = featuredArticle?.title, !title.isEmpty else {
-            return "Retatrutide"
-        }
-        return title.components(separatedBy: ":").first?.trimmingCharacters(in: .whitespacesAndNewlines) ?? title
-    }
-
-    var verifiedFrontierArticles: [Article] {
-        secretLabArticles.filter { $0.frontierTier == .verifiedFrontier }
-    }
-
-    var speculativeFrontierArticles: [Article] {
-        secretLabArticles.filter { $0.frontierTier == .speculativeFrontier }
-    }
-
-    var mythicalArticles: [Article] {
-        secretLabArticles.filter { $0.frontierTier == .mythical }
-    }
-}
-
-// MARK: - Mini Stat
-
-struct MiniStat: View {
-    let value: String
-    let label: String
-    let color: Color
-
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.system(size: 14, weight: .black, design: .rounded))
-                .foregroundStyle(color)
-            Text(label)
-                .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(PBColors.textMuted)
+    private var emptyInsights: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "flask")
+                .font(.system(size: 22))
+                .foregroundColor(PB.Text.tertiary)
+            Text("No insights yet")
+                .font(PBType.sans(13, weight: .semibold))
+                .foregroundColor(PB.Text.primary)
+            Text("Fresh frontier signals arrive weekly.")
+                .font(PBType.bodySmall)
+                .foregroundColor(PB.Text.secondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, PBSpacing.xs)
-        .background(PBColors.cardDarkElevated)
-        .clipShape(RoundedRectangle(cornerRadius: PBRadius.sm))
+        .padding(.vertical, 40)
     }
-}
 
-// MARK: - Secret Lab Section Card
+    // MARK: - Builder / Trending stubs (features TBD)
 
-struct SecretLabSection: View {
-    let icon: String
-    let title: String
-    let subtitle: String
-    let count: Int
-    let label: String
-
-    var body: some View {
-        HStack(spacing: PBSpacing.md) {
-            Image(systemName: icon)
-                .font(.title2)
-                .foregroundStyle(PBColors.moltenGold)
-                .frame(width: 44)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label.uppercased())
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
-                    .tracking(1.2)
-                    .foregroundStyle(PBColors.moltenGold.opacity(0.85))
-                Text(title)
-                    .font(PBFont.labelLarge)
-                    .foregroundStyle(PBColors.textPrimary)
-                Text(subtitle)
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textSecondary)
-                    .lineLimit(1)
-            }
-
-            Spacer()
-
-            HStack(spacing: 4) {
-                Text("\(count)")
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.moltenGold)
-                Image(systemName: "lock.fill")
-                    .font(.caption)
-                    .foregroundStyle(PBColors.textMuted)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(PBColors.textMuted.opacity(0.8))
-            }
+    private var builderStub: some View {
+        VStack(spacing: 10) {
+            stubCard(
+                icon: "hammer",
+                title: "Stack Builder",
+                body: "Combine peptides, see synergy / interaction scoring, and save custom stacks. Shipping after Phase 2 data model extension."
+            )
         }
-        .pbCard(isPremium: true)
+    }
+
+    private var trendingStub: some View {
+        VStack(spacing: 10) {
+            stubCard(
+                icon: "chart.line.uptrend.xyaxis",
+                title: "Trending pairs",
+                body: "Most-built community stacks of the last 30 days. Shipping after stack-builder data ships."
+            )
+        }
+    }
+
+    private func stubCard(icon: String, title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(PB.Accent.a300)
+                Text(title)
+                    .font(PBType.sans(14, weight: .semibold))
+                    .foregroundColor(PB.Text.primary)
+                Spacer()
+                Text("SOON").pbMicro(color: PB.Accent.a300).tracking(1.2)
+            }
+            Text(body)
+                .font(PBType.bodySmall)
+                .foregroundColor(PB.Text.secondary)
+                .lineSpacing(2)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(
+                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        .foregroundColor(PB.Hairline.stronger)
+                )
+        )
     }
 }
 
-#Preview {
-    SecretLabView()
-        .preferredColorScheme(.dark)
+// MARK: - FrontierTier display helper
+
+private extension FrontierTier {
+    var label: String {
+        switch self {
+        case .verifiedFrontier:    "Verified"
+        case .speculativeFrontier: "Speculative"
+        case .mythical:            "Mythical"
+        }
+    }
 }

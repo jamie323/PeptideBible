@@ -57,6 +57,7 @@
 		62C016F410BB097EED7A75E5 /* ProductCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67D278309036D7F47AED33FE /* ProductCopyTests.swift */; };
 		6532AE67F5B5E37553FDAE85 /* CalendarHeatMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 703E61BDFAE97CD63CE5F841 /* CalendarHeatMapView.swift */; };
 		661C95BD8DF40F964EA94F93 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D3A411A5A93E7D878F0F0C /* OnboardingViewModel.swift */; };
+		66F776FA539842732C51AC7E /* SecretLabView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = A66A8A16C3907BD82B756462 /* SecretLabView.swift.bak */; };
 		68CF4BE3A383684A8C7947E3 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35B9548C6302ACDF671A96BD /* Extensions.swift */; };
 		6940981912C6C6EED6F87608 /* TrendingPeptidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F98E5846AFDD9E5A65E81789 /* TrendingPeptidesView.swift */; };
 		69C7210319AF28442492EFF0 /* IntelDropViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82764B24DEBEC1FA704DA717 /* IntelDropViewModelTests.swift */; };
@@ -204,6 +205,7 @@
 		9BFE9092B41E70FAC8180A3A /* DoseActivityCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseActivityCalendar.swift; sourceTree = "<group>"; };
 		A0DF6669CF0C1EA31FEC2F5B /* PeptideDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideDetailViewModelTests.swift; sourceTree = "<group>"; };
 		A2D9DACECF92A05F09A93A65 /* PeptideCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideCardView.swift; sourceTree = "<group>"; };
+		A66A8A16C3907BD82B756462 /* SecretLabView.swift.bak */ = {isa = PBXFileReference; path = SecretLabView.swift.bak; sourceTree = "<group>"; };
 		A869E5C32E1B4365588C2E22 /* MyStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyStackView.swift; sourceTree = "<group>"; };
 		AC1DCD65A25E132F0CED1EC7 /* PaywallView.swift.bak */ = {isa = PBXFileReference; path = PaywallView.swift.bak; sourceTree = "<group>"; };
 		AC7FFA6F59C5715E46A40DD4 /* GetStartedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetStartedView.swift; sourceTree = "<group>"; };
@@ -484,6 +486,7 @@
 				2A9442BB62CD490BEEC994E1 /* IntelDropView.swift */,
 				143DDE9BF44F510685561EDC /* SecretLabSectionPreviewView.swift */,
 				BD22BEEE416C4FE7C8A08ABE /* SecretLabView.swift */,
+				A66A8A16C3907BD82B756462 /* SecretLabView.swift.bak */,
 			);
 			path = SecretLab;
 			sourceTree = "<group>";
@@ -659,6 +662,7 @@
 				5EE03F1F4676B2DB518E45B2 /* PaywallView.swift.bak in Resources */,
 				D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */,
 				91159EB8A6E7A25A653ECC2D /* PeptideListView.swift.bak in Resources */,
+				66F776FA539842732C51AC7E /* SecretLabView.swift.bak in Resources */,
 				3B129E390DB9D56B330C047B /* app_icon_1024.png in Resources */,
 				302D9438F2180B3F0630D2CD /* hero_bible.png in Resources */,
 				F3D2F386D02703EA68CEDBCD /* hero_goals.png in Resources */,

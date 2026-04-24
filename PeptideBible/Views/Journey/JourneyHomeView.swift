@@ -1,405 +1,427 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - JourneyHomeView (redesign v2)
+// Implements `design-handoff/.../Phase 2 - Journey v2.html` / `JourneyV2.jsx`.
+// Pre-redesign layout preserved in `JourneyHomeView.swift.bak`.
+//
+// Data-first: 4 dense KPI tiles above fold, 12-week bar, 7-day strip,
+// today's doses as a compact list, recent logs as mono rows, plus a FAB.
+// Legacy tool destinations (Diary, Injection sites, My stack, Metrics)
+// remain wired via a compact "more" menu on the top bar.
+
 struct JourneyHomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(filter: #Predicate<ActivePeptide> { $0.isActive == true }, sort: \ActivePeptide.startDate)
     private var activePeptides: [ActivePeptide]
+    @Query(sort: \DoseLog.timestamp, order: .reverse)
+    private var recentLogs: [DoseLog]
+
     @State private var vm = JourneyViewModel()
-    @State private var showPaywall = false
-    @State private var showMyStack = false
     @State private var selectedTool: JourneyToolDestination?
+    @State private var showAddToStack = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: PBSpacing.lg) {
-                    HStack {
-                        Button {
-                            withAnimation { vm.moveDay(by: -1) }
-                        } label: {
-                            Image(systemName: "chevron.left.circle.fill")
-                                .font(.system(size: 32))
-                                .foregroundStyle(PBColors.journeyEmerald)
-                        }
-
-                        Spacer()
-
-                        VStack(spacing: 2) {
-                            Text(isToday ? "Today" : vm.selectedDate.formatted(.dateTime.weekday(.wide)))
-                                .font(PBFont.sectionTitle)
-                                .foregroundStyle(PBColors.textPrimary)
-                            Text(vm.selectedDate.formatted(.dateTime.month().day().year()))
-                                .font(PBFont.bodyMedium)
-                                .foregroundStyle(PBColors.textSecondary)
-                        }
-
-                        Spacer()
-
-                        Button {
-                            withAnimation { vm.moveDay(by: 1) }
-                        } label: {
-                            Image(systemName: "chevron.right.circle.fill")
-                                .font(.system(size: 32))
-                                .foregroundStyle(isToday ? PBColors.textMuted : PBColors.journeyEmerald)
-                        }
-                        .disabled(isToday)
-                    }
-                    .padding(.horizontal)
-
-                    journeyOverviewCard
-
-                    streakBanner
-
-                    VStack(alignment: .leading, spacing: PBSpacing.md) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Today's Plan")
-                                    .font(PBFont.sectionTitle)
-                                    .foregroundStyle(PBColors.textPrimary)
-                                Text(activePeptides.isEmpty ? "Build your stack to start logging." : "Log what matters today.")
-                                    .font(PBFont.bodySmall)
-                                    .foregroundStyle(PBColors.textSecondary)
-                            }
-                            Spacer()
-                            if activePeptides.isEmpty {
-                                Button {
-                                    showMyStack = true
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "plus.circle.fill")
-                                        Text("Add peptide")
-                                    }
-                                    .font(PBFont.labelSmall)
-                                    .foregroundStyle(PBColors.journeyEmerald)
-                                }
-                            } else {
-                                Button {
-                                    showMyStack = true
-                                } label: {
-                                    HStack(spacing: 4) {
-                                        Text("Manage")
-                                        Image(systemName: "chevron.right")
-                                    }
-                                    .font(PBFont.labelSmall)
-                                    .foregroundStyle(PBColors.journeyEmerald)
-                                }
-                            }
-                        }
-
-                        if activePeptides.isEmpty {
-                            EmptyStackCard(actionTitle: JourneyScreenCopy.emptyStateActionTitle, onAction: {
-                                showMyStack = true
-                            })
-                        } else {
-                            ForEach(activePeptides) { peptide in
-                                DoseCard(peptide: peptide) {
-                                    vm.logDose(
-                                        peptideID: peptide.peptideID,
-                                        peptideName: peptide.peptideName,
-                                        dose: peptide.dosage,
-                                        route: peptide.route,
-                                        site: nil,
-                                        notes: nil,
-                                        modelContext: modelContext
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    .padding(.horizontal)
-
-                    PremiumTeaserBanner(
-                        title: "Go Deeper with Bible Pass",
-                        subtitle: "Expanded history, deeper tracking views, and extra research context.",
-                        cta: "Explore"
-                    ) {
-                        showPaywall = true
-                    }
-                    .padding(.horizontal)
-
-                    VStack(alignment: .leading, spacing: PBSpacing.md) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Tracking Tools")
-                                .font(PBFont.sectionTitle)
-                                .foregroundStyle(PBColors.textPrimary)
-                            Text("Diary, rotation, stack, and check-ins.")
-                                .font(PBFont.bodySmall)
-                                .foregroundStyle(PBColors.textSecondary)
-                        }
-
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: PBSpacing.md) {
-                            JourneyToolButton(icon: "calendar", title: "Diary", color: PBColors.journeyEmerald) {
-                                selectedTool = .diary
-                            }
-                            JourneyToolButton(icon: "figure.arms.open", title: "Injection Sites", color: PBColors.electricBlue) {
-                                selectedTool = .injectionSites
-                            }
-                            JourneyToolButton(icon: "syringe.fill", title: "My Stack", color: PBColors.goalOrange) {
-                                selectedTool = .myStack
-                            }
-                            JourneyToolButton(icon: "chart.xyaxis.line", title: "Metrics", color: PBColors.bibleViolet) {
-                                selectedTool = .metrics
-                            }
-                        }
-                    }
-                    .padding(.horizontal)
-
-                    Spacer(minLength: 120)
-                }
-                .padding(.top)
+            ZStack(alignment: .bottomTrailing) {
+                PB.Surface.bg1.ignoresSafeArea()
+                scrollContent
+                fab
             }
-            .pbSectionBackground(PBColors.journeyGradient, imageAsset: "HeroJourney")
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $selectedTool) { destination in
                 switch destination {
-                case .diary:
-                    DoseLogView()
-                case .injectionSites:
-                    InjectionSiteMapView()
-                case .myStack:
-                    MyStackView()
-                case .metrics:
-                    MetricsView()
+                case .diary:          DoseLogView()
+                case .injectionSites: InjectionSiteMapView()
+                case .myStack:        MyStackView()
+                case .metrics:        MetricsView()
                 }
-            }
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("My Journey")
-                        .font(PBFont.rounded(26, weight: .heavy))
-                        .foregroundStyle(PBColors.textPrimary)
-                }
-            }
-            .sheet(isPresented: $showPaywall) {
-                PaywallView()
-            }
-            .sheet(isPresented: $showMyStack) {
-                NavigationStack {
-                    MyStackView()
-                }
-            }
-            .onAppear {
-                vm.loadTodaysData(modelContext: modelContext)
-            }
-            .onChange(of: vm.selectedDate) {
-                vm.loadTodaysData(modelContext: modelContext)
             }
         }
+        .onAppear { vm.loadTodaysData(modelContext: modelContext) }
     }
 
-    private var isToday: Bool {
-        Calendar.current.isDateInToday(vm.selectedDate)
-    }
+    // MARK: - Scrollable content
 
-    private var journeyOverviewCard: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
-            HStack {
-                Text(isToday ? "DAILY FOCUS" : "SELECTED DAY")
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
-                    .tracking(1.5)
-                    .foregroundStyle(PBColors.journeyEmerald)
-                Spacer()
-                Text(activePeptides.isEmpty ? "No stack yet" : "\(activePeptides.count) active")
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.textMuted)
-            }
-
-            Text(isToday ? "Keep your routine visible." : "Review this day.")
-                .font(PBFont.labelLarge)
-                .foregroundStyle(PBColors.textPrimary)
-
-            Text(isToday
-                 ? "See what to take and log next."
-                 : "Review past logs day by day.")
-                .font(PBFont.bodyMedium)
-                .foregroundStyle(PBColors.textSecondary)
-
-            HStack(spacing: PBSpacing.sm) {
-                JourneySummaryPill(title: "Stack", value: activePeptides.isEmpty ? "Empty" : "\(activePeptides.count) active", tint: PBColors.journeyEmerald)
-                JourneySummaryPill(title: "Diary", value: isToday ? "Live" : "Review", tint: PBColors.electricBlue)
-                JourneySummaryPill(title: "Metrics", value: isToday ? "Ready" : "Archive", tint: PBColors.bibleViolet)
-            }
-
-            if activePeptides.isEmpty {
-                Button {
-                    showMyStack = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "plus.circle.fill")
-                        Text("Add your first peptide")
-                        Spacer()
-                        Image(systemName: "arrow.right.circle.fill")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.journeyGradient, glow: .emeraldGlow))
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                topBar
+                kpiStrip
+                protocolBar
+                weekStrip
+                dosesSection
+                recentLogsSection
+                Color.clear.frame(height: 110)
             }
         }
-        .pbCard(accent: PBColors.journeyEmerald)
-        .padding(.horizontal)
+        .scrollIndicators(.hidden)
     }
 
-    // MARK: - Streak Banner
+    // MARK: - Top bar
 
-    private var streakBanner: some View {
-        ZStack {
-            PBColors.journeyGradient
-                .opacity(0.9)
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.xxl))
-
-            HStack(spacing: PBSpacing.lg) {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.2))
-                        .frame(width: 60, height: 60)
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(vm.streak)")
-                        .font(PBFont.rounded(38, weight: .heavy))
-                        .foregroundStyle(.white)
-                    Text(vm.streak == 1 ? "1-day streak" : "\(vm.streak)-day streak")
-                        .font(PBFont.labelMedium)
-                        .foregroundStyle(Color.white.opacity(0.9))
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(vm.streak == 0 ? "Start today" : "Keep going!")
-                        .font(PBFont.labelSmall)
-                        .foregroundStyle(.white)
-                    Text(vm.streak == 0 ? "Log your first dose" : "Don't break the chain")
-                        .font(PBFont.labelMicro)
-                        .foregroundStyle(Color.white.opacity(0.8))
-                }
+    private var topBar: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("— JOURNEY · \(weekLabel)").pbMicro()
+                Text(activePeptideName)
+                    .font(PBType.sans(18, weight: .semibold))
+                    .tracking(-0.2)
+                    .foregroundColor(PB.Text.primary)
             }
-            .padding(PBSpacing.md)
-        }
-        .padding(.horizontal)
-        .pbShadow(.emeraldGlow)
-    }
-}
-
-// MARK: - Empty State
-
-struct EmptyStackCard: View {
-    var actionTitle: String? = nil
-    var onAction: (() -> Void)? = nil
-
-    var body: some View {
-        VStack(spacing: PBSpacing.md) {
-            Image(systemName: "square.stack.3d.up.fill")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(PBColors.journeyEmerald)
-                .padding(18)
-                .background(PBColors.journeyEmerald.opacity(0.14))
-                .clipShape(Circle())
-
-            Text(JourneyScreenCopy.emptyStateTitle)
-                .font(PBFont.labelLarge)
-                .foregroundStyle(PBColors.textPrimary)
-
-            Text(JourneyScreenCopy.emptyStateDetail)
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.textSecondary)
-                .multilineTextAlignment(.center)
-
-            if let actionTitle, let onAction {
-                Button(action: onAction) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "plus.circle.fill")
-                        Text(actionTitle)
-                        Spacer()
-                        Image(systemName: "arrow.right.circle.fill")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.journeyGradient, glow: .emeraldGlow))
-                .padding(.top, PBSpacing.xs)
-            }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: PBRadius.xl))
-        .onTapGesture {
-            onAction?()
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, PBSpacing.xl)
-        .pbCard(accent: PBColors.journeyEmerald)
-    }
-}
-
-// MARK: - Dose Card
-
-struct DoseCard: View {
-    let peptide: ActivePeptide
-    let onTake: () -> Void
-
-    var body: some View {
-        HStack(spacing: PBSpacing.md) {
-            ZStack {
-                Circle()
-                    .fill(PBColors.journeyEmerald.opacity(0.15))
-                    .frame(width: 52, height: 52)
-                Image(systemName: "syringe.fill")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(PBColors.journeyEmerald)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(peptide.peptideName)
-                    .font(PBFont.labelLarge)
-                    .foregroundStyle(PBColors.textPrimary)
-                Text("\(peptide.dosage) · \(peptide.route) · \(peptide.frequency.replacingOccurrences(of: "_", with: " "))")
-                    .font(PBFont.bodyMedium)
-                    .foregroundStyle(PBColors.textSecondary)
-            }
-
             Spacer()
-
-            Button(action: onTake) {
-                HStack(spacing: 4) {
-                    Image(systemName: "checkmark")
-                    Text("Log dose")
-                }
-                .font(PBFont.labelMedium)
-                .foregroundStyle(.white)
-                .padding(.horizontal, PBSpacing.md)
-                .padding(.vertical, PBSpacing.sm + 2)
-                .background(PBColors.journeyGradient)
-                .clipShape(Capsule())
+            Menu {
+                Button("Diary") { selectedTool = .diary }
+                Button("Injection sites") { selectedTool = .injectionSites }
+                Button("My stack") { selectedTool = .myStack }
+                Button("Metrics") { selectedTool = .metrics }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(PB.Text.secondary)
+                    .frame(width: 30, height: 30)
+                    .background(
+                        RoundedRectangle(cornerRadius: PB.Radius.sm)
+                            .fill(PB.Surface.bg3)
+                            .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Hairline.regular, lineWidth: 1))
+                    )
             }
         }
-        .pbCard(accent: PBColors.journeyEmerald)
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.top, 10)
+        .padding(.bottom, 4)
     }
-}
 
-private struct JourneySummaryPill: View {
-    let title: String
-    let value: String
-    let tint: Color
+    private var activePeptideName: String {
+        activePeptides.first?.peptideName ?? "No active protocol"
+    }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(PBFont.labelMicro)
-                .foregroundStyle(PBColors.textMuted)
-            Text(value)
-                .font(PBFont.labelSmall)
-                .foregroundStyle(PBColors.textPrimary)
+    private var weekLabel: String {
+        guard let active = activePeptides.first else { return "—" }
+        let week = Calendar.current.dateComponents([.weekOfYear], from: active.startDate, to: .now).weekOfYear ?? 0
+        return "W\(max(1, week + 1))"
+    }
+
+    // MARK: - 4 KPI strip
+
+    private var kpiStrip: some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 4),
+            spacing: 5
+        ) {
+            kpiTile(label: "Day", value: "\(currentDayNumber)", sub: "/84", valueColor: PB.Text.primary)
+            kpiTile(label: "Streak", value: "\(vm.streak)", sub: "d", valueColor: PB.Semantic.ok)
+            kpiTile(label: "Adherence", value: "\(adherencePct)", sub: "%", valueColor: PB.Accent.a300)
+            kpiTile(label: "Dose", value: doseAmount, sub: doseUnit, valueColor: PB.Text.primary)
+        }
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.top, 6)
+    }
+
+    private var currentDayNumber: Int {
+        guard let active = activePeptides.first else { return 0 }
+        return (Calendar.current.dateComponents([.day], from: active.startDate, to: .now).day ?? 0) + 1
+    }
+
+    private var adherencePct: Int {
+        let total = vm.todaysDoses.count
+        guard total > 0 else { return 0 }
+        let taken = vm.todaysDoses.filter(\.wasTaken).count
+        return Int(round(Double(taken) / Double(total) * 100))
+    }
+
+    private var doseAmount: String {
+        guard let d = activePeptides.first?.dosage, !d.isEmpty else { return "—" }
+        // Extract numeric part if possible, else show whole string.
+        return d.split(separator: " ").first.map(String.init) ?? d
+    }
+
+    private var doseUnit: String {
+        guard let d = activePeptides.first?.dosage else { return "" }
+        let parts = d.split(separator: " ")
+        return parts.count > 1 ? String(parts[1]) : ""
+    }
+
+    private func kpiTile(label: String, value: String, sub: String, valueColor: Color) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label).pbMicro(color: PB.Text.tertiary)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value)
+                    .font(PBType.mono(20, weight: .semibold))
+                    .foregroundColor(valueColor)
+                    .tracking(-0.4)
+                Text(sub).pbMicro(color: PB.Text.tertiary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, PBSpacing.sm)
-        .padding(.vertical, PBSpacing.sm)
-        .background(tint.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: PBRadius.md))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+    }
+
+    // MARK: - Protocol bar (12 weeks)
+
+    private var protocolBar: some View {
+        let currentWeek = currentProtocolWeek
+        return HStack(spacing: 2) {
+            ForEach(0..<12) { i in
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(weekColor(i, current: currentWeek))
+                    .frame(height: 3)
+            }
+        }
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.top, 6)
+    }
+
+    private var currentProtocolWeek: Int {
+        guard let active = activePeptides.first else { return 0 }
+        return Calendar.current.dateComponents([.weekOfYear], from: active.startDate, to: .now).weekOfYear ?? 0
+    }
+
+    private func weekColor(_ i: Int, current: Int) -> Color {
+        if i < current { return PB.Accent.a500 }
+        if i == current { return PB.Accent.a300 }
+        return PB.Surface.bg4
+    }
+
+    // MARK: - 7-day strip
+
+    private var weekStrip: some View {
+        let days = weekDates()
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("— \(weekRangeLabel(days))").pbMicro()
+            HStack(spacing: 3) {
+                ForEach(Array(days.enumerated()), id: \.offset) { idx, date in
+                    dayCell(date: date, index: idx)
+                }
+            }
+        }
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.top, 12)
+    }
+
+    private func weekDates() -> [Date] {
+        let today = Date()
+        let cal = Calendar.current
+        let startOfWeek = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: today)) ?? today
+        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: startOfWeek) }
+    }
+
+    private func weekRangeLabel(_ days: [Date]) -> String {
+        guard let first = days.first, let last = days.last else { return "" }
+        let fmt = DateFormatter(); fmt.dateFormat = "MMM d"
+        return "\(fmt.string(from: first))–\(Calendar.current.component(.day, from: last))"
+    }
+
+    private func dayCell(date: Date, index: Int) -> some View {
+        let cal = Calendar.current
+        let isToday = cal.isDateInToday(date)
+        let isPast = date < cal.startOfDay(for: .now)
+        let hasDose = recentLogs.contains { cal.isDate($0.timestamp, inSameDayAs: date) && $0.wasTaken }
+        let state: DayState = isToday ? .today : (isPast && hasDose ? .done : (isPast ? .missed : .planned))
+        let labels = ["M", "T", "W", "T", "F", "S", "S"]
+        return VStack(spacing: 1) {
+            Text(labels[index])
+                .font(PBType.mono(9))
+                .tracking(0.8)
+                .foregroundColor(PB.Text.quaternary)
+            Text("\(cal.component(.day, from: date))")
+                .font(PBType.mono(13, weight: .semibold))
+                .foregroundColor(state == .planned ? PB.Text.tertiary : PB.Text.primary)
+            switch state {
+            case .done:
+                Image(systemName: "checkmark")
+                    .font(.system(size: 8, weight: .heavy))
+                    .foregroundColor(PB.Semantic.ok)
+            case .today:
+                Circle().fill(PB.Accent.a300).frame(width: 3, height: 3)
+            case .missed, .planned:
+                Color.clear.frame(height: 8)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 5)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.xs)
+                .fill(state.bg)
+                .overlay(
+                    RoundedRectangle(cornerRadius: PB.Radius.xs)
+                        .stroke(state == .today ? PB.Accent.a500 : PB.Hairline.regular, lineWidth: 1)
+                )
+        )
+    }
+
+    enum DayState {
+        case done, today, missed, planned
+
+        var bg: Color {
+            switch self {
+            case .done:    PB.Semantic.okBg
+            case .today:   PB.Accent.bg
+            case .missed:  PB.Surface.bg3
+            case .planned: PB.Surface.bg3
+            }
+        }
+    }
+
+    // MARK: - Today's doses
+
+    private var dosesSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("— DOSES").pbMicro()
+                .padding(.horizontal, PB.Space.s4)
+
+            if vm.todaysDoses.isEmpty {
+                emptyDosesCard
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(vm.todaysDoses.enumerated()), id: \.element.persistentModelID) { idx, dose in
+                        doseRow(dose: dose, isLast: idx == vm.todaysDoses.count - 1)
+                    }
+                }
+                .background(
+                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                        .fill(PB.Surface.bg3)
+                        .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+                )
+                .padding(.horizontal, PB.Space.s4)
+            }
+        }
+        .padding(.top, 14)
+    }
+
+    private var emptyDosesCard: some View {
+        HStack {
+            Text("No doses scheduled today")
+                .font(PBType.body)
+                .foregroundColor(PB.Text.secondary)
+            Spacer()
+            Button("Add to stack") { selectedTool = .myStack }
+                .buttonStyle(PBSolidButtonStyle(tone: .accent))
+                .fixedSize()
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+        .padding(.horizontal, PB.Space.s4)
+    }
+
+    private func doseRow(dose: DoseLog, isLast: Bool) -> some View {
+        let cal = Calendar.current
+        let isDone = dose.wasTaken
+        let dayLabel = dose.timestamp.formatted(.dateTime.weekday(.abbreviated))
+        let timeLabel = String(format: "%02d:%02d", cal.component(.hour, from: dose.timestamp), cal.component(.minute, from: dose.timestamp))
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(dayLabel).font(PBType.mono(11, weight: .semibold)).foregroundColor(PB.Text.primary)
+                Text(timeLabel).font(PBType.mono(9)).foregroundColor(PB.Text.quaternary)
+            }
+            .frame(width: 38, alignment: .leading)
+            Text(dose.doseAmount.isEmpty ? "—" : dose.doseAmount)
+                .font(PBType.mono(13, weight: .semibold))
+                .foregroundColor(isDone ? PB.Text.primary : PB.Accent.a300)
+                .frame(width: 50, alignment: .leading)
+            Text(dose.injectionSite ?? dose.route)
+                .font(PBType.sans(11.5))
+                .foregroundColor(PB.Text.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if isDone {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundColor(PB.Semantic.ok)
+            } else if cal.isDateInToday(dose.timestamp) {
+                Button("Log") { vm.markTaken(dose, modelContext: modelContext) }
+                    .font(PBType.mono(10, weight: .semibold))
+                    .tracking(1.0)
+                    .textCase(.uppercase)
+                    .foregroundColor(PB.Surface.bg0)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Capsule().fill(PB.Accent.a500))
+                    .buttonStyle(.plain)
+            } else {
+                Text("Planned").pbMicro()
+            }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .overlay(alignment: .bottom) {
+            if !isLast { Rectangle().fill(PB.Hairline.regular).frame(height: 1) }
+        }
+    }
+
+    // MARK: - Recent logs (compact mono list)
+
+    private var recentLogsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("— RECENT LOGS").pbMicro()
+                .padding(.horizontal, PB.Space.s4)
+
+            VStack(spacing: 0) {
+                ForEach(Array(recentLogs.prefix(6).enumerated()), id: \.element.persistentModelID) { idx, log in
+                    logRow(log: log, isLast: idx == min(5, recentLogs.count - 1))
+                }
+            }
+            .background(
+                RoundedRectangle(cornerRadius: PB.Radius.md)
+                    .fill(PB.Surface.bg3)
+                    .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+            )
+            .padding(.horizontal, PB.Space.s4)
+        }
+        .padding(.top, 14)
+    }
+
+    private func logRow(log: DoseLog, isLast: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text(weekDayLabel(log.timestamp))
+                .font(PBType.mono(10))
+                .foregroundColor(PB.Text.tertiary)
+                .frame(width: 60, alignment: .leading)
+            Text("Dose")
+                .font(PBType.mono(10, weight: .semibold))
+                .foregroundColor(PB.Text.primary)
+                .frame(width: 52, alignment: .leading)
+            Text("\(log.doseAmount.isEmpty ? "—" : log.doseAmount) \(log.route)\(log.injectionSite.map { " · \($0)" } ?? "")")
+                .font(PBType.sans(11.5))
+                .foregroundColor(PB.Text.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(1)
+            // TODO: delta badge once we compute per-metric deltas.
+        }
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .overlay(alignment: .bottom) {
+            if !isLast { Rectangle().fill(PB.Hairline.regular).frame(height: 1) }
+        }
+    }
+
+    private func weekDayLabel(_ date: Date) -> String {
+        let week = (Calendar.current.dateComponents([.weekOfYear], from: activePeptides.first?.startDate ?? date, to: date).weekOfYear ?? 0) + 1
+        return "W\(max(1, week)) · \(date.formatted(.dateTime.weekday(.abbreviated)))"
+    }
+
+    // MARK: - FAB
+
+    private var fab: some View {
+        Button { selectedTool = .diary } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 20, weight: .heavy))
+                .foregroundColor(PB.Surface.bg0)
+                .frame(width: 46, height: 46)
+                .background(Circle().fill(PB.Accent.a500))
+                .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 18)
+        .padding(.bottom, 92)
     }
 }
 
-// MARK: - Journey Link
+// MARK: - JourneyToolDestination (preserved from legacy)
 
 enum JourneyToolDestination: Hashable, Identifiable {
     case diary
@@ -408,44 +430,4 @@ enum JourneyToolDestination: Hashable, Identifiable {
     case metrics
 
     var id: Self { self }
-}
-
-struct JourneyToolButton: View {
-    let icon: String
-    let title: String
-    let color: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: PBSpacing.sm) {
-                ZStack {
-                    Circle()
-                        .fill(color.opacity(0.18))
-                        .frame(width: 52, height: 52)
-                    Image(systemName: icon)
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(color)
-                }
-                Text(title)
-                    .font(PBFont.labelMedium)
-                    .foregroundStyle(PBColors.textPrimary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, PBSpacing.lg)
-            .background(PBColors.cardDark)
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
-            .overlay(
-                RoundedRectangle(cornerRadius: PBRadius.xl)
-                    .stroke(color.opacity(0.25), lineWidth: 1.2)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-#Preview {
-    JourneyHomeView()
-        .modelContainer(for: [ActivePeptide.self, DoseLog.self])
-        .preferredColorScheme(.dark)
 }

@@ -78,7 +78,9 @@
 		8EDF22531B817772E3CEABCC /* PeptideCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9DA19A8D5A3DE68FE9FA9D /* PeptideCatalog.swift */; };
 		8F33AD9C0C278ED4CE369F13 /* PaywallPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D8457F855D79C262F5D15D /* PaywallPresentation.swift */; };
 		91159EB8A6E7A25A653ECC2D /* PeptideListView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 04AAF51A08D7526F49FB17D8 /* PeptideListView.swift.bak */; };
+		94103F346BED88928BCFF918 /* JourneyLegacyHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DFE7F18640E695388817F6 /* JourneyLegacyHelpers.swift */; };
 		97D08A29478DEDEE1E857C5D /* hero_secret_lab.png in Resources */ = {isa = PBXBuildFile; fileRef = B973D48901B24FC488C6BBDF /* hero_secret_lab.png */; };
+		984DFEC6773C0A8EB4B933E7 /* JourneyHomeView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 0B4D9B989E721092DD960B42 /* JourneyHomeView.swift.bak */; };
 		9859E7363A345B431BFD8B09 /* ParticleEffectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 017FB8E203FB172573BB90BE /* ParticleEffectView.swift */; };
 		9A085F295537C567730B8708 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FDD2070AA185FD5AF5B1463 /* Tokens.swift */; };
 		A2B2607D288EAC23A7C82115 /* NewsFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBAC7429BC68B537875CB2C /* NewsFeedView.swift */; };
@@ -135,6 +137,7 @@
 		04A457957D4168B1886CEB80 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		04AAF51A08D7526F49FB17D8 /* PeptideListView.swift.bak */ = {isa = PBXFileReference; path = PeptideListView.swift.bak; sourceTree = "<group>"; };
 		069767CBFA84B7376DF17668 /* ReviewPromptPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptPolicyTests.swift; sourceTree = "<group>"; };
+		0B4D9B989E721092DD960B42 /* JourneyHomeView.swift.bak */ = {isa = PBXFileReference; path = JourneyHomeView.swift.bak; sourceTree = "<group>"; };
 		0BE34BEBEFDE9D888DD9E847 /* SupabaseServiceContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseServiceContentTests.swift; sourceTree = "<group>"; };
 		10726E8157BEAEE21DC69F62 /* hero_welcome.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_welcome.png; sourceTree = "<group>"; };
 		13D3A411A5A93E7D878F0F0C /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
@@ -172,6 +175,7 @@
 		650C9F8A3E5DA13AE222FBC6 /* CurrentUsageSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentUsageSelection.swift; sourceTree = "<group>"; };
 		67D278309036D7F47AED33FE /* ProductCopyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCopyTests.swift; sourceTree = "<group>"; };
 		681B1547BC4DE98FE6C77FDC /* GoalResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalResultsView.swift; sourceTree = "<group>"; };
+		68DFE7F18640E695388817F6 /* JourneyLegacyHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyLegacyHelpers.swift; sourceTree = "<group>"; };
 		691F121DF15ECF924C302C80 /* OnboardingViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModelTests.swift; sourceTree = "<group>"; };
 		6A52982A6A26EC21C8F2C677 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		6C9D0999B2E3F04708A9990E /* NewsFeedViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsFeedViewModelTests.swift; sourceTree = "<group>"; };
@@ -281,6 +285,8 @@
 				492679C014F4C1E171023EBE /* DoseLogView.swift */,
 				440BC6470B47DB1A7437B29F /* InjectionSiteMapView.swift */,
 				FA6DB8846D1468EA88A76F79 /* JourneyHomeView.swift */,
+				0B4D9B989E721092DD960B42 /* JourneyHomeView.swift.bak */,
+				68DFE7F18640E695388817F6 /* JourneyLegacyHelpers.swift */,
 				856E234B373DA8948B7F93A6 /* MetricsView.swift */,
 				A869E5C32E1B4365588C2E22 /* MyStackView.swift */,
 				6030202EA626792A2A3E3E59 /* ReminderSettingsView.swift */,
@@ -642,6 +648,7 @@
 			files = (
 				5A9A4E455FE719BC09697330 /* Assets.xcassets in Resources */,
 				155D67B7494392A3C2291C8A /* HomeView.swift.bak in Resources */,
+				984DFEC6773C0A8EB4B933E7 /* JourneyHomeView.swift.bak in Resources */,
 				D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */,
 				91159EB8A6E7A25A653ECC2D /* PeptideListView.swift.bak in Resources */,
 				3B129E390DB9D56B330C047B /* app_icon_1024.png in Resources */,
@@ -689,6 +696,7 @@
 				04CEB4921D1BE0D60B7B2E56 /* IntelDropView.swift in Sources */,
 				76DB3A33197EAE293C1FD131 /* IntelDropViewModel.swift in Sources */,
 				DAAC839E894864089DD35870 /* JourneyHomeView.swift in Sources */,
+				94103F346BED88928BCFF918 /* JourneyLegacyHelpers.swift in Sources */,
 				5DDF8B70FD3FF432B2D14F98 /* JourneyPreviewView.swift in Sources */,
 				410D0C6E57A1E7F98F6EEECB /* JourneyStore.swift in Sources */,
 				38C9E46B854F17F9C61383A6 /* JourneyViewModel.swift in Sources */,

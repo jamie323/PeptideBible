@@ -77,6 +77,7 @@
 		8D46FCB6E593694CD88B82F5 /* RetatrutideTeaser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03AC056D66D6637779941591 /* RetatrutideTeaser.swift */; };
 		8EDF22531B817772E3CEABCC /* PeptideCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9DA19A8D5A3DE68FE9FA9D /* PeptideCatalog.swift */; };
 		8F33AD9C0C278ED4CE369F13 /* PaywallPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D8457F855D79C262F5D15D /* PaywallPresentation.swift */; };
+		91159EB8A6E7A25A653ECC2D /* PeptideListView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 04AAF51A08D7526F49FB17D8 /* PeptideListView.swift.bak */; };
 		97D08A29478DEDEE1E857C5D /* hero_secret_lab.png in Resources */ = {isa = PBXBuildFile; fileRef = B973D48901B24FC488C6BBDF /* hero_secret_lab.png */; };
 		9859E7363A345B431BFD8B09 /* ParticleEffectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 017FB8E203FB172573BB90BE /* ParticleEffectView.swift */; };
 		9A085F295537C567730B8708 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FDD2070AA185FD5AF5B1463 /* Tokens.swift */; };
@@ -106,6 +107,7 @@
 		E434412F71079FD295BABCD4 /* OnboardingGoalCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F972AB030FF0E7264B724332 /* OnboardingGoalCatalogTests.swift */; };
 		E4AB0305AD0A71E689564BCB /* ReviewPromptPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069767CBFA84B7376DF17668 /* ReviewPromptPolicyTests.swift */; };
 		E638CB6D61A0EF36A2585285 /* JourneyStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538100B4F1DB5312B12E85FD /* JourneyStoreTests.swift */; };
+		E63936AC5E5F11B5C9D6CCC6 /* PeptideRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944909F0431691CAB629EC00 /* PeptideRowView.swift */; };
 		E938F794EDA32A0A68812F57 /* NotificationPermissionStepStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB555D676CB4297A2084C661 /* NotificationPermissionStepStateTests.swift */; };
 		EA55B048A28BE81A647CE21C /* SupabaseServiceContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE34BEBEFDE9D888DD9E847 /* SupabaseServiceContentTests.swift */; };
 		F13474FCA9A5CAC4BB2B7345 /* GoalsSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE47877B50B73A0F0CF45A74 /* GoalsSelectionView.swift */; };
@@ -131,6 +133,7 @@
 		02D7CCEC4D3D25982C8B2761 /* OnboardingContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingContainerView.swift; sourceTree = "<group>"; };
 		03AC056D66D6637779941591 /* RetatrutideTeaser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetatrutideTeaser.swift; sourceTree = "<group>"; };
 		04A457957D4168B1886CEB80 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		04AAF51A08D7526F49FB17D8 /* PeptideListView.swift.bak */ = {isa = PBXFileReference; path = PeptideListView.swift.bak; sourceTree = "<group>"; };
 		069767CBFA84B7376DF17668 /* ReviewPromptPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptPolicyTests.swift; sourceTree = "<group>"; };
 		0BE34BEBEFDE9D888DD9E847 /* SupabaseServiceContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseServiceContentTests.swift; sourceTree = "<group>"; };
 		10726E8157BEAEE21DC69F62 /* hero_welcome.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_welcome.png; sourceTree = "<group>"; };
@@ -190,6 +193,7 @@
 		856E234B373DA8948B7F93A6 /* MetricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsView.swift; sourceTree = "<group>"; };
 		8BF77CCD8EDE31D2B851A5F0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		8E2511CC9BF399DDC359E346 /* JourneyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyViewModel.swift; sourceTree = "<group>"; };
+		944909F0431691CAB629EC00 /* PeptideRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideRowView.swift; sourceTree = "<group>"; };
 		959E3165AF8E4E4B6416DD25 /* PeptideDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideDetailViewModel.swift; sourceTree = "<group>"; };
 		9BFE9092B41E70FAC8180A3A /* DoseActivityCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseActivityCalendar.swift; sourceTree = "<group>"; };
 		A0DF6669CF0C1EA31FEC2F5B /* PeptideDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideDetailViewModelTests.swift; sourceTree = "<group>"; };
@@ -316,6 +320,8 @@
 				641F5E31EFE1364A115F2366 /* PeptideDetailView.swift */,
 				288A146DF715238B4A213D6B /* PeptideDetailView.swift.bak */,
 				B74CBF1D5B94CF47B9E51ED8 /* PeptideListView.swift */,
+				04AAF51A08D7526F49FB17D8 /* PeptideListView.swift.bak */,
+				944909F0431691CAB629EC00 /* PeptideRowView.swift */,
 			);
 			path = Encyclopedia;
 			sourceTree = "<group>";
@@ -637,6 +643,7 @@
 				5A9A4E455FE719BC09697330 /* Assets.xcassets in Resources */,
 				155D67B7494392A3C2291C8A /* HomeView.swift.bak in Resources */,
 				D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */,
+				91159EB8A6E7A25A653ECC2D /* PeptideListView.swift.bak in Resources */,
 				3B129E390DB9D56B330C047B /* app_icon_1024.png in Resources */,
 				302D9438F2180B3F0630D2CD /* hero_bible.png in Resources */,
 				F3D2F386D02703EA68CEDBCD /* hero_goals.png in Resources */,
@@ -712,6 +719,7 @@
 				AAAA331F73DD3ED99BF17CD0 /* PeptideDetailViewModel.swift in Sources */,
 				710B7F5BF2236005BE07D136 /* PeptideListView.swift in Sources */,
 				A49CE11051D7A4CE796F4694 /* PeptideListViewModel.swift in Sources */,
+				E63936AC5E5F11B5C9D6CCC6 /* PeptideRowView.swift in Sources */,
 				8591B9A134D9AC7192AB05FA /* ProductCopy.swift in Sources */,
 				BC8D8EC882F6E78037FD5D0E /* ReminderService.swift in Sources */,
 				59C9CA2DE0FCA639B3F2DF1B /* ReminderSettingsView.swift in Sources */,

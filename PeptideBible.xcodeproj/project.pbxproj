@@ -106,6 +106,7 @@
 		C22C383A1B06AB23261382AC /* NewsArticleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 213CE08F59ECCE2A2D5B9DAD /* NewsArticleDetailView.swift */; };
 		C651D96D29D5A5ED0918AD14 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 2D3426A46C9A7D221BAD9536 /* RevenueCat */; };
 		C67CD1B7CF90513C89B837C2 /* MoleculeAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785A73D7D3D01CD92EEEF62B /* MoleculeAnimationView.swift */; };
+		CD00E17B2766238CEB8FD36E /* PBOnboardingChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 455A63465E07BA1326B4A3B2 /* PBOnboardingChrome.swift */; };
 		CDD1EF413AC57F0547F5C631 /* NewsFeedView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 74CB38A4714A42C5226B6F85 /* NewsFeedView.swift.bak */; };
 		D001A3EF932CB7835E134D4E /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7CBF5D0A4CBD43AEB1FC28 /* SupabaseService.swift */; };
 		D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 288A146DF715238B4A213D6B /* PeptideDetailView.swift.bak */; };
@@ -164,6 +165,7 @@
 		3FE586484BB7AFCBF9F69DAF /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		4287D96FC28D747A49AEDF13 /* NotificationPermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionView.swift; sourceTree = "<group>"; };
 		440BC6470B47DB1A7437B29F /* InjectionSiteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjectionSiteMapView.swift; sourceTree = "<group>"; };
+		455A63465E07BA1326B4A3B2 /* PBOnboardingChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBOnboardingChrome.swift; sourceTree = "<group>"; };
 		48BB4CB1E4A768F60D0A6E1F /* AppStartupPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStartupPolicyTests.swift; sourceTree = "<group>"; };
 		492679C014F4C1E171023EBE /* DoseLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseLogView.swift; sourceTree = "<group>"; };
 		497392F849918EAC0C86ED1D /* AppLaunchRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchRoute.swift; sourceTree = "<group>"; };
@@ -376,6 +378,7 @@
 				D73D86A91FEEF711DC6F7E08 /* PBCard.swift */,
 				5215DE1328B424178F23A86D /* PBEvidenceMeterV1.swift */,
 				E8314A59262E8FB47679C56B /* PBFilterChip.swift */,
+				455A63465E07BA1326B4A3B2 /* PBOnboardingChrome.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -735,6 +738,7 @@
 				3D0BF8A24510BC0D91D52EA6 /* PBCard.swift in Sources */,
 				48692155DF1CB8400001AD20 /* PBEvidenceMeterV1.swift in Sources */,
 				3ED4CEA731C040290F172816 /* PBFilterChip.swift in Sources */,
+				CD00E17B2766238CEB8FD36E /* PBOnboardingChrome.swift in Sources */,
 				9859E7363A345B431BFD8B09 /* ParticleEffectView.swift in Sources */,
 				8F33AD9C0C278ED4CE369F13 /* PaywallPresentation.swift in Sources */,
 				A539B9856DA3556F74778BDD /* PaywallView.swift in Sources */,

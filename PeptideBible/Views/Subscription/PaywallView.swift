@@ -1,149 +1,429 @@
 import StoreKit
 import SwiftUI
 
+// MARK: - PaywallView (redesign v1)
+// Implements `design-handoff/.../Phase 2 - Paywall.html` / `Paywall.jsx`.
+// Pre-redesign layout preserved in `PaywallView.swift.bak`.
+//
+// Real pricing comes from SubscriptionService (monthly / yearly). The
+// "Lifetime" tile from the mockup is intentionally omitted until the
+// store offers a non-consumable lifetime SKU.
+
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var subscriptionService = SubscriptionService.shared
     @State private var selectedPlan: SubscriptionService.SubscriptionPlan = .yearly
-    @State private var shimmer = false
     @State private var isPurchasing = false
     @State private var isRestoring = false
     @State private var errorMessage: String?
-    private let features: [(icon: String, text: String)] = [
-        ("books.vertical.fill", "Full curated encyclopedia access across the premium library"),
-        ("flask.fill", "Secret Lab watchlists, Intel Drops, and emerging-compound coverage"),
-        ("target", "Goal matching with deeper discovery context beyond the free tier"),
-        ("heart.text.clipboard.fill", "Dose history, reminders, and daily tracking in one place"),
-        ("rectangle.stack.fill", "A smoother stack workflow for building and managing routines"),
-        ("bell.badge.fill", "Restore purchases anytime and keep premium access synced")
+
+    private let features: [(icon: String, label: String, note: String)] = [
+        ("books.vertical", "All peptide monographs", "Full evidence + dosing + sourcing"),
+        ("flask", "Unlimited stack builder", "Interaction + synergy scoring"),
+        ("target", "Protocol tracking", "Unlimited active protocols"),
+        ("bolt", "New research alerts", "Only for peptides you follow"),
+        ("square.and.arrow.up.on.square", "Export to clinician", "PDF report for your doctor")
+    ]
+
+    private let freeIncludes: [String] = [
+        "First 20 peptides",
+        "Basic evidence summary",
+        "1 protocol tracker"
     ]
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                PBColors.deepSpaceNavy
-                    .ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    paywallHeroBackdrop
-                    Spacer()
-                }
-
-                ScrollView {
-                    VStack(spacing: PBSpacing.lg) {
-                        headerCard
-                        featureCard
-                        planCardSection
-                        legalSummary
-                        Spacer(minLength: 220)
-                    }
-                    .padding(.horizontal, PBSpacing.lg)
-                    .padding(.top, PBSpacing.xl)
-                }
-                .scrollIndicators(.hidden)
-            }
-            .safeAreaInset(edge: .bottom) {
-                purchaseFooter
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(Color.white.opacity(0.7))
-                    }
-                }
-            }
+        ZStack {
+            PB.Surface.bg1.ignoresSafeArea()
+            accentWash
+            scrollContent
+            PBStickyBottomCTA { ctaContent }
         }
-        .onAppear { shimmer = true }
         .task {
             if subscriptionService.products.isEmpty {
                 await subscriptionService.loadProducts()
             }
-            await subscriptionService.updateSubscriptionStatus()
         }
     }
 
-    private var selectedProduct: Product? {
-        subscriptionService.product(for: selectedPlan)
+    // MARK: - Accent wash
+
+    private var accentWash: some View {
+        RadialGradient(
+            colors: [PB.Accent.a500.opacity(0.18), .clear],
+            center: .top,
+            startRadius: 0,
+            endRadius: 320
+        )
+        .frame(height: 320)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 
-    private var ctaState: PaywallCTAState {
-        PaywallCTAState.make(
-            selectedPlan: selectedPlan,
-            hasProduct: selectedProduct != nil,
-            isPurchasing: isPurchasing,
-            isRestoring: isRestoring
+    // MARK: - Scroll content
+
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                header
+                hero
+                proofRow
+                planSelector
+                featuresCard
+                freeIncludesStrip
+                testimonial
+                footerLinks
+                Color.clear.frame(height: 140)
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack {
+            Text("PEPTIDE BIBLE · PRO").pbEyebrow(color: PB.Text.tertiary)
+            Spacer()
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(PB.Text.secondary)
+                    .frame(width: 32, height: 32)
+                    .background(
+                        Circle()
+                            .fill(PB.Surface.bg3)
+                            .overlay(Circle().stroke(PB.Hairline.regular, lineWidth: 1))
+                    )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.top, 56)
+    }
+
+    // MARK: - Hero
+
+    private var hero: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("UNLOCK BIBLE").font(PBType.mono(10, weight: .semibold)).tracking(1.2)
+            }
+            .foregroundColor(PB.Accent.a300)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(PB.Accent.bg)
+                    .overlay(Capsule().stroke(PB.Accent.a500.opacity(0.35), lineWidth: 1))
+            )
+            .padding(.bottom, 16)
+
+            Text("The full library,\nfor the price of one bottle.")
+                .font(PBType.sans(26, weight: .semibold))
+                .tracking(-0.7)
+                .foregroundColor(PB.Text.primary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(1)
+
+            Text("247 monographs · 1,400+ cited studies · new data weekly.")
+                .font(PBType.bodySmall)
+                .foregroundColor(PB.Text.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 320)
+                .padding(.top, 6)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+    }
+
+    // MARK: - Proof row
+
+    private var proofRow: some View {
+        HStack(spacing: 6) {
+            proofTile(number: "247", label: "Peptides")
+            proofTile(number: "1.4k+", label: "Studies")
+            proofTile(number: "12", label: "Updates / mo")
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 16)
+    }
+
+    private func proofTile(number: String, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(number)
+                .font(PBType.mono(16, weight: .semibold))
+                .tracking(-0.2)
+                .foregroundColor(PB.Text.primary)
+            Text(label).pbMicro()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
         )
     }
 
-    private var isLoadingProducts: Bool {
-        selectedProduct == nil && !isPurchasing && !isRestoring
+    // MARK: - Plan selector
+
+    private var planSelector: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("— CHOOSE PLAN").pbMicro().padding(.horizontal, 8)
+
+            VStack(spacing: 6) {
+                planRow(plan: .yearly, displayName: "Annual", badge: "BEST VALUE",
+                        fallbackPrice: "$89", fallbackSub: "per year",
+                        note: "$7.42/mo · save 38%")
+                planRow(plan: .monthly, displayName: "Monthly", badge: nil,
+                        fallbackPrice: "$12", fallbackSub: "per month",
+                        note: "Cancel anytime")
+            }
+        }
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.top, 18)
     }
 
-    private var selectedPlanBlurb: String {
-        switch selectedPlan {
-        case .yearly:
-            return "Yearly is the best fit if you want the full library and premium tools with the strongest long-term value."
-        case .monthly:
-            return "Monthly keeps the upfront commitment lighter while still opening the full premium experience."
-        case .free:
-            return "Browse the free tier anytime."
+    private func planRow(
+        plan: SubscriptionService.SubscriptionPlan,
+        displayName: String,
+        badge: String?,
+        fallbackPrice: String,
+        fallbackSub: String,
+        note: String
+    ) -> some View {
+        let isOn = selectedPlan == plan
+        let product = subscriptionService.product(for: plan)
+        return Button { selectedPlan = plan } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .stroke(isOn ? PB.Accent.a500 : PB.Hairline.stronger, lineWidth: 2)
+                        .frame(width: 18, height: 18)
+                    if isOn {
+                        Circle().fill(PB.Accent.a500).frame(width: 18, height: 18)
+                        Circle().fill(PB.Surface.bg0).frame(width: 6, height: 6)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text(displayName)
+                            .font(PBType.sans(13, weight: .semibold))
+                            .foregroundColor(PB.Text.primary)
+                        if let badge {
+                            Text(badge)
+                                .font(PBType.mono(9, weight: .heavy))
+                                .tracking(1.0)
+                                .foregroundColor(PB.Semantic.ok)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(
+                                    RoundedRectangle(cornerRadius: PB.Radius.xs)
+                                        .fill(PB.Semantic.okBg)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: PB.Radius.xs)
+                                                .stroke(PB.Semantic.ok.opacity(0.35), lineWidth: 1)
+                                        )
+                                )
+                        }
+                    }
+                    Text(note).pbMicro()
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(product?.displayPrice ?? fallbackPrice)
+                        .font(PBType.mono(16, weight: .semibold))
+                        .foregroundColor(isOn ? PB.Accent.a300 : PB.Text.primary)
+                        .tracking(-0.2)
+                    Text(fallbackSub).pbMicro()
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: PB.Radius.md)
+                    .fill(isOn ? PB.Accent.bg : PB.Surface.bg3)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: PB.Radius.md)
+                            .stroke(isOn ? PB.Accent.a500 : PB.Hairline.regular, lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Features
+
+    private var featuresCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("— WHAT YOU UNLOCK").pbMicro()
+
+            VStack(spacing: 1) {
+                ForEach(Array(features.enumerated()), id: \.offset) { _, f in
+                    featureRow(icon: f.icon, label: f.label, note: f.note)
+                }
+            }
+            .background(PB.Hairline.regular)
+            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.md))
+            .overlay(
+                RoundedRectangle(cornerRadius: PB.Radius.md)
+                    .stroke(PB.Hairline.regular, lineWidth: 1)
+            )
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 18)
+    }
+
+    private func featureRow(icon: String, label: String, note: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(PB.Accent.a300)
+                .frame(width: 28, height: 28)
+                .background(
+                    RoundedRectangle(cornerRadius: PB.Radius.sm)
+                        .fill(PB.Accent.a500.opacity(0.12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                                .stroke(PB.Accent.a500.opacity(0.28), lineWidth: 1)
+                        )
+                )
+            VStack(alignment: .leading, spacing: 1) {
+                Text(label).font(PBType.sans(13, weight: .semibold)).foregroundColor(PB.Text.primary)
+                Text(note).pbMicro()
+            }
+            Spacer()
+            Image(systemName: "checkmark")
+                .font(.system(size: 11, weight: .heavy))
+                .foregroundColor(PB.Semantic.ok)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 11)
+        .background(PB.Surface.bg3)
+    }
+
+    // MARK: - Free includes strip
+
+    private var freeIncludesStrip: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Free plan includes").pbMicro()
+            Text(freeIncludes.joined(separator: " · "))
+                .font(PBType.sans(11.5))
+                .foregroundColor(PB.Text.tertiary)
+                .lineSpacing(1.5)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .foregroundColor(PB.Hairline.stronger)
+        )
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+    }
+
+    // MARK: - Testimonial
+
+    private var testimonial: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 3) {
+                ForEach(0..<5, id: \.self) { _ in
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 10, weight: .regular))
+                        .foregroundColor(PB.Accent.a300)
+                }
+                Text("4.8 · 12.4k reviews")
+                    .font(PBType.micro)
+                    .tracking(1.2)
+                    .foregroundColor(PB.Text.tertiary)
+                    .padding(.leading, 4)
+            }
+            Text("\"Replaced four spreadsheets and a PubMed tab. The evidence meter alone is worth the subscription.\"")
+                .font(PBType.body.italic())
+                .foregroundColor(PB.Text.secondary)
+                .lineSpacing(2)
+            Text("— Dr. L. Okafor, sports medicine").pbMicro()
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+        .padding(.horizontal, 24)
+        .padding(.top, 22)
+    }
+
+    // MARK: - Footer links
+
+    private var footerLinks: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                Button("Restore") { Task { await restorePurchases() } }
+                Button("Terms") {}
+                Button("Privacy") {}
+            }
+            .font(PBType.sans(11))
+            .foregroundColor(PB.Text.tertiary)
+            .buttonStyle(.plain)
+
+            Text("Recurring billing. Pro content is research reference, not medical advice.")
+                .pbMicro()
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 16)
+    }
+
+    // MARK: - CTA bar
+
+    private var ctaContent: some View {
+        VStack(spacing: 8) {
+            if let error = errorMessage {
+                Text(error).pbMicro(color: PB.Semantic.err).multilineTextAlignment(.center)
+            }
+            Button { Task { await purchaseSelectedPlan() } } label: {
+                HStack {
+                    if isPurchasing {
+                        ProgressView().tint(PB.Surface.bg0)
+                    } else {
+                        Text(ctaTitle)
+                    }
+                }
+            }
+            .buttonStyle(PBSolidButtonStyle(tone: .accent))
+            .disabled(isPurchasing || isRestoring || subscriptionService.product(for: selectedPlan) == nil)
+
+            Text("No charge today · Reminder 2 days before trial ends").pbMicro()
         }
     }
 
-    private func planPrice(for plan: SubscriptionService.SubscriptionPlan) -> String {
-        subscriptionService.product(for: plan)?.displayPrice ?? fallbackPrice(for: plan)
+    private var ctaTitle: String {
+        let state = PaywallCTAState.make(
+            selectedPlan: selectedPlan,
+            hasProduct: subscriptionService.product(for: selectedPlan) != nil,
+            isPurchasing: isPurchasing,
+            isRestoring: isRestoring
+        )
+        return state.title
     }
 
-    private func planSubtitle(for plan: SubscriptionService.SubscriptionPlan) -> String? {
-        guard let product = subscriptionService.product(for: plan) else {
-            return plan == .yearly ? "Annual access" : "Monthly access"
-        }
-        return product.subscription.map { subscriptionPeriodDescription(for: $0) }
-    }
-
-    private func subscriptionPeriodDescription(for info: Product.SubscriptionInfo) -> String {
-        let period = info.subscriptionPeriod
-        let value = period.value
-        let unit: String = switch period.unit {
-        case .day: value == 1 ? "day" : "days"
-        case .week: value == 1 ? "week" : "weeks"
-        case .month: value == 1 ? "month" : "months"
-        case .year: value == 1 ? "year" : "years"
-        @unknown default: "billing period"
-        }
-        return "\(value) \(unit) access"
-    }
-
-    private func fallbackPrice(for plan: SubscriptionService.SubscriptionPlan) -> String {
-        switch plan {
-        case .monthly:
-            "Monthly plan"
-        case .yearly:
-            "Yearly plan"
-        case .free:
-            "Free"
-        }
-    }
+    // MARK: - Actions
 
     private func purchaseSelectedPlan() async {
-        guard let product = selectedProduct else {
+        guard let product = subscriptionService.product(for: selectedPlan) else {
             errorMessage = "This plan is not available right now. Please try again in a moment."
             return
         }
-
         isPurchasing = true
         errorMessage = nil
         defer { isPurchasing = false }
-
         do {
             let didPurchase = try await subscriptionService.purchase(product)
-            if didPurchase {
-                dismiss()
-            }
+            if didPurchase { dismiss() }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -153,346 +433,10 @@ struct PaywallView: View {
         isRestoring = true
         errorMessage = nil
         defer { isRestoring = false }
-
-        await subscriptionService.restorePurchases()
-        if subscriptionService.isSubscribed {
-            dismiss()
-        } else {
-            errorMessage = "No previous subscription was found for this Apple ID."
-        }
-    }
-
-    private var paywallHeroBackdrop: some View {
-        Image("HeroSecretLab")
-            .resizable()
-            .scaledToFill()
-            .frame(height: 280)
-            .frame(maxWidth: .infinity)
-            .clipped()
-            .opacity(0.28)
-            .overlay(
-                LinearGradient(
-                    colors: [
-                        PBColors.deepSpaceNavy.opacity(0.12),
-                        PBColors.deepSpaceNavy.opacity(0.35),
-                        PBColors.deepSpaceNavy.opacity(0.98)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .overlay(alignment: .top) {
-                HeroBackgroundView(gradient: PBColors.secretLabGradient)
-                    .opacity(0.18)
-                    .allowsHitTesting(false)
-            }
-            .mask(
-                LinearGradient(
-                    colors: [.white, .white, .clear],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .ignoresSafeArea(edges: .top)
-    }
-
-    private var headerCard: some View {
-        VStack(spacing: PBSpacing.md) {
-            ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                PBColors.moltenGold.opacity(0.22),
-                                PBColors.moltenGold.opacity(0.04),
-                                .clear
-                            ],
-                            center: .center,
-                            startRadius: 8,
-                            endRadius: 54
-                        )
-                    )
-                    .frame(width: 120, height: 120)
-                    .scaleEffect(shimmer ? 1.04 : 0.96)
-                    .animation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true), value: shimmer)
-
-                Circle()
-                    .fill(PBColors.premiumGradient)
-                    .frame(width: 82, height: 82)
-                    .shadow(color: PBColors.moltenGold.opacity(0.28), radius: 18)
-
-                Image(systemName: "crown.fill")
-                    .font(.system(size: 34, weight: .heavy))
-                    .foregroundStyle(PBColors.deepSpaceNavy)
-            }
-
-            Text("BIBLE PASS")
-                .font(PBFont.rounded(18, weight: .heavy))
-                .tracking(6)
-                .foregroundStyle(PBColors.moltenGold)
-
-            Text("Unlock Everything")
-                .font(PBFont.rounded(38, weight: .heavy))
-                .foregroundStyle(PBColors.textPrimary)
-                .multilineTextAlignment(.center)
-
-            Text("One membership for the full library, premium research watchlists, and the deeper tracking tools across the app.")
-                .font(PBFont.rounded(17, weight: .medium))
-                .foregroundStyle(PBColors.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(PBSpacing.xl)
-        .background(
-            RoundedRectangle(cornerRadius: PBRadius.xxl)
-                .fill(PBColors.cardDark.opacity(0.94))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: PBRadius.xxl)
-                .stroke(PBColors.moltenGold.opacity(0.28), lineWidth: 1.5)
-        )
-        .pbShadow(.heavy)
-    }
-
-    private var featureCard: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
-            Text("Everything included")
-                .font(PBFont.rounded(24, weight: .bold))
-                .foregroundStyle(PBColors.textPrimary)
-
-            Text("Bible Pass is positioned as a single upgrade across research, discovery, and tracking.")
-                .font(PBFont.rounded(15, weight: .medium))
-                .foregroundStyle(PBColors.textMuted)
-
-            ForEach(Array(features.enumerated()), id: \.offset) { _, feature in
-                FeatureRow(icon: feature.icon, text: feature.text)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(PBSpacing.lg)
-        .background(
-            RoundedRectangle(cornerRadius: PBRadius.xxl)
-                .fill(PBColors.cardDarkElevated.opacity(0.96))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: PBRadius.xxl)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-        )
-    }
-
-    private var planCardSection: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
-            Text("Choose your membership")
-                .font(PBFont.rounded(24, weight: .bold))
-                .foregroundStyle(PBColors.textPrimary)
-
-            Text(selectedPlanBlurb)
-                .font(PBFont.rounded(15, weight: .medium))
-                .foregroundStyle(PBColors.textSecondary)
-
-            if isLoadingProducts {
-                HStack(spacing: PBSpacing.sm) {
-                    ProgressView()
-                        .tint(PBColors.moltenGold)
-                    Text("Fetching App Store pricing for this device.")
-                        .font(PBFont.bodySmall)
-                        .foregroundStyle(PBColors.textMuted)
-                }
-            }
-
-            VStack(spacing: PBSpacing.md) {
-                PlanCard(
-                    title: "Yearly",
-                    price: planPrice(for: .yearly),
-                    perMonth: planSubtitle(for: .yearly),
-                    badge: "BEST VALUE",
-                    isSelected: selectedPlan == .yearly
-                ) { selectedPlan = .yearly }
-
-                PlanCard(
-                    title: "Monthly",
-                    price: planPrice(for: .monthly),
-                    perMonth: planSubtitle(for: .monthly),
-                    badge: nil,
-                    isSelected: selectedPlan == .monthly
-                ) { selectedPlan = .monthly }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(PBSpacing.lg)
-        .background(
-            RoundedRectangle(cornerRadius: PBRadius.xxl)
-                .fill(PBColors.cardDark.opacity(0.96))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: PBRadius.xxl)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-        )
-    }
-
-    private var purchaseFooter: some View {
-        VStack(spacing: PBSpacing.sm) {
-            if isLoadingProducts {
-                VStack(spacing: 6) {
-                    HStack(spacing: PBSpacing.sm) {
-                        ProgressView()
-                            .tint(PBColors.moltenGold)
-                        Text("Connecting to App Store…")
-                            .font(PBFont.labelMedium)
-                            .foregroundStyle(PBColors.textPrimary)
-                    }
-
-                    Text("Live pricing appears shortly.")
-                        .font(PBFont.labelMicro)
-                        .foregroundStyle(PBColors.textMuted)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, PBSpacing.md)
-                .background(
-                    RoundedRectangle(cornerRadius: PBRadius.xl)
-                        .fill(PBColors.cardDarkElevated)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: PBRadius.xl)
-                        .stroke(PBColors.moltenGold.opacity(0.25), lineWidth: 1)
-                )
-            } else {
-                Button {
-                    Task { await purchaseSelectedPlan() }
-                } label: {
-                    HStack(spacing: PBSpacing.sm) {
-                        if isPurchasing || isRestoring {
-                            ProgressView()
-                                .tint(PBColors.deepSpaceNavy)
-                        } else {
-                            Image(systemName: "lock.open.fill")
-                        }
-                        Text(ctaState.title)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PBGoldButtonStyle())
-                .disabled(ctaState.isDisabled)
- 
-                Text(ctaState.detail)
-                    .font(PBFont.rounded(14, weight: .medium))
-                    .foregroundStyle(PBColors.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            Button(isRestoring ? "Restoring…" : "Restore Purchases") {
-                Task { await restorePurchases() }
-            }
-            .font(PBFont.labelMedium)
-            .foregroundStyle(PBColors.textSecondary)
-            .disabled(isPurchasing || isRestoring)
-
-            if let errorMessage {
-                Text(errorMessage)
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.errorRed)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .padding(.horizontal, PBSpacing.lg)
-        .padding(.top, PBSpacing.sm)
-        .padding(.bottom, PBSpacing.sm)
-        .background(
-            Rectangle()
-                .fill(PBColors.deepSpaceNavy.opacity(0.96))
-                .overlay(alignment: .top) {
-                    Divider()
-                        .overlay(Color.white.opacity(0.08))
-                }
-                .ignoresSafeArea()
-        )
-    }
-
-    private var legalSummary: some View {
-        Text("Billed by Apple. Cancel anytime in App Store subscriptions. Restore purchases whenever you need.")
-            .font(PBFont.rounded(13, weight: .medium))
-            .foregroundStyle(PBColors.textMuted)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, PBSpacing.md)
-    }
-}
-
-struct FeatureRow: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: PBSpacing.md) {
-            ZStack {
-                Circle()
-                    .fill(PBColors.moltenGold.opacity(0.14))
-                    .frame(width: 38, height: 38)
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(PBColors.moltenGold)
-            }
-            Text(text)
-                .font(PBFont.rounded(16, weight: .medium))
-                .foregroundStyle(PBColors.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-        }
-    }
-}
-
-struct PlanCard: View {
-    let title: String
-    let price: String
-    let perMonth: String?
-    let badge: String?
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: PBSpacing.sm) {
-                        Text(title)
-                            .font(PBFont.rounded(20, weight: .bold))
-                            .foregroundStyle(PBColors.textPrimary)
-                        if let badge {
-                            Text(badge)
-                                .font(PBFont.labelMicro)
-                                .foregroundStyle(PBColors.deepSpaceNavy)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(PBColors.bioGreen)
-                                .clipShape(Capsule())
-                        }
-                    }
-                    if let perMonth {
-                        Text(perMonth)
-                            .font(PBFont.rounded(15, weight: .medium))
-                            .foregroundStyle(PBColors.moltenGold)
-                    }
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(price)
-                        .font(PBFont.rounded(19, weight: .heavy))
-                        .foregroundStyle(isSelected ? PBColors.moltenGold : PBColors.textSecondary)
-
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 22))
-                        .foregroundStyle(isSelected ? PBColors.moltenGold : PBColors.textMuted)
-                }
-            }
-            .padding(PBSpacing.md + 4)
-            .background(isSelected ? PBColors.cardDarkElevated : PBColors.cardDark)
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
-            .overlay(
-                RoundedRectangle(cornerRadius: PBRadius.xl)
-                    .stroke(isSelected ? PBColors.moltenGold : Color.white.opacity(0.08), lineWidth: 2)
-            )
+        do {
+            _ = try await subscriptionService.restorePurchases()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 }

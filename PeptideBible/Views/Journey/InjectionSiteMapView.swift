@@ -1,110 +1,567 @@
 import SwiftUI
+import SwiftData
+
+// MARK: - Injection Site Map
+// Anatomically-grounded injection site picker. Two custom body silhouettes
+// (front + back) with labeled injection zones drawn as highlighted areas,
+// not random dots. Each zone can be tapped to show details, recent usage,
+// and a guide to correct placement.
 
 struct InjectionSiteMapView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \DoseLog.timestamp, order: .reverse) private var doseLogs: [DoseLog]
+
+    @State private var view: BodyView = .front
     @State private var selectedSite: InjectionSite?
+
+    enum BodyView: String, CaseIterable, Identifiable {
+        case front = "Front"
+        case back = "Back"
+        var id: String { rawValue }
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: PBSpacing.lg) {
-                Text("Tap a site to view history or log an injection")
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textSecondary)
-                    .padding(.top)
+                header
 
-                // Body outline with injection sites
+                // Front/Back toggle
+                Picker("View", selection: $view) {
+                    ForEach(BodyView.allCases) { v in
+                        Text(v.rawValue).tag(v)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
+                // Body with labeled zones
                 ZStack {
-                    // Body silhouette placeholder
-                    Image(systemName: "figure.stand")
-                        .font(.system(size: 200))
-                        .foregroundStyle(PBColors.textMuted.opacity(0.3))
-
-                    // Injection site markers
-                    ForEach(InjectionSite.allCases) { site in
-                        Button {
-                            selectedSite = site
-                        } label: {
-                            Circle()
-                                .fill(selectedSite == site ? PBColors.electricBlue : PBColors.neonCyan.opacity(0.6))
-                                .frame(width: 24, height: 24)
-                                .overlay(
-                                    Circle()
-                                        .stroke(PBColors.electricBlue, lineWidth: selectedSite == site ? 2 : 0)
-                                        .frame(width: 30, height: 30)
-                                )
-                        }
-                        .offset(site.offset)
+                    if view == .front {
+                        FrontBodyView(
+                            selectedSite: $selectedSite,
+                            siteUsageCount: siteUsageCount
+                        )
+                    } else {
+                        BackBodyView(
+                            selectedSite: $selectedSite,
+                            siteUsageCount: siteUsageCount
+                        )
                     }
                 }
-                .frame(height: 340)
+                .frame(height: 480)
+                .frame(maxWidth: .infinity)
+                .background(
+                    LinearGradient(
+                        colors: [PBColors.cardDarkElevated, PBColors.deepSpaceNavy],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .clipShape(RoundedRectangle(cornerRadius: PBRadius.xxl))
+                .padding(.horizontal)
 
-                // Selected site info
+                // Selected site card
                 if let site = selectedSite {
-                    VStack(alignment: .leading, spacing: PBSpacing.md) {
-                        Text(site.displayName)
-                            .font(PBFont.labelLarge)
-                            .foregroundStyle(PBColors.textPrimary)
-
-                        HStack(spacing: PBSpacing.lg) {
-                            VStack {
-                                Text("0")
-                                    .font(PBFont.statMedium)
-                                    .foregroundStyle(PBColors.electricBlue)
-                                Text("Total injections")
-                                    .font(PBFont.labelMicro)
-                                    .foregroundStyle(PBColors.textMuted)
-                            }
-                            VStack {
-                                Text("--")
-                                    .font(PBFont.statMedium)
-                                    .foregroundStyle(PBColors.textSecondary)
-                                Text("Last used")
-                                    .font(PBFont.labelMicro)
-                                    .foregroundStyle(PBColors.textMuted)
-                            }
-                        }
-
-                        Text("Recommended: Use this site next")
-                            .font(PBFont.bodySmall)
-                            .foregroundStyle(PBColors.bioGreen)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .pbCard()
+                    SiteDetailCard(
+                        site: site,
+                        usageCount: siteUsageCount[site] ?? 0,
+                        lastUsed: lastUsedDate(for: site),
+                        recommendation: recommendation(for: site)
+                    )
                     .padding(.horizontal)
+                    .transition(.scale.combined(with: .opacity))
                 }
 
-                // Site rotation list
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
-                    Text("Rotation Schedule")
-                        .font(PBFont.sectionTitle)
-                        .foregroundStyle(PBColors.textPrimary)
-                        .padding(.horizontal)
-
-                    ForEach(InjectionSite.allCases) { site in
-                        HStack {
-                            Circle()
-                                .fill(PBColors.neonCyan)
-                                .frame(width: 8, height: 8)
-                            Text(site.displayName)
-                                .font(PBFont.labelSmall)
-                                .foregroundStyle(PBColors.textPrimary)
-                            Spacer()
-                            Text("Never used")
-                                .font(PBFont.bodySmall)
-                                .foregroundStyle(PBColors.textMuted)
-                        }
-                        .padding(.horizontal)
-                    }
-                }
+                // Rotation schedule summary
+                rotationList
 
                 Spacer(minLength: PBSpacing.xxl)
             }
+            .padding(.top, PBSpacing.sm)
         }
         .background(PBColors.deepSpaceNavy)
         .navigationTitle("Injection Sites")
     }
+
+    // MARK: - Header
+
+    private var header: some View {
+        VStack(spacing: PBSpacing.sm) {
+            Text("ROTATION GUIDE")
+                .font(.system(size: 11, weight: .black, design: .monospaced))
+                .tracking(1.5)
+                .foregroundStyle(PBColors.electricBlue)
+
+            Text("Tap a shaded zone to review placement and recent usage")
+                .font(PBFont.labelLarge)
+                .foregroundStyle(PBColors.textPrimary)
+
+            Text("Use this as a simple rotation reference so you can spread injections more consistently across available areas.")
+                .font(PBFont.bodyMedium)
+                .foregroundStyle(PBColors.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal)
+    }
+
+    // MARK: - Usage data
+
+    private var siteUsageCount: [InjectionSite: Int] {
+        var counts: [InjectionSite: Int] = [:]
+        for log in doseLogs {
+            if let raw = log.injectionSite, let site = InjectionSite(rawValue: raw) {
+                counts[site, default: 0] += 1
+            }
+        }
+        return counts
+    }
+
+    private func lastUsedDate(for site: InjectionSite) -> Date? {
+        doseLogs.first(where: { $0.injectionSite == site.rawValue })?.timestamp
+    }
+
+    private func recommendation(for site: InjectionSite) -> String {
+        let count = siteUsageCount[site] ?? 0
+        let minUsage = siteUsageCount.values.min() ?? 0
+        if count == 0 { return "Never used — safe to inject here" }
+        if count == minUsage { return "Least recently used — good rotation choice" }
+        guard let last = lastUsedDate(for: site) else { return "" }
+        let days = Calendar.current.dateComponents([.day], from: last, to: .now).day ?? 0
+        if days >= 3 { return "Last used \(days)d ago — rested and ready" }
+        return "Used \(days)d ago — consider rotating to a different zone"
+    }
+
+    // MARK: - Rotation list
+
+    private var rotationList: some View {
+        VStack(alignment: .leading, spacing: PBSpacing.md) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Rotation Snapshot")
+                    .font(PBFont.sectionTitle)
+                    .foregroundStyle(PBColors.textPrimary)
+                Text("A quick count of which zones you’ve used most often.")
+                    .font(PBFont.bodySmall)
+                    .foregroundStyle(PBColors.textSecondary)
+            }
+            .padding(.horizontal)
+
+            VStack(spacing: PBSpacing.sm) {
+                ForEach(InjectionSite.allCases) { site in
+                    let count = siteUsageCount[site] ?? 0
+                    HStack(spacing: PBSpacing.md) {
+                        Image(systemName: site.icon)
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundStyle(site.tint)
+                            .frame(width: 36, height: 36)
+                            .background(site.tint.opacity(0.15))
+                            .clipShape(Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(site.displayName)
+                                .font(PBFont.labelMedium)
+                                .foregroundStyle(PBColors.textPrimary)
+                            Text(site.anatomyNote)
+                                .font(PBFont.labelMicro)
+                                .foregroundStyle(PBColors.textMuted)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text("\(count)")
+                                .font(PBFont.rounded(22, weight: .heavy))
+                                .foregroundStyle(count == 0 ? PBColors.textMuted : PBColors.journeyEmerald)
+                            Text("uses")
+                                .font(PBFont.labelMicro)
+                                .foregroundStyle(PBColors.textMuted)
+                        }
+                    }
+                    .padding(PBSpacing.md)
+                    .background(PBColors.cardDark)
+                    .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
+                    .padding(.horizontal)
+                }
+            }
+        }
+    }
 }
 
-// MARK: - Injection Sites
+// MARK: - Site detail card
+
+private struct SiteDetailCard: View {
+    let site: InjectionSite
+    let usageCount: Int
+    let lastUsed: Date?
+    let recommendation: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PBSpacing.md) {
+            HStack {
+                Image(systemName: site.icon)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(site.tint)
+                    .frame(width: 44, height: 44)
+                    .background(site.tint.opacity(0.18))
+                    .clipShape(Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.displayName)
+                        .font(PBFont.labelLarge)
+                        .foregroundStyle(PBColors.textPrimary)
+                    Text(site.anatomyNote)
+                        .font(PBFont.labelSmall)
+                        .foregroundStyle(PBColors.textSecondary)
+                }
+                Spacer()
+            }
+
+            VStack(alignment: .leading, spacing: PBSpacing.sm) {
+                DetailGuideRow(icon: "ruler", label: "Placement", text: site.placementGuide)
+                DetailGuideRow(icon: "syringe.fill", label: "Route", text: site.preferredRoute)
+                DetailGuideRow(icon: "exclamationmark.triangle.fill", label: "Avoid", text: site.avoidNote)
+            }
+
+            HStack(spacing: PBSpacing.lg) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(usageCount)")
+                        .font(PBFont.rounded(28, weight: .heavy))
+                        .foregroundStyle(PBColors.journeyEmerald)
+                    Text("Total uses")
+                        .font(PBFont.labelMicro)
+                        .foregroundStyle(PBColors.textMuted)
+                }
+                Divider().frame(height: 40).background(PBColors.textMuted.opacity(0.25))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lastUsedText)
+                        .font(PBFont.labelLarge)
+                        .foregroundStyle(PBColors.textPrimary)
+                    Text("Last used")
+                        .font(PBFont.labelMicro)
+                        .foregroundStyle(PBColors.textMuted)
+                }
+                Spacer()
+            }
+
+            HStack(spacing: PBSpacing.sm) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(PBColors.bioGreen)
+                Text(recommendation)
+                    .font(PBFont.bodyMedium)
+                    .foregroundStyle(PBColors.bioGreen)
+            }
+            .padding(PBSpacing.sm + 2)
+            .background(PBColors.bioGreen.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: PBRadius.md))
+        }
+        .pbCard(accent: site.tint)
+    }
+
+    private var lastUsedText: String {
+        guard let date = lastUsed else { return "Never" }
+        let days = Calendar.current.dateComponents([.day], from: date, to: .now).day ?? 0
+        if days == 0 { return "Today" }
+        if days == 1 { return "Yesterday" }
+        return "\(days)d ago"
+    }
+}
+
+private struct DetailGuideRow: View {
+    let icon: String
+    let label: String
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: PBSpacing.sm) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(PBColors.journeyEmerald)
+                .frame(width: 22, alignment: .center)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label.uppercased())
+                    .font(PBFont.labelMicro)
+                    .foregroundStyle(PBColors.textMuted)
+                Text(text)
+                    .font(PBFont.bodyMedium)
+                    .foregroundStyle(PBColors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+// MARK: - Front body
+
+private struct FrontBodyView: View {
+    @Binding var selectedSite: InjectionSite?
+    let siteUsageCount: [InjectionSite: Int]
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                // Silhouette (fill)
+                BodySilhouette(view: .front)
+                    .fill(PBColors.bibleViolet.opacity(0.08))
+                    .frame(width: w * 0.72, height: h * 0.94)
+                // Silhouette (stroke)
+                BodySilhouette(view: .front)
+                    .stroke(PBColors.neonCyan.opacity(0.5), lineWidth: 1.5)
+                    .frame(width: w * 0.72, height: h * 0.94)
+
+                // Zones — positioned relative to body center
+                // Deltoids
+                AnatomicalZone(
+                    site: .deltoidLeft,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.deltoidLeft] ?? 0
+                )
+                .frame(width: w * 0.12, height: h * 0.09)
+                .position(x: w * 0.32, y: h * 0.17)
+
+                AnatomicalZone(
+                    site: .deltoidRight,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.deltoidRight] ?? 0
+                )
+                .frame(width: w * 0.12, height: h * 0.09)
+                .position(x: w * 0.68, y: h * 0.17)
+
+                // Abdomen — paired left/right of navel, well below ribs
+                AnatomicalZone(
+                    site: .abdomenLeft,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.abdomenLeft] ?? 0
+                )
+                .frame(width: w * 0.16, height: h * 0.12)
+                .position(x: w * 0.42, y: h * 0.42)
+
+                AnatomicalZone(
+                    site: .abdomenRight,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.abdomenRight] ?? 0
+                )
+                .frame(width: w * 0.16, height: h * 0.12)
+                .position(x: w * 0.58, y: h * 0.42)
+
+                // Thighs — outer/anterior, mid-thigh
+                AnatomicalZone(
+                    site: .thighLeft,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.thighLeft] ?? 0
+                )
+                .frame(width: w * 0.12, height: h * 0.14)
+                .position(x: w * 0.38, y: h * 0.70)
+
+                AnatomicalZone(
+                    site: .thighRight,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.thighRight] ?? 0
+                )
+                .frame(width: w * 0.12, height: h * 0.14)
+                .position(x: w * 0.62, y: h * 0.70)
+            }
+            .frame(width: w, height: h)
+        }
+    }
+}
+
+// MARK: - Back body
+
+private struct BackBodyView: View {
+    @Binding var selectedSite: InjectionSite?
+    let siteUsageCount: [InjectionSite: Int]
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                BodySilhouette(view: .back)
+                    .fill(PBColors.bibleViolet.opacity(0.08))
+                    .frame(width: w * 0.72, height: h * 0.94)
+                BodySilhouette(view: .back)
+                    .stroke(PBColors.neonCyan.opacity(0.5), lineWidth: 1.5)
+                    .frame(width: w * 0.72, height: h * 0.94)
+
+                // Upper outer glutes (dorsogluteal zone — upper-outer quadrant)
+                AnatomicalZone(
+                    site: .gluteLeft,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.gluteLeft] ?? 0
+                )
+                .frame(width: w * 0.14, height: h * 0.10)
+                .position(x: w * 0.37, y: h * 0.53)
+
+                AnatomicalZone(
+                    site: .gluteRight,
+                    binding: $selectedSite,
+                    usage: siteUsageCount[.gluteRight] ?? 0
+                )
+                .frame(width: w * 0.14, height: h * 0.10)
+                .position(x: w * 0.63, y: h * 0.53)
+            }
+            .frame(width: w, height: h)
+        }
+    }
+}
+
+// MARK: - Anatomical zone button
+
+private struct AnatomicalZone: View {
+    let site: InjectionSite
+    @Binding var binding: InjectionSite?
+    let usage: Int
+
+    @State private var pulse = false
+
+    var body: some View {
+        Button {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                binding = site
+            }
+        } label: {
+            ZStack {
+                // Highlighted zone ellipse
+                RoundedRectangle(cornerRadius: 40, style: .continuous)
+                    .fill(
+                        RadialGradient(
+                            colors: [site.tint.opacity(0.65), site.tint.opacity(0.15)],
+                            center: .center,
+                            startRadius: 4,
+                            endRadius: 60
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 40, style: .continuous)
+                            .stroke(
+                                isSelected ? site.tint : site.tint.opacity(0.7),
+                                lineWidth: isSelected ? 3 : 1.5
+                            )
+                    )
+                    .scaleEffect(pulse && !isSelected ? 1.06 : 1)
+                    .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: pulse)
+
+                VStack(spacing: 1) {
+                    Image(systemName: site.icon)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                    if usage > 0 {
+                        Text("\(usage)")
+                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                    }
+                }
+            }
+        }
+        .onAppear { pulse = true }
+    }
+
+    private var isSelected: Bool { binding == site }
+}
+
+// MARK: - Body silhouette shape
+
+private struct BodySilhouette: Shape {
+    enum Direction { case front, back }
+    let view: Direction
+
+    func path(in rect: CGRect) -> Path {
+        // Normalised control points scaled to rect.
+        // This is a simple symmetric humanoid silhouette: head, neck,
+        // shoulders, torso, waist, hips, thighs, lower legs, feet.
+        var path = Path()
+        let w = rect.width
+        let h = rect.height
+
+        // Head (top center)
+        let headRadius = w * 0.12
+        let headCenter = CGPoint(x: w / 2, y: headRadius + h * 0.01)
+        path.addEllipse(in: CGRect(
+            x: headCenter.x - headRadius,
+            y: headCenter.y - headRadius,
+            width: headRadius * 2,
+            height: headRadius * 2.05
+        ))
+
+        // Body outline — trace a closed path from neck around body
+        let neckTop = CGPoint(x: w / 2, y: headCenter.y + headRadius * 0.95)
+        let neckL = CGPoint(x: w * 0.44, y: h * 0.14)
+        let neckR = CGPoint(x: w * 0.56, y: h * 0.14)
+
+        let shoulderL = CGPoint(x: w * 0.18, y: h * 0.19)
+        let shoulderR = CGPoint(x: w * 0.82, y: h * 0.19)
+
+        let armpitL = CGPoint(x: w * 0.26, y: h * 0.27)
+        let armpitR = CGPoint(x: w * 0.74, y: h * 0.27)
+
+        let waistL = CGPoint(x: w * 0.32, y: h * 0.48)
+        let waistR = CGPoint(x: w * 0.68, y: h * 0.48)
+
+        let hipL = CGPoint(x: w * 0.28, y: h * 0.58)
+        let hipR = CGPoint(x: w * 0.72, y: h * 0.58)
+
+        let thighOuterL = CGPoint(x: w * 0.30, y: h * 0.66)
+        let thighOuterR = CGPoint(x: w * 0.70, y: h * 0.66)
+
+        let kneeOuterL = CGPoint(x: w * 0.34, y: h * 0.78)
+        let kneeOuterR = CGPoint(x: w * 0.66, y: h * 0.78)
+
+        let ankleL = CGPoint(x: w * 0.38, y: h * 0.95)
+        let ankleR = CGPoint(x: w * 0.62, y: h * 0.95)
+
+        let crotch = CGPoint(x: w * 0.50, y: h * 0.62)
+
+        // Arms — hanging straight down
+        let elbowL = CGPoint(x: w * 0.14, y: h * 0.38)
+        let elbowR = CGPoint(x: w * 0.86, y: h * 0.38)
+        let wristL = CGPoint(x: w * 0.18, y: h * 0.55)
+        let wristR = CGPoint(x: w * 0.82, y: h * 0.55)
+        let armInnerL = CGPoint(x: w * 0.28, y: h * 0.38)
+        let armInnerR = CGPoint(x: w * 0.72, y: h * 0.38)
+
+        // Begin outline at left neck
+        path.move(to: neckL)
+        path.addQuadCurve(to: shoulderL, control: CGPoint(x: w * 0.30, y: h * 0.14))
+        // Down outer left arm
+        path.addQuadCurve(to: elbowL, control: CGPoint(x: w * 0.12, y: h * 0.28))
+        path.addQuadCurve(to: wristL, control: CGPoint(x: w * 0.14, y: h * 0.48))
+        // Around wrist
+        path.addQuadCurve(to: armInnerL, control: CGPoint(x: w * 0.22, y: h * 0.56))
+        // Up inner left arm to armpit
+        path.addQuadCurve(to: armpitL, control: CGPoint(x: w * 0.26, y: h * 0.32))
+        // Down side of torso
+        path.addQuadCurve(to: waistL, control: CGPoint(x: w * 0.30, y: h * 0.38))
+        path.addQuadCurve(to: hipL, control: CGPoint(x: w * 0.26, y: h * 0.53))
+        path.addQuadCurve(to: thighOuterL, control: CGPoint(x: w * 0.28, y: h * 0.62))
+        path.addQuadCurve(to: kneeOuterL, control: CGPoint(x: w * 0.32, y: h * 0.72))
+        path.addQuadCurve(to: ankleL, control: CGPoint(x: w * 0.36, y: h * 0.88))
+        // Across feet
+        path.addLine(to: CGPoint(x: w * 0.44, y: h * 0.97))
+        // Up inner left leg
+        path.addQuadCurve(to: crotch, control: CGPoint(x: w * 0.46, y: h * 0.80))
+        // Down inner right leg
+        path.addQuadCurve(to: CGPoint(x: w * 0.56, y: h * 0.97), control: CGPoint(x: w * 0.54, y: h * 0.80))
+        path.addLine(to: ankleR)
+        path.addQuadCurve(to: kneeOuterR, control: CGPoint(x: w * 0.64, y: h * 0.88))
+        path.addQuadCurve(to: thighOuterR, control: CGPoint(x: w * 0.68, y: h * 0.72))
+        path.addQuadCurve(to: hipR, control: CGPoint(x: w * 0.72, y: h * 0.62))
+        path.addQuadCurve(to: waistR, control: CGPoint(x: w * 0.74, y: h * 0.53))
+        path.addQuadCurve(to: armpitR, control: CGPoint(x: w * 0.70, y: h * 0.38))
+        // Up inner right arm
+        path.addQuadCurve(to: armInnerR, control: CGPoint(x: w * 0.74, y: h * 0.32))
+        // Down inner right arm
+        path.addQuadCurve(to: wristR, control: CGPoint(x: w * 0.78, y: h * 0.56))
+        path.addQuadCurve(to: elbowR, control: CGPoint(x: w * 0.86, y: h * 0.48))
+        path.addQuadCurve(to: shoulderR, control: CGPoint(x: w * 0.88, y: h * 0.28))
+        path.addQuadCurve(to: neckR, control: CGPoint(x: w * 0.70, y: h * 0.14))
+        // Close neck
+        path.addLine(to: neckTop)
+        path.addLine(to: neckL)
+        path.closeSubpath()
+
+        return path
+    }
+}
+
+// MARK: - Injection Sites (model)
 
 enum InjectionSite: String, CaseIterable, Identifiable {
     case abdomenLeft, abdomenRight
@@ -118,25 +575,90 @@ enum InjectionSite: String, CaseIterable, Identifiable {
         switch self {
         case .abdomenLeft: "Left Abdomen"
         case .abdomenRight: "Right Abdomen"
-        case .thighLeft: "Left Thigh"
-        case .thighRight: "Right Thigh"
+        case .thighLeft: "Left Outer Thigh"
+        case .thighRight: "Right Outer Thigh"
         case .deltoidLeft: "Left Deltoid"
         case .deltoidRight: "Right Deltoid"
-        case .gluteLeft: "Left Glute"
-        case .gluteRight: "Right Glute"
+        case .gluteLeft: "Left Upper Glute"
+        case .gluteRight: "Right Upper Glute"
         }
     }
 
-    var offset: CGSize {
+    var anatomyNote: String {
         switch self {
-        case .abdomenLeft: CGSize(width: -25, height: -20)
-        case .abdomenRight: CGSize(width: 25, height: -20)
-        case .thighLeft: CGSize(width: -20, height: 60)
-        case .thighRight: CGSize(width: 20, height: 60)
-        case .deltoidLeft: CGSize(width: -50, height: -70)
-        case .deltoidRight: CGSize(width: 50, height: -70)
-        case .gluteLeft: CGSize(width: -30, height: 10)
-        case .gluteRight: CGSize(width: 30, height: 10)
+        case .abdomenLeft, .abdomenRight:
+            "Lower abdomen, 2\" from navel"
+        case .thighLeft, .thighRight:
+            "Outer middle third of thigh"
+        case .deltoidLeft, .deltoidRight:
+            "Upper outer arm, 2\" below shoulder"
+        case .gluteLeft, .gluteRight:
+            "Upper-outer quadrant of buttock"
         }
     }
+
+    var placementGuide: String {
+        switch self {
+        case .abdomenLeft, .abdomenRight:
+            "Pinch a fold of skin at least 2 inches (5 cm) away from the belly button, below the ribs and above the hip bone. Insert at a 45–90° angle into the fat layer."
+        case .thighLeft, .thighRight:
+            "Middle third of the outer thigh, halfway between the hip and the knee. Avoid the inner thigh (near femoral artery)."
+        case .deltoidLeft, .deltoidRight:
+            "Upper outer arm, 2–3 inches below the bony tip of the shoulder (acromion). Form an inverted triangle between shoulder and armpit — centre of that triangle."
+        case .gluteLeft, .gluteRight:
+            "Upper-outer quadrant only. Divide the buttock into four quarters — use the top-outer quarter to avoid the sciatic nerve."
+        }
+    }
+
+    var preferredRoute: String {
+        switch self {
+        case .abdomenLeft, .abdomenRight:
+            "Subcutaneous (SubQ) — best absorption for GLP-1s and most peptides"
+        case .thighLeft, .thighRight:
+            "SubQ or intramuscular (IM)"
+        case .deltoidLeft, .deltoidRight:
+            "Intramuscular (IM) preferred — limited fat for SubQ"
+        case .gluteLeft, .gluteRight:
+            "Intramuscular (IM) — deep muscle absorption"
+        }
+    }
+
+    var avoidNote: String {
+        switch self {
+        case .abdomenLeft, .abdomenRight:
+            "Avoid within 2 inches of the navel, over scars, moles, or bruised skin"
+        case .thighLeft, .thighRight:
+            "Never inject the inner thigh. Avoid the knee and groin areas"
+        case .deltoidLeft, .deltoidRight:
+            "Avoid the lower third of the arm and the shoulder joint"
+        case .gluteLeft, .gluteRight:
+            "Never the lower or inner buttock — risk of sciatic nerve injury"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .abdomenLeft, .abdomenRight: "circle.hexagongrid.fill"
+        case .thighLeft, .thighRight: "figure.walk"
+        case .deltoidLeft, .deltoidRight: "figure.arms.open"
+        case .gluteLeft, .gluteRight: "oval.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .abdomenLeft, .abdomenRight: PBColors.journeyEmerald
+        case .thighLeft, .thighRight: PBColors.electricBlue
+        case .deltoidLeft, .deltoidRight: PBColors.bibleViolet
+        case .gluteLeft, .gluteRight: PBColors.goalOrange
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        InjectionSiteMapView()
+    }
+    .preferredColorScheme(.dark)
+    .modelContainer(for: [DoseLog.self])
 }

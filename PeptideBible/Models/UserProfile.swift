@@ -7,26 +7,28 @@ import SwiftData
 final class UserProfile {
     var knowledgeLevel: String // beginner, intermediate, expert
     var currentPeptides: [String]
-    var goals: [String]
+    var selectedGoals: [String]
     var interestedInSecret: Bool
     var subscriptionStatus: String // free, monthly, yearly
     var onboardingComplete: Bool
+    var onboardingCompletedAt: Date?
     var createdAt: Date
 
     init(
         knowledgeLevel: String = "beginner",
         currentPeptides: [String] = [],
-        goals: [String] = [],
+        selectedGoals: [String] = [],
         interestedInSecret: Bool = false,
         subscriptionStatus: String = "free",
         onboardingComplete: Bool = false
     ) {
         self.knowledgeLevel = knowledgeLevel
         self.currentPeptides = currentPeptides
-        self.goals = goals
+        self.selectedGoals = selectedGoals
         self.interestedInSecret = interestedInSecret
         self.subscriptionStatus = subscriptionStatus
         self.onboardingComplete = onboardingComplete
+        self.onboardingCompletedAt = nil
         self.createdAt = .now
     }
 }
@@ -35,11 +37,10 @@ final class UserProfile {
 
 @Model
 final class DoseLog {
-    var peptideID: UUID
+    var peptideID: String
     var peptideName: String
     var timestamp: Date
-    var doseAmount: Double
-    var doseUnit: String
+    var doseAmount: String
     var route: String // SubQ, IM, Oral, Nasal
     var injectionSite: String?
     var notes: String?
@@ -47,22 +48,20 @@ final class DoseLog {
     var wasSkipped: Bool
 
     init(
-        peptideID: UUID,
-        peptideName: String,
+        peptideID: String = "",
+        peptideName: String = "",
         timestamp: Date = .now,
-        doseAmount: Double,
-        doseUnit: String = "mcg",
+        doseAmount: String = "",
         route: String = "SubQ",
         injectionSite: String? = nil,
         notes: String? = nil,
-        wasTaken: Bool = true,
+        wasTaken: Bool = false,
         wasSkipped: Bool = false
     ) {
         self.peptideID = peptideID
         self.peptideName = peptideName
         self.timestamp = timestamp
         self.doseAmount = doseAmount
-        self.doseUnit = doseUnit
         self.route = route
         self.injectionSite = injectionSite
         self.notes = notes
@@ -75,10 +74,9 @@ final class DoseLog {
 
 @Model
 final class ActivePeptide {
-    var peptideID: UUID
+    var peptideID: String
     var peptideName: String
-    var dosage: Double
-    var doseUnit: String
+    var dosage: String
     var frequency: String // daily, eod, twice_weekly, weekly
     var route: String
     var startDate: Date
@@ -91,10 +89,9 @@ final class ActivePeptide {
     var isActive: Bool
 
     init(
-        peptideID: UUID,
-        peptideName: String,
-        dosage: Double,
-        doseUnit: String = "mcg",
+        peptideID: String = "",
+        peptideName: String = "",
+        dosage: String = "",
         frequency: String = "daily",
         route: String = "SubQ",
         startDate: Date = .now,
@@ -105,7 +102,6 @@ final class ActivePeptide {
         self.peptideID = peptideID
         self.peptideName = peptideName
         self.dosage = dosage
-        self.doseUnit = doseUnit
         self.frequency = frequency
         self.route = route
         self.startDate = startDate
@@ -138,66 +134,3 @@ final class HealthMetric {
     }
 }
 
-// MARK: - Progress Photo (SwiftData — local)
-
-@Model
-final class ProgressPhoto {
-    var date: Date
-    var imageData: Data?
-    var peptideIDs: [UUID]
-    var caption: String?
-
-    init(date: Date = .now, imageData: Data? = nil, peptideIDs: [UUID] = [], caption: String? = nil) {
-        self.date = date
-        self.imageData = imageData
-        self.peptideIDs = peptideIDs
-        self.caption = caption
-    }
-}
-
-// MARK: - Bookmark (SwiftData — local)
-
-@Model
-final class PeptideBookmark {
-    var peptideID: UUID
-    var peptideName: String
-    var listType: String // active, wishlist, archive
-    var notes: String?
-    var createdAt: Date
-
-    init(peptideID: UUID, peptideName: String, listType: String = "wishlist", notes: String? = nil) {
-        self.peptideID = peptideID
-        self.peptideName = peptideName
-        self.listType = listType
-        self.notes = notes
-        self.createdAt = .now
-    }
-}
-
-// MARK: - Protocol (SwiftData — local)
-
-@Model
-final class DoseProtocol {
-    var name: String
-    var peptidesConfig: [ProtocolEntry]
-    var durationWeeks: Int?
-    var notes: String?
-    var isTemplate: Bool
-
-    init(name: String, peptidesConfig: [ProtocolEntry] = [], durationWeeks: Int? = nil, notes: String? = nil, isTemplate: Bool = false) {
-        self.name = name
-        self.peptidesConfig = peptidesConfig
-        self.durationWeeks = durationWeeks
-        self.notes = notes
-        self.isTemplate = isTemplate
-    }
-}
-
-struct ProtocolEntry: Codable, Hashable {
-    var peptideID: UUID
-    var peptideName: String
-    var dosage: Double
-    var doseUnit: String
-    var frequency: String
-    var route: String
-}

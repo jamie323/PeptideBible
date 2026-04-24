@@ -8,7 +8,7 @@ struct SecretLabTeaser: View {
         VStack(spacing: PBSpacing.xl) {
             Spacer()
 
-            // Classified icon
+            // Lab icon
             ZStack {
                 Circle()
                     .fill(PBColors.moltenGold.opacity(0.1))
@@ -27,23 +27,21 @@ struct SecretLabTeaser: View {
             }
 
             VStack(spacing: PBSpacing.md) {
-                Text("Want to know what's\ncoming next?")
+                Text("Want the frontier watchlist too?")
                     .font(PBFont.screenTitle)
                     .foregroundStyle(PBColors.moltenGold)
                     .multilineTextAlignment(.center)
 
-                Text("The Secret Research Lab gives you exclusive access to peptides still in development, next-gen upgrades, and experimental combinations being studied right now.")
-                    .font(PBFont.bodyMedium)
+                Text("Secret Lab tracks emerging compounds and pipeline shifts.")
+                    .font(PBFont.bodySmall)
                     .foregroundStyle(PBColors.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
 
                 // Teaser items
                 VStack(spacing: PBSpacing.sm) {
-                    TeaserItem(text: "Next-gen GLP-1 triple agonists")
-                    TeaserItem(text: "Cognitive peptides beyond Semax")
-                    TeaserItem(text: "Experimental anti-aging stacks")
-                    TeaserItem(text: "Weekly classified intel drops")
+                    TeaserItem(text: "Next-gen metabolic programs")
+                    TeaserItem(text: "Weekly watch updates")
                 }
             }
 
@@ -52,7 +50,7 @@ struct SecretLabTeaser: View {
             } label: {
                 HStack {
                     Image(systemName: interested ? "checkmark.circle.fill" : "circle")
-                    Text(interested ? "I'm in!" : "Yes, show me the future")
+                    Text(interested ? "Keep me posted" : "Show Secret Lab")
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -70,7 +68,7 @@ struct TeaserItem: View {
 
     var body: some View {
         HStack(spacing: PBSpacing.sm) {
-            Image(systemName: "eye.slash.fill")
+            Image(systemName: "eye.fill")
                 .font(.caption)
                 .foregroundStyle(PBColors.moltenGold)
             Text(text)

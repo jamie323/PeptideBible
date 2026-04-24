@@ -9,17 +9,26 @@ struct Peptide: Codable, Identifiable, Hashable {
     let category: PeptideCategory
     let overview: String
     let elevatorPitch: String
-    let dosage: DosageInfo
+    let dosage: DosageInfo?
     let evidenceScore: Int // 1-100
     let popularityRank: Int
     let trendDirection: TrendDirection
-    let history: String
-    let sideEffects: String
+    let history: String?
+    let sideEffects: String?
     let isSecret: Bool
     let isFree: Bool
     let imageURL: String?
     let benefits: [String]
     let administrationRoutes: [AdministrationRoute]
+    let evidenceBand: EvidenceBand
+    let developmentStage: DevelopmentStage
+    let verificationStatus: VerificationStatus
+    let sourcePacket: [PeptideSource]
+    let dosageSources: [PeptideSource]
+    let safetySources: [PeptideSource]
+    let historySources: [PeptideSource]
+    let lastVerifiedAt: Date?
+    let popularitySignal: String
     let createdAt: Date
     let updatedAt: Date
 
@@ -37,8 +46,85 @@ struct Peptide: Codable, Identifiable, Hashable {
         case imageURL = "image_url"
         case benefits
         case administrationRoutes = "administration_routes"
+        case evidenceBand = "evidence_band"
+        case developmentStage = "development_stage"
+        case verificationStatus = "verification_status"
+        case sourcePacket = "source_packet"
+        case dosageSources = "dosage_sources"
+        case safetySources = "safety_sources"
+        case historySources = "history_sources"
+        case lastVerifiedAt = "last_verified_at"
+        case popularitySignal = "popularity_signal"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+    }
+
+    init(
+        id: UUID,
+        name: String,
+        slug: String,
+        category: PeptideCategory,
+        overview: String,
+        elevatorPitch: String,
+        dosage: DosageInfo? = nil,
+        evidenceScore: Int,
+        popularityRank: Int,
+        trendDirection: TrendDirection,
+        history: String? = nil,
+        sideEffects: String? = nil,
+        isSecret: Bool,
+        isFree: Bool,
+        imageURL: String? = nil,
+        benefits: [String],
+        administrationRoutes: [AdministrationRoute],
+        evidenceBand: EvidenceBand = .unclear,
+        developmentStage: DevelopmentStage = .unclear,
+        verificationStatus: VerificationStatus = .draft,
+        sourcePacket: [PeptideSource] = [],
+        dosageSources: [PeptideSource] = [],
+        safetySources: [PeptideSource] = [],
+        historySources: [PeptideSource] = [],
+        lastVerifiedAt: Date? = nil,
+        popularitySignal: String = "Editorial ranking",
+        createdAt: Date,
+        updatedAt: Date
+    ) {
+        self.id = id
+        self.name = name
+        self.slug = slug
+        self.category = category
+        self.overview = overview
+        self.elevatorPitch = elevatorPitch
+        self.dosage = dosage
+        self.evidenceScore = evidenceScore
+        self.popularityRank = popularityRank
+        self.trendDirection = trendDirection
+        self.history = history
+        self.sideEffects = sideEffects
+        self.isSecret = isSecret
+        self.isFree = isFree
+        self.imageURL = imageURL
+        self.benefits = benefits
+        self.administrationRoutes = administrationRoutes
+        self.evidenceBand = evidenceBand
+        self.developmentStage = developmentStage
+        self.verificationStatus = verificationStatus
+        self.sourcePacket = sourcePacket
+        self.dosageSources = dosageSources
+        self.safetySources = safetySources
+        self.historySources = historySources
+        self.lastVerifiedAt = lastVerifiedAt
+        self.popularitySignal = popularitySignal
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    var hasSourceBackedDosage: Bool {
+        dosage != nil && !dosageSources.isEmpty
+    }
+
+    var hasSourceBackedSafety: Bool {
+        sideEffects != nil && !safetySources.isEmpty
     }
 }
 
@@ -78,6 +164,50 @@ enum PeptideCategory: String, Codable, CaseIterable {
 
 enum TrendDirection: String, Codable {
     case up, down, stable
+}
+
+enum EvidenceBand: String, Codable {
+    case approvedHumanUse = "approved_human_use"
+    case lateStageClinical = "late_stage_clinical"
+    case midStageClinical = "mid_stage_clinical"
+    case earlyStageClinical = "early_stage_clinical"
+    case preclinical = "preclinical"
+    case unclear = "unclear"
+}
+
+enum DevelopmentStage: String, Codable {
+    case approved = "approved"
+    case phase3 = "phase_3"
+    case phase2 = "phase_2"
+    case phase1 = "phase_1"
+    case preclinical = "preclinical"
+    case experimental = "experimental"
+    case unclear = "unclear"
+}
+
+enum VerificationStatus: String, Codable {
+    case verified = "verified"
+    case partiallyVerified = "partially_verified"
+    case draft = "draft"
+    case blocked = "blocked"
+}
+
+struct PeptideSource: Codable, Hashable {
+    let sourceType: SourceType
+    let title: String
+    let publisher: String
+    let url: String
+    let publishedDate: Date?
+    let retrievedDate: Date
+    let notes: String?
+}
+
+enum SourceType: String, Codable {
+    case clinicalTrials = "clinical_trials"
+    case fda = "fda"
+    case dailyMed = "dailymed"
+    case pubmed = "pubmed"
+    case sponsor = "sponsor"
 }
 
 enum AdministrationRoute: String, Codable, CaseIterable {

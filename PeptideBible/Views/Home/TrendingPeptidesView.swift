@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct TrendingPeptidesView: View {
+    private let peptides = PeptideCatalog.build()
+        .sorted { $0.popularityRank < $1.popularityRank }
+        .prefix(3)
+
     var body: some View {
         VStack(alignment: .leading, spacing: PBSpacing.md) {
             HStack {
@@ -16,16 +20,20 @@ struct TrendingPeptidesView: View {
             }
             .padding(.horizontal)
 
-            Text("Most searched peptides this week")
+            Text("Editorial watchlist based on current research attention")
                 .font(PBFont.bodySmall)
                 .foregroundStyle(PBColors.textSecondary)
                 .padding(.horizontal)
 
-            // Placeholder trending items
             VStack(spacing: PBSpacing.sm) {
-                TrendingRow(rank: 1, name: "BPC-157", category: "Recovery", trend: .up)
-                TrendingRow(rank: 2, name: "Semaglutide", category: "Weight Loss", trend: .up)
-                TrendingRow(rank: 3, name: "GHK-Cu", category: "Anti-Aging", trend: .stable)
+                ForEach(Array(peptides.enumerated()), id: \.element.id) { index, peptide in
+                    TrendingRow(
+                        rank: index + 1,
+                        name: peptide.name,
+                        category: peptide.category.rawValue,
+                        trend: peptide.trendDirection
+                    )
+                }
             }
             .padding(.horizontal)
         }
@@ -41,26 +49,26 @@ struct TrendingRow: View {
     var body: some View {
         HStack(spacing: PBSpacing.md) {
             Text("#\(rank)")
-                .font(PBFont.statSmall)
-                .foregroundStyle(PBColors.electricBlue)
-                .frame(width: 40)
+                .font(PBFont.rounded(24, weight: .heavy))
+                .foregroundStyle(PBColors.homeAzure)
+                .frame(width: 48)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(PBFont.labelMedium)
+                    .font(PBFont.labelLarge)
                     .foregroundStyle(PBColors.textPrimary)
                 Text(category)
-                    .font(PBFont.labelMicro)
+                    .font(PBFont.labelSmall)
                     .foregroundStyle(PBColors.textSecondary)
             }
 
             Spacer()
 
             Image(systemName: trendIcon)
+                .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(trendColor)
-                .font(.caption)
         }
-        .pbCard()
+        .pbCard(accent: PBColors.homeAzure)
     }
 
     private var trendIcon: String {

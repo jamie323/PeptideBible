@@ -1,0 +1,10 @@
+.git
+.claude
+.vercel
+PeptideBible
+PeptideBibleTests
+PeptideBible.xcodeproj
+build
+docs
+preview.html
+project.yml

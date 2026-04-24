@@ -3,6 +3,10 @@ import SwiftData
 
 @main
 struct PeptideBibleApp: App {
+    init() {
+        RevenueCatConfiguration.configureIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -12,10 +16,7 @@ struct PeptideBibleApp: App {
             UserProfile.self,
             DoseLog.self,
             ActivePeptide.self,
-            HealthMetric.self,
-            ProgressPhoto.self,
-            PeptideBookmark.self,
-            DoseProtocol.self
+            HealthMetric.self
         ])
     }
 }

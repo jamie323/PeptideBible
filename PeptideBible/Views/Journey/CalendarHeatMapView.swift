@@ -1,15 +1,24 @@
 import SwiftUI
 
 struct CalendarHeatMapView: View {
+    let doseLogs: [DoseLog]
+
     let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+
+    private var entries: [DoseActivityDay] {
+        DoseActivityCalendar.buildEntries(doseLogs: doseLogs)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PBSpacing.md) {
-            Text("Adherence")
+            Text("Dose Activity")
                 .font(PBFont.labelLarge)
                 .foregroundStyle(PBColors.textPrimary)
 
-            // Day labels
+            Text("Your diary fills in as you log doses, so the calendar always reflects real activity.")
+                .font(PBFont.bodySmall)
+                .foregroundStyle(PBColors.textSecondary)
+
             HStack(spacing: 0) {
                 ForEach(["S", "M", "T", "W", "T", "F", "S"], id: \.self) { day in
                     Text(day)
@@ -19,58 +28,53 @@ struct CalendarHeatMapView: View {
                 }
             }
 
-            // Calendar grid
             LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(0..<35) { day in
-                    let adherence = sampleAdherence(for: day)
+                ForEach(entries, id: \.date) { entry in
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(adherenceColor(adherence))
+                        .fill(activityColor(for: entry.state))
                         .frame(height: 28)
                         .overlay {
-                            if day < 12 {
-                                Text("\(day + 1)")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(PBColors.textMuted)
-                            }
+                            Text(entry.date.formatted(.dateTime.day()))
+                                .font(.system(size: 10))
+                                .foregroundStyle(entry.state == .future ? PBColors.textMuted.opacity(0.5) : PBColors.textMuted)
                         }
                 }
             }
 
-            // Legend
             HStack(spacing: PBSpacing.md) {
                 HStack(spacing: 4) {
                     Circle().fill(PBColors.bioGreen).frame(width: 8, height: 8)
-                    Text("All taken").font(PBFont.labelMicro).foregroundStyle(PBColors.textMuted)
+                    Text("2+ logs").font(PBFont.labelMicro).foregroundStyle(PBColors.textMuted)
                 }
                 HStack(spacing: 4) {
                     Circle().fill(PBColors.warningAmber).frame(width: 8, height: 8)
-                    Text("Partial").font(PBFont.labelMicro).foregroundStyle(PBColors.textMuted)
+                    Text("1 log").font(PBFont.labelMicro).foregroundStyle(PBColors.textMuted)
                 }
                 HStack(spacing: 4) {
-                    Circle().fill(PBColors.errorRed.opacity(0.5)).frame(width: 8, height: 8)
-                    Text("Missed").font(PBFont.labelMicro).foregroundStyle(PBColors.textMuted)
+                    Circle().fill(PBColors.cardDarkElevated).frame(width: 8, height: 8)
+                    Text("No logs").font(PBFont.labelMicro).foregroundStyle(PBColors.textMuted)
                 }
             }
         }
         .pbCard()
     }
 
-    private func sampleAdherence(for day: Int) -> Double {
-        if day >= 12 { return -1 } // Future
-        let sample = [1.0, 1.0, 0.5, 1.0, 0.0, 1.0, 1.0, 1.0, 0.5, 1.0, 1.0, 1.0]
-        return sample[day]
-    }
-
-    private func adherenceColor(_ value: Double) -> Color {
-        if value < 0 { return PBColors.cardDarkElevated.opacity(0.3) }
-        if value >= 1.0 { return PBColors.bioGreen }
-        if value > 0 { return PBColors.warningAmber }
-        return PBColors.errorRed.opacity(0.5)
+    private func activityColor(for state: DoseActivityDay.State) -> Color {
+        switch state {
+        case .future:
+            return PBColors.cardDarkElevated.opacity(0.3)
+        case .noActivity:
+            return PBColors.cardDarkElevated
+        case .singleDose:
+            return PBColors.warningAmber
+        case .multipleDoses:
+            return PBColors.bioGreen
+        }
     }
 }
 
 #Preview {
-    CalendarHeatMapView()
+    CalendarHeatMapView(doseLogs: [])
         .padding()
         .background(PBColors.deepSpaceNavy)
         .preferredColorScheme(.dark)

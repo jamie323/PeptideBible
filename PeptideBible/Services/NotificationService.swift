@@ -3,6 +3,26 @@ import UserNotifications
 
 // MARK: - Notification Service
 
+enum NotificationPermissionStepState: Equatable {
+    case readyToAsk
+    case requesting
+    case authorized
+    case denied
+
+    init(status: UNAuthorizationStatus) {
+        switch status {
+        case .notDetermined:
+            self = .readyToAsk
+        case .authorized, .provisional, .ephemeral:
+            self = .authorized
+        case .denied:
+            self = .denied
+        @unknown default:
+            self = .denied
+        }
+    }
+}
+
 final class NotificationService {
     static let shared = NotificationService()
 
@@ -28,7 +48,7 @@ final class NotificationService {
     func scheduleDoseReminder(for peptide: ActivePeptide) {
         let content = UNMutableNotificationContent()
         content.title = "Time for \(peptide.peptideName)"
-        content.body = "\(String(format: "%.0f", peptide.dosage)) \(peptide.doseUnit) \(peptide.route)"
+        content.body = "\(peptide.dosage) \(peptide.route)"
         content.sound = .default
         content.categoryIdentifier = "DOSE_REMINDER"
 
@@ -38,7 +58,7 @@ final class NotificationService {
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
         let request = UNNotificationRequest(
-            identifier: "dose-\(peptide.peptideID.uuidString)",
+            identifier: "dose-\(peptide.peptideID)",
             content: content,
             trigger: trigger
         )
@@ -46,14 +66,14 @@ final class NotificationService {
         UNUserNotificationCenter.current().add(request)
     }
 
-    func cancelDoseReminder(for peptideID: UUID) {
+    func cancelDoseReminder(for peptideID: String) {
         UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: ["dose-\(peptideID.uuidString)"])
+            .removePendingNotificationRequests(withIdentifiers: ["dose-\(peptideID)"])
     }
 
     // MARK: - Supply Alert
 
-    func scheduleSupplyAlert(peptideName: String, peptideID: UUID, daysRemaining: Int) {
+    func scheduleSupplyAlert(peptideName: String, peptideID: String, daysRemaining: Int) {
         guard daysRemaining <= 14 else { return }
 
         let content = UNMutableNotificationContent()
@@ -63,7 +83,7 @@ final class NotificationService {
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
         let request = UNNotificationRequest(
-            identifier: "supply-\(peptideID.uuidString)",
+            identifier: "supply-\(peptideID)",
             content: content,
             trigger: trigger
         )
@@ -85,7 +105,7 @@ final class NotificationService {
         )
 
         let request = UNNotificationRequest(
-            identifier: "nag-\(peptide.peptideID.uuidString)",
+            identifier: "nag-\(peptide.peptideID)",
             content: content,
             trigger: trigger
         )

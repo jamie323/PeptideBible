@@ -7,11 +7,9 @@ struct DoseLogView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: PBSpacing.lg) {
-                // Calendar heat map placeholder
-                CalendarHeatMapView()
+                CalendarHeatMapView(doseLogs: doseLogs)
                     .padding(.horizontal)
 
-                // Log list
                 VStack(alignment: .leading, spacing: PBSpacing.md) {
                     Text("Recent Logs")
                         .font(PBFont.sectionTitle)
@@ -59,7 +57,7 @@ struct DoseLogRow: View {
                     .foregroundStyle(PBColors.textPrimary)
 
                 HStack(spacing: PBSpacing.sm) {
-                    Text("\(String(format: "%.0f", log.doseAmount)) \(log.doseUnit)")
+                    Text("\(log.doseAmount) \(log.route)")
                     if let site = log.injectionSite {
                         Text("- \(site)")
                     }

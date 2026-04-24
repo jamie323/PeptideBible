@@ -14,13 +14,13 @@ struct KnowledgeLevelView: View {
             Spacer()
 
             VStack(spacing: PBSpacing.sm) {
-                Text("How familiar are you\nwith peptides?")
+                Text("How familiar are you?")
                     .font(PBFont.screenTitle)
                     .foregroundStyle(PBColors.textPrimary)
                     .multilineTextAlignment(.center)
 
-                Text("This helps us personalise your experience")
-                    .font(PBFont.bodyMedium)
+                Text("We’ll tune the app to your level.")
+                    .font(PBFont.bodySmall)
                     .foregroundStyle(PBColors.textSecondary)
             }
 
@@ -31,7 +31,7 @@ struct KnowledgeLevelView: View {
                     } label: {
                         HStack(spacing: PBSpacing.md) {
                             Image(systemName: level.2)
-                                .font(.title2)
+                                .font(.system(size: 24, weight: .bold))
                                 .foregroundStyle(level.3)
                                 .frame(width: 40)
 
@@ -47,9 +47,16 @@ struct KnowledgeLevelView: View {
                             Spacer()
 
                             Image(systemName: selected == level.0 ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selected == level.0 ? PBColors.electricBlue : PBColors.textMuted)
+                                .foregroundStyle(selected == level.0 ? level.3 : PBColors.textMuted)
                         }
-                        .pbCard()
+                        .padding(.vertical, PBSpacing.xs)
+                        .background(selected == level.0 ? PBColors.cardDarkElevated : PBColors.cardDark)
+                        .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: PBRadius.xl)
+                                .stroke(selected == level.0 ? level.3.opacity(0.8) : Color.white.opacity(0.08), lineWidth: 1.5)
+                        )
+                        .pbShadow(selected == level.0 ? .subtle : .medium)
                     }
                 }
             }

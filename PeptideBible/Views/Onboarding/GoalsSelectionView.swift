@@ -3,39 +3,24 @@ import SwiftUI
 struct GoalsSelectionView: View {
     @Binding var selectedGoals: Set<String>
 
-    private let goals: [(name: String, icon: String)] = [
-        ("Anti-Aging", "sparkles"),
-        ("Weight Loss", "flame.fill"),
-        ("Muscle Growth", "figure.strengthtraining.traditional"),
-        ("Cognitive Enhancement", "brain.head.profile.fill"),
-        ("Recovery & Healing", "bandage.fill"),
-        ("Better Sleep", "moon.fill"),
-        ("Skin & Hair", "face.smiling.fill"),
-        ("Longevity", "hourglass"),
-        ("Mood & Anxiety", "sun.max.fill"),
-        ("Sexual Health", "heart.fill"),
-        ("Immune Support", "shield.fill"),
-        ("General Wellness", "leaf.fill"),
-    ]
-
     var body: some View {
         VStack(spacing: PBSpacing.xl) {
             Spacer()
 
             VStack(spacing: PBSpacing.sm) {
-                Text("What do you want\nto achieve?")
+                Text("What do you want most?")
                     .font(PBFont.screenTitle)
                     .foregroundStyle(PBColors.textPrimary)
                     .multilineTextAlignment(.center)
 
-                Text("Select all that interest you")
-                    .font(PBFont.bodyMedium)
+                Text("Pick a few priorities.")
+                    .font(PBFont.bodySmall)
                     .foregroundStyle(PBColors.textSecondary)
             }
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: PBSpacing.md) {
-                    ForEach(goals, id: \.name) { goal in
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: PBSpacing.md) {
+                    ForEach(OnboardingGoalCatalog.options, id: \.name) { goal in
                         Button {
                             if selectedGoals.contains(goal.name) {
                                 selectedGoals.remove(goal.name)
@@ -45,16 +30,22 @@ struct GoalsSelectionView: View {
                         } label: {
                             VStack(spacing: PBSpacing.sm) {
                                 Image(systemName: goal.icon)
-                                    .font(.title2)
+                                    .font(.system(size: 24, weight: .bold))
                                 Text(goal.name)
-                                    .font(PBFont.labelMicro)
+                                    .font(PBFont.labelSmall)
                                     .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .foregroundStyle(selectedGoals.contains(goal.name) ? .white : PBColors.textSecondary)
+                            .foregroundStyle(selectedGoals.contains(goal.name) ? PBColors.textPrimary : PBColors.textSecondary)
                             .frame(maxWidth: .infinity)
+                            .frame(minHeight: 116)
                             .padding(.vertical, PBSpacing.md)
-                            .background(selectedGoals.contains(goal.name) ? PBColors.electricBlue : PBColors.cardDark)
-                            .clipShape(RoundedRectangle(cornerRadius: PBRadius.md))
+                            .background(selectedGoals.contains(goal.name) ? PBColors.cardDarkElevated : PBColors.cardDark)
+                            .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: PBRadius.lg)
+                                    .stroke(selectedGoals.contains(goal.name) ? PBColors.neonCyan : Color.white.opacity(0.08), lineWidth: 1.5)
+                            )
                         }
                     }
                 }

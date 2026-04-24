@@ -12,11 +12,12 @@ struct EvidencePreviewView: View {
                     .font(.system(size: 50))
                     .foregroundStyle(PBColors.bioGreen)
 
-                Text("Evidence-Based")
+                Text("See What’s Solid")
                     .font(PBFont.screenTitle)
                     .foregroundStyle(PBColors.textPrimary)
+                    .multilineTextAlignment(.center)
 
-                Text("Every peptide is scored based on real scientific evidence — from anecdotal reports to clinical trials")
+                Text("See the confidence level fast.")
                     .font(PBFont.bodyMedium)
                     .foregroundStyle(PBColors.textSecondary)
                     .multilineTextAlignment(.center)
@@ -29,7 +30,6 @@ struct EvidencePreviewView: View {
                 EvidenceDemo(label: "Emerging Research", score: 40, delay: 0.4)
                 EvidenceDemo(label: "Peer-Reviewed", score: 65, delay: 0.6)
                 EvidenceDemo(label: "Clinical Trials", score: 85, delay: 0.8)
-                EvidenceDemo(label: "FDA Approved", score: 98, delay: 1.0)
             }
             .padding(.horizontal, PBSpacing.xl)
 

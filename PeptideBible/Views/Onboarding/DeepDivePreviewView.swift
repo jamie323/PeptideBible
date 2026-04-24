@@ -1,40 +1,34 @@
 import SwiftUI
 
 struct DeepDivePreviewView: View {
-    @State private var showCards = false
-
     var body: some View {
-        VStack(spacing: PBSpacing.xl) {
-            Spacer()
-
-            VStack(spacing: PBSpacing.sm) {
-                Text("Deep Dive on Every Peptide")
-                    .font(PBFont.screenTitle)
-                    .foregroundStyle(PBColors.textPrimary)
-                    .multilineTextAlignment(.center)
-
-                Text("Dosage, evidence, history, side effects, stacking — everything in one place")
-                    .font(PBFont.bodyMedium)
-                    .foregroundStyle(PBColors.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-            }
-
-            // Preview card sections
-            ScrollView {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: PBSpacing.xl) {
                 VStack(spacing: PBSpacing.sm) {
-                    PreviewSection(icon: "syringe.fill", title: "Dosage Guide", detail: "250-500mcg, SubQ, Daily")
-                    PreviewSection(icon: "chart.bar.fill", title: "Evidence Score", detail: "87/100 — Strong Evidence")
-                    PreviewSection(icon: "person.3.fill", title: "Popularity", detail: "#1 Most Used — Trending Up")
-                    PreviewSection(icon: "clock.fill", title: "History", detail: "Discovered 1991 in gastric juice")
-                    PreviewSection(icon: "exclamationmark.triangle.fill", title: "Side Effects", detail: "Generally well-tolerated")
-                    PreviewSection(icon: "square.stack.3d.up.fill", title: "Stacking", detail: "Commonly paired with TB-500")
+                    Text("Go deeper when you want")
+                        .font(PBFont.sectionTitle)
+                        .foregroundStyle(PBColors.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, PBSpacing.lg)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("One screen. The essentials.")
+                        .font(PBFont.bodyMedium)
+                        .foregroundStyle(PBColors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, PBSpacing.lg)
+                }
+                .padding(.top, PBSpacing.xxl)
+
+                VStack(spacing: PBSpacing.sm) {
+                    PreviewSection(icon: "chart.bar.fill", title: "Evidence", detail: "How strong the signal looks")
+                    PreviewSection(icon: "syringe.fill", title: "Usage", detail: "Route and timing notes")
+                    PreviewSection(icon: "clock.fill", title: "Background", detail: "Why it matters")
+                    PreviewSection(icon: "square.stack.3d.up.fill", title: "Related", detail: "What to compare next")
                 }
                 .padding(.horizontal)
+                .padding(.bottom, PBSpacing.xxl)
             }
-            .frame(maxHeight: 350)
-
-            Spacer()
         }
     }
 }
@@ -56,6 +50,7 @@ struct PreviewSection: View {
                 Text(detail)
                     .font(PBFont.bodySmall)
                     .foregroundStyle(PBColors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
         }

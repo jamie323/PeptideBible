@@ -3,21 +3,36 @@ import SwiftUI
 struct GetStartedView: View {
     let onComplete: () -> Void
     @State private var showContent = false
+    @State private var confettiShown = false
 
     var body: some View {
-        VStack(spacing: PBSpacing.xl) {
-            Spacer()
-
+        ScrollView(showsIndicators: false) {
             VStack(spacing: PBSpacing.lg) {
-                // Free peptides preview
-                VStack(spacing: PBSpacing.sm) {
-                    Text("3 Peptides Unlocked Free")
-                        .font(PBFont.screenTitle)
-                        .foregroundStyle(PBColors.textPrimary)
+                ZStack {
+                    Circle()
+                        .fill(PBColors.bioGreen.opacity(0.15))
+                        .frame(width: 100, height: 100)
 
-                    Text("Start exploring right now")
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 50))
+                        .foregroundStyle(PBColors.bioGreen)
+                        .scaleEffect(showContent ? 1 : 0.3)
+                        .opacity(showContent ? 1 : 0)
+                }
+
+                VStack(spacing: PBSpacing.sm) {
+                    Text("You’re ready")
+                        .font(PBFont.sectionTitle)
+                        .foregroundStyle(PBColors.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, PBSpacing.xl)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Start with three unlocked profiles.")
                         .font(PBFont.bodyMedium)
                         .foregroundStyle(PBColors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, PBSpacing.xl)
                 }
 
                 VStack(spacing: PBSpacing.sm) {
@@ -25,74 +40,57 @@ struct GetStartedView: View {
                     FreePeptideRow(name: "GHK-Cu", category: "Anti-Aging & Skin", icon: "sparkles")
                     FreePeptideRow(name: "Semaglutide", category: "Weight Loss", icon: "flame.fill")
                 }
-                .padding(.horizontal)
+                .opacity(showContent ? 1 : 0)
+                .offset(y: showContent ? 0 : 20)
 
-                // Bible Pass upsell
-                VStack(spacing: PBSpacing.md) {
-                    Text("Want everything?")
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.moltenGold)
-
-                    Text("Bible Pass: 30+ peptides, Secret Lab, unlimited goals, dose tracking, and more")
-                        .font(PBFont.bodySmall)
-                        .foregroundStyle(PBColors.textSecondary)
-                        .multilineTextAlignment(.center)
-
-                    HStack(spacing: PBSpacing.lg) {
-                        VStack {
-                            Text("$6.99")
-                                .font(PBFont.statSmall)
-                                .foregroundStyle(PBColors.textPrimary)
-                            Text("/month")
-                                .font(PBFont.labelMicro)
-                                .foregroundStyle(PBColors.textMuted)
-                        }
-
-                        VStack {
-                            Text("$39.99")
-                                .font(PBFont.statSmall)
-                                .foregroundStyle(PBColors.moltenGold)
-                            Text("/year")
-                                .font(PBFont.labelMicro)
-                                .foregroundStyle(PBColors.textMuted)
-                            Text("Save 52%")
-                                .font(PBFont.labelMicro)
-                                .foregroundStyle(PBColors.bioGreen)
-                        }
-                    }
-                }
-                .padding()
-                .background(PBColors.cardDark)
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
-                .overlay(
-                    RoundedRectangle(cornerRadius: PBRadius.lg)
-                        .stroke(PBColors.moltenGold.opacity(0.3), lineWidth: 1)
-                )
-                .padding(.horizontal)
-            }
-
-            Spacer()
-
-            VStack(spacing: PBSpacing.md) {
-                Button {
-                    onComplete()
-                } label: {
-                    Text("Start Exploring Free")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PBPrimaryButtonStyle())
-
-                Button {
-                    // Show paywall
-                    onComplete()
-                } label: {
-                    Text("Get Bible Pass")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PBGoldButtonStyle())
+                NextStepRow(icon: "book.pages.fill", text: "Open the three included profiles.")
+                    .padding(PBSpacing.md)
+                    .background(PBColors.cardDarkElevated)
+                    .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
+                    .opacity(showContent ? 1 : 0)
+                    .offset(y: showContent ? 0 : 20)
             }
             .padding(.horizontal, PBSpacing.xl)
-            .padding(.bottom)
+            .padding(.top, PBSpacing.xxl)
+            .padding(.bottom, 140)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                onComplete()
+            } label: {
+                Text("Open the App")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PBPrimaryButtonStyle())
+            .padding(.horizontal, PBSpacing.xl)
+            .padding(.top, PBSpacing.sm)
+            .padding(.bottom, PBSpacing.md)
+            .background(PBColors.deepSpaceNavy.opacity(0.96))
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) {
+                showContent = true
+            }
+        }
+    }
+}
+
+struct NextStepRow: View {
+    let icon: String
+    let text: String
+
+    var body: some View {
+        HStack(spacing: PBSpacing.sm) {
+            Image(systemName: icon)
+                .foregroundStyle(PBColors.electricBlue)
+                .frame(width: 24)
+
+            Text(text)
+                .font(PBFont.bodySmall)
+                .foregroundStyle(PBColors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer()
         }
     }
 }
@@ -115,6 +113,7 @@ struct FreePeptideRow: View {
                 Text(category)
                     .font(PBFont.bodySmall)
                     .foregroundStyle(PBColors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer()

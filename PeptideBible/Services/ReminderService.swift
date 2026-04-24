@@ -47,7 +47,8 @@ final class ReminderService {
         default: 7
         }
 
-        let dosesRemaining = supply / peptide.dosage
+        let doseAmount = Double(peptide.dosage) ?? 1
+        let dosesRemaining = supply / doseAmount
         let weeksRemaining = dosesRemaining / dosesPerWeek
         return Int(weeksRemaining * 7)
     }

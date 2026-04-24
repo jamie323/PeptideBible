@@ -35,3 +35,8 @@ Pods/
 .env
 *.p8
 credentials.json
+.vercel
+
+# Working directories (local only)
+design-handoff/
+tmp/

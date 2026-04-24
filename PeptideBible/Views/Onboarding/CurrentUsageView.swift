@@ -4,60 +4,66 @@ struct CurrentUsageView: View {
     @Binding var selectedPeptides: Set<String>
 
     private let popularPeptides = [
-        "BPC-157", "Semaglutide", "Tirzepatide", "GHK-Cu", "TB-500",
-        "CJC-1295", "Ipamorelin", "PT-141", "Epithalon", "Melanotan II",
-        "Selank", "Semax", "AOD-9604", "DSIP", "Thymosin Alpha-1"
+        "BPC-157", "Semaglutide", "Tirzepatide", "GHK-Cu",
+        "TB-500", "Ipamorelin", "PT-141", "Selank"
     ]
 
     var body: some View {
-        VStack(spacing: PBSpacing.xl) {
-            Spacer()
-
+        ScrollView(showsIndicators: false) {
             VStack(spacing: PBSpacing.sm) {
-                Text("Are you currently using\nany peptides?")
-                    .font(PBFont.screenTitle)
+                Text("Any in your routine?")
+                    .font(PBFont.sectionTitle)
                     .foregroundStyle(PBColors.textPrimary)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, PBSpacing.lg)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                Text("Select any you're taking now or have tried")
-                    .font(PBFont.bodyMedium)
+                Text("Pick current or past use.")
+                    .font(PBFont.bodySmall)
                     .foregroundStyle(PBColors.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, PBSpacing.lg)
             }
+            .padding(.top, PBSpacing.xxl)
 
-            ScrollView {
-                FlowLayout(spacing: PBSpacing.sm) {
-                    ForEach(popularPeptides, id: \.self) { peptide in
-                        Button {
-                            if selectedPeptides.contains(peptide) {
-                                selectedPeptides.remove(peptide)
-                            } else {
-                                selectedPeptides.insert(peptide)
-                            }
-                        } label: {
-                            Text(peptide)
-                                .font(PBFont.labelSmall)
-                                .padding(.horizontal, PBSpacing.md)
-                                .padding(.vertical, PBSpacing.sm)
-                                .background(selectedPeptides.contains(peptide) ? PBColors.electricBlue : PBColors.cardDark)
-                                .foregroundStyle(selectedPeptides.contains(peptide) ? .white : PBColors.textSecondary)
-                                .clipShape(Capsule())
-                        }
-                    }
-
-                    Button { } label: {
-                        Text("None yet")
+            FlowLayout(spacing: PBSpacing.sm) {
+                ForEach(popularPeptides, id: \.self) { peptide in
+                    Button {
+                        selectedPeptides = CurrentUsageSelection.toggled(peptide, in: selectedPeptides)
+                    } label: {
+                        Text(peptide)
                             .font(PBFont.labelSmall)
                             .padding(.horizontal, PBSpacing.md)
-                            .padding(.vertical, PBSpacing.sm)
-                            .background(selectedPeptides.isEmpty ? PBColors.electricBlue : PBColors.cardDark)
-                            .foregroundStyle(selectedPeptides.isEmpty ? .white : PBColors.textSecondary)
+                            .padding(.vertical, PBSpacing.sm + 2)
+                            .background(selectedPeptides.contains(peptide) ? PBColors.cardDarkElevated : PBColors.cardDark)
+                            .foregroundStyle(selectedPeptides.contains(peptide) ? PBColors.textPrimary : PBColors.textSecondary)
                             .clipShape(Capsule())
+                            .overlay(
+                                Capsule()
+                                    .stroke(selectedPeptides.contains(peptide) ? PBColors.neonCyan : Color.white.opacity(0.08), lineWidth: 1.5)
+                            )
                     }
                 }
-                .padding(.horizontal)
-            }
 
-            Spacer()
+                Button {
+                    selectedPeptides = CurrentUsageSelection.noneYet(from: selectedPeptides)
+                } label: {
+                    Text("None yet")
+                        .font(PBFont.labelSmall)
+                        .padding(.horizontal, PBSpacing.md)
+                        .padding(.vertical, PBSpacing.sm + 2)
+                        .background(selectedPeptides.isEmpty ? PBColors.cardDarkElevated : PBColors.cardDark)
+                        .foregroundStyle(selectedPeptides.isEmpty ? PBColors.textPrimary : PBColors.textSecondary)
+                        .clipShape(Capsule())
+                        .overlay(
+                            Capsule()
+                                .stroke(selectedPeptides.isEmpty ? PBColors.neonCyan : Color.white.opacity(0.08), lineWidth: 1.5)
+                        )
+                }
+            }
+            .padding(.horizontal)
+            .padding(.top, PBSpacing.lg)
+            .padding(.bottom, PBSpacing.xxl)
         }
     }
 }

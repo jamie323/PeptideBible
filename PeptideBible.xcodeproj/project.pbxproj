@@ -80,6 +80,7 @@
 		9859E7363A345B431BFD8B09 /* ParticleEffectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 017FB8E203FB172573BB90BE /* ParticleEffectView.swift */; };
 		9A085F295537C567730B8708 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FDD2070AA185FD5AF5B1463 /* Tokens.swift */; };
 		A2B2607D288EAC23A7C82115 /* NewsFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBAC7429BC68B537875CB2C /* NewsFeedView.swift */; };
+		A3E4FADD15218182201F427D /* PeptideDetailLegacyHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8122E91E66C1769D238988D8 /* PeptideDetailLegacyHelpers.swift */; };
 		A41D0DFC60F51A6992F24DED /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDAC8F1CEF6521F644A68D1 /* Typography.swift */; };
 		A49CE11051D7A4CE796F4694 /* PeptideListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9825799889509EB8F4100F /* PeptideListViewModel.swift */; };
 		A539B9856DA3556F74778BDD /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A52982A6A26EC21C8F2C677 /* PaywallView.swift */; };
@@ -98,6 +99,7 @@
 		C651D96D29D5A5ED0918AD14 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 2D3426A46C9A7D221BAD9536 /* RevenueCat */; };
 		C67CD1B7CF90513C89B837C2 /* MoleculeAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785A73D7D3D01CD92EEEF62B /* MoleculeAnimationView.swift */; };
 		D001A3EF932CB7835E134D4E /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7CBF5D0A4CBD43AEB1FC28 /* SupabaseService.swift */; };
+		D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 288A146DF715238B4A213D6B /* PeptideDetailView.swift.bak */; };
 		DAAC839E894864089DD35870 /* JourneyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA6DB8846D1468EA88A76F79 /* JourneyHomeView.swift */; };
 		E0C9EBC6FB7404D0D0E79B02 /* hero_journey.png in Resources */ = {isa = PBXBuildFile; fileRef = 27A5AA545F1F45FE3B68987F /* hero_journey.png */; };
 		E434412F71079FD295BABCD4 /* OnboardingGoalCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F972AB030FF0E7264B724332 /* OnboardingGoalCatalogTests.swift */; };
@@ -136,6 +138,7 @@
 		24259A21CD311E8565F97924 /* SubscriptionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionServiceTests.swift; sourceTree = "<group>"; };
 		26EABDB98E7104ADDE0F0789 /* EvidencePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvidencePreviewView.swift; sourceTree = "<group>"; };
 		27A5AA545F1F45FE3B68987F /* hero_journey.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_journey.png; sourceTree = "<group>"; };
+		288A146DF715238B4A213D6B /* PeptideDetailView.swift.bak */ = {isa = PBXFileReference; path = PeptideDetailView.swift.bak; sourceTree = "<group>"; };
 		2A9442BB62CD490BEEC994E1 /* IntelDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelDropView.swift; sourceTree = "<group>"; };
 		2B46F9899A0F061AFD85E872 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		2E2BB790DF7ABD5A7B9E99CF /* FrontierSignalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontierSignalViews.swift; sourceTree = "<group>"; };
@@ -177,6 +180,7 @@
 		7D097F50981B1B39D2468CD9 /* IntelDropViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelDropViewModel.swift; sourceTree = "<group>"; };
 		7ED6F90ABD32B0DEE4B16F31 /* PBButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBButton.swift; sourceTree = "<group>"; };
 		7FBAC7429BC68B537875CB2C /* NewsFeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsFeedView.swift; sourceTree = "<group>"; };
+		8122E91E66C1769D238988D8 /* PeptideDetailLegacyHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideDetailLegacyHelpers.swift; sourceTree = "<group>"; };
 		813AC07825B21F27E20A449B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		82764B24DEBEC1FA704DA717 /* IntelDropViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelDropViewModelTests.swift; sourceTree = "<group>"; };
 		833BC2A477E54E45CE9E3E76 /* ArticleCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleCatalog.swift; sourceTree = "<group>"; };
@@ -306,7 +310,9 @@
 			children = (
 				FFC7DBA63D78B266F12CB911 /* EvidenceMeterView.swift */,
 				A2D9DACECF92A05F09A93A65 /* PeptideCardView.swift */,
+				8122E91E66C1769D238988D8 /* PeptideDetailLegacyHelpers.swift */,
 				641F5E31EFE1364A115F2366 /* PeptideDetailView.swift */,
+				288A146DF715238B4A213D6B /* PeptideDetailView.swift.bak */,
 				B74CBF1D5B94CF47B9E51ED8 /* PeptideListView.swift */,
 			);
 			path = Encyclopedia;
@@ -626,6 +632,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5A9A4E455FE719BC09697330 /* Assets.xcassets in Resources */,
+				D95BE9C44DF7D16F1E2CD219 /* PeptideDetailView.swift.bak in Resources */,
 				3B129E390DB9D56B330C047B /* app_icon_1024.png in Resources */,
 				302D9438F2180B3F0630D2CD /* hero_bible.png in Resources */,
 				F3D2F386D02703EA68CEDBCD /* hero_goals.png in Resources */,
@@ -696,6 +703,7 @@
 				13D41E369B0653E59CE423E3 /* PeptideBibleApp.swift in Sources */,
 				55406DA2910A669A89C95EBE /* PeptideCardView.swift in Sources */,
 				8EDF22531B817772E3CEABCC /* PeptideCatalog.swift in Sources */,
+				A3E4FADD15218182201F427D /* PeptideDetailLegacyHelpers.swift in Sources */,
 				471B8FAC1EF7471658D19794 /* PeptideDetailView.swift in Sources */,
 				AAAA331F73DD3ED99BF17CD0 /* PeptideDetailViewModel.swift in Sources */,
 				710B7F5BF2236005BE07D136 /* PeptideListView.swift in Sources */,

@@ -1,242 +1,192 @@
 import SwiftUI
 
+// MARK: - GoalSearchView (redesign v2)
+// Implements `design-handoff/.../Phase 2 - Goal Search.html` / `GoalSearch.jsx`.
+// Pre-redesign layout preserved in `GoalSearchView.swift.bak`.
+//
+// 3×4 goal grid (square tiles), live match preview below, sticky CTA.
+
 struct GoalSearchView: View {
     @State private var vm = GoalSearchViewModel()
     @State private var showPaywall = false
 
-    private let goalColors: [String: Color] = [
-        "Anti-Aging": PBColors.neonCyan,
-        "Weight Loss": PBColors.goalOrange,
-        "Muscle Growth": PBColors.journeyEmerald,
-        "Cognitive": PBColors.bibleViolet,
-        "Recovery": PBColors.electricBlue,
-        "Sleep": .indigo,
-        "Sexual Health": PBColors.bibleMagenta,
-        "Skin & Hair": PBColors.neonCyan,
-        "Longevity": PBColors.moltenGold,
-        "Mood": PBColors.goalCoral,
-    ]
-
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: PBSpacing.lg) {
-                    if vm.hasSearched {
-                        resultsView
-                    } else {
-                        searchView
-                    }
-
-                    Spacer(minLength: PBSpacing.xxl)
-                }
-            }
-            .pbSectionBackground(PBColors.goalGradient, imageAsset: "HeroGoals")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Goal Search")
-                        .font(PBFont.rounded(26, weight: .heavy))
-                        .foregroundStyle(PBColors.textPrimary)
-                }
-            }
-            .navigationDestination(for: Peptide.self) { peptide in
-                PeptideDetailView(peptide: peptide)
-            }
-            .sheet(isPresented: $showPaywall) {
-                PaywallView()
-            }
-        }
-    }
-
-    // MARK: - Search View
-
-    private var searchView: some View {
-        VStack(spacing: PBSpacing.lg) {
-            // Hero
             ZStack {
-                PBColors.goalGradient
-                    .opacity(0.95)
-                    .clipShape(RoundedRectangle(cornerRadius: PBRadius.xxl))
-
-                VStack(spacing: PBSpacing.xs) {
-                    Text("GOAL SEARCH")
-                        .font(.system(size: 12, weight: .black, design: .monospaced))
-                        .tracking(1.6)
-                        .foregroundStyle(Color.white.opacity(0.9))
-
-                    Text("Pick a result")
-                        .font(PBFont.sectionTitle)
-                        .foregroundStyle(.white)
-                    Text("Choose a goal and search the wider peptide database.")
-                        .font(PBFont.bodyMedium)
-                        .foregroundStyle(Color.white.opacity(0.9))
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.vertical, PBSpacing.lg)
-                .padding(.horizontal, PBSpacing.md)
+                PB.Surface.bg1.ignoresSafeArea()
+                scrollContent
+                PBStickyBottomCTA { ctaContent }
             }
-            .padding(.horizontal)
-            .pbShadow(.orangeGlow)
-
-            // Goal Grid
-            LazyVGrid(columns: [
-                GridItem(.flexible()),
-                GridItem(.flexible())
-            ], spacing: PBSpacing.md) {
-                ForEach(vm.goalCategories, id: \.name) { goal in
-                    GoalCard(
-                        name: goal.name,
-                        icon: goal.icon,
-                        color: goalColors[goal.name] ?? PBColors.goalOrange,
-                        isSelected: vm.selectedGoals.contains(goal.name)
-                    ) {
-                        vm.toggleGoal(goal.name)
-                    }
-                }
-            }
-            .padding(.horizontal)
-
-            // Search Button
-            if !vm.selectedGoals.isEmpty {
-                Button {
-                    Task { @MainActor in
-                        await vm.search()
-                    }
-                } label: {
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                        Text("Find Peptides (\(vm.selectedGoals.count) goals)")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.goalGradient, glow: .orangeGlow))
-                .padding(.horizontal)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .animation(.spring(response: 0.4), value: vm.selectedGoals.isEmpty)
-            }
-
-            // Premium teaser
-            PremiumTeaserBanner(
-                title: "Unlock the wider database",
-                subtitle: "Search beyond the free set and open deeper match context with Bible Pass.",
-                cta: "See plans"
-            ) {
-                showPaywall = true
-            }
-            .padding(.horizontal)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Peptide.self) { PeptideDetailView(peptide: $0) }
         }
     }
 
-    // MARK: - Results View
+    // MARK: - Scroll content
 
-    private var resultsView: some View {
-        VStack(spacing: PBSpacing.lg) {
-            VStack(spacing: PBSpacing.sm) {
-                Text("Recommended Peptides")
-                    .font(PBFont.screenTitle)
-                    .foregroundStyle(PBColors.textPrimary)
-                    .multilineTextAlignment(.center)
-
-                HStack(spacing: PBSpacing.xs) {
-                    ForEach(Array(vm.selectedGoals), id: \.self) { goal in
-                        Text(goal)
-                            .font(PBFont.labelSmall)
-                            .foregroundStyle(PBColors.goalOrange)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(PBColors.goalOrange.opacity(0.18))
-                            .clipShape(Capsule())
-                    }
-                }
-
-                Button {
-                    vm.reset()
-                } label: {
-                    Text("Change Goals")
-                        .font(PBFont.labelMedium)
-                        .foregroundStyle(PBColors.textMuted)
-                }
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                goalGrid
+                if !matches.isEmpty { matchesSection }
+                Color.clear.frame(height: 140)
             }
-            .padding(.top, PBSpacing.lg)
-            .padding(.horizontal)
+            .padding(.horizontal, PB.Space.s4)
+        }
+        .scrollIndicators(.hidden)
+    }
 
-            if vm.isSearching {
-                ProgressView()
-                    .tint(PBColors.goalOrange)
-                    .padding(.top, 40)
-            } else if vm.results.isEmpty {
-                VStack(spacing: PBSpacing.md) {
-                    Image(systemName: "flask")
-                        .font(.system(size: 50))
-                        .foregroundStyle(PBColors.textMuted)
-                    Text("No peptides match those goals yet")
-                        .font(PBFont.bodyLarge)
-                        .foregroundStyle(PBColors.textMuted)
-                    Text("We're adding new peptides regularly")
-                        .font(PBFont.bodyMedium)
-                        .foregroundStyle(PBColors.textMuted)
-                }
-                .padding(.top, 40)
-            } else {
-                LazyVStack(spacing: PBSpacing.sm) {
-                    ForEach(vm.results) { peptide in
-                        NavigationLink(value: peptide) {
-                            PeptideRowView(peptide: peptide)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal)
+    // MARK: - Header
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("— BY GOAL").pbMicro()
+            Text("What are you working on?")
+                .font(PBType.sans(28, weight: .semibold))
+                .tracking(-0.7)
+                .foregroundColor(PB.Text.primary)
+            Text("Pick outcomes that matter to you. We'll show peptides with the strongest evidence for each, ranked.")
+                .font(PBType.sans(13.5))
+                .foregroundColor(PB.Text.secondary)
+                .lineSpacing(2)
+        }
+        .padding(.top, 16)
+        .padding(.bottom, 22)
+    }
+
+    // MARK: - Goal grid (3×n)
+
+    private var goalGrid: some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+            spacing: 8
+        ) {
+            ForEach(vm.goalCategories, id: \.name) { goal in
+                goalTile(goal: goal)
             }
         }
     }
-}
 
-// MARK: - Goal Card
-
-struct GoalCard: View {
-    let name: String
-    let icon: String
-    let color: Color
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: PBSpacing.md) {
-                ZStack {
-                    Circle()
-                        .fill(isSelected ? Color.white.opacity(0.25) : color.opacity(0.2))
-                        .frame(width: 60, height: 60)
-                    Image(systemName: icon)
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundStyle(isSelected ? .white : color)
+    private func goalTile(goal: (name: String, icon: String, emoji: String)) -> some View {
+        let isOn = vm.selectedGoals.contains(goal.name)
+        let count = peptideCount(for: goal.name)
+        return Button { vm.toggleGoal(goal.name) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Image(systemName: goal.icon)
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundColor(isOn ? PB.Accent.a300 : PB.Text.tertiary)
+                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(goal.name)
+                        .font(PBType.sans(12, weight: .semibold))
+                        .tracking(-0.1)
+                        .foregroundColor(isOn ? PB.Text.primary : PB.Text.secondary)
+                        .lineLimit(2)
+                    Text("\(count) PEPTIDES")
+                        .font(PBType.mono(9))
+                        .tracking(1.0)
+                        .foregroundColor(PB.Text.quaternary)
                 }
-
-                Text(name)
-                    .font(PBFont.labelMedium)
-                    .foregroundStyle(isSelected ? .white : PBColors.textPrimary)
-                    .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, PBSpacing.lg)
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .aspectRatio(1, contentMode: .fit)
             .background(
-                isSelected
-                    ? AnyShapeStyle(LinearGradient(colors: [color, color.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    : AnyShapeStyle(PBColors.cardDark)
+                RoundedRectangle(cornerRadius: PB.Radius.md)
+                    .fill(isOn ? PB.Accent.bg : PB.Surface.bg3)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: PB.Radius.md)
+                            .stroke(isOn ? PB.Accent.a500.opacity(0.45) : PB.Hairline.regular, lineWidth: 1)
+                    )
             )
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
-            .overlay(
-                RoundedRectangle(cornerRadius: PBRadius.xl)
-                    .stroke(isSelected ? Color.white.opacity(0.4) : color.opacity(0.25), lineWidth: 1.5)
-            )
-            .scaleEffect(isSelected ? 1.03 : 1)
-            .animation(.spring(response: 0.3), value: isSelected)
+            .overlay(alignment: .topTrailing) {
+                if isOn {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 9, weight: .heavy))
+                        .foregroundColor(PB.Surface.bg0)
+                        .frame(width: 16, height: 16)
+                        .background(Circle().fill(PB.Accent.a500))
+                        .padding(6)
+                }
+            }
         }
+        .buttonStyle(.plain)
     }
-}
 
-#Preview {
-    GoalSearchView()
-        .preferredColorScheme(.dark)
+    private func peptideCount(for goalName: String) -> Int {
+        // Rough lookup via the static mapping — mirrors the VM's category
+        // resolution without triggering a search.
+        let categories = GoalSearchViewModel.matchingCategories(for: [goalName])
+        return SupabaseService.shared.peptides.filter { categories.contains($0.category) }.count
+    }
+
+    // MARK: - Matches preview
+
+    private var matches: [Peptide] {
+        let categories = GoalSearchViewModel.matchingCategories(for: vm.selectedGoals)
+        return SupabaseService.shared.peptides
+            .filter { categories.contains($0.category) }
+            .sorted { $0.evidenceScore > $1.evidenceScore }
+            .prefix(4)
+            .map { $0 }
+    }
+
+    private var matchesSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("— \(matches.count) MATCH\(matches.count > 1 ? "ES" : "")").pbMicro()
+                Spacer()
+                Text("PREVIEW").pbMicro(color: PB.Accent.a300)
+            }
+            VStack(spacing: 6) {
+                ForEach(matches) { peptide in
+                    NavigationLink(value: peptide) { matchRow(peptide: peptide) }
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.top, 22)
+    }
+
+    private func matchRow(peptide: Peptide) -> some View {
+        HStack(spacing: 12) {
+            Text("\(peptide.evidenceScore)")
+                .font(PBType.mono(15, weight: .semibold))
+                .foregroundColor(peptide.evidenceScore >= 75 ? PB.Semantic.ok : PB.Accent.a300)
+                .frame(width: 36, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(peptide.name)
+                    .font(PBType.sans(13.5, weight: .semibold))
+                    .foregroundColor(PB.Text.primary)
+                Text(peptide.category.rawValue).pbMicro()
+            }
+            Spacer()
+            Image(systemName: "arrow.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(PB.Text.tertiary)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+    }
+
+    // MARK: - CTA
+
+    private var ctaContent: some View {
+        Button {
+            Task { await vm.search() }
+            // If search triggers full results view, a future iteration can
+            // navigate into a dedicated results screen. For now, preview below.
+        } label: {
+            Text("Show \(matches.count) matches →")
+        }
+        .buttonStyle(PBSolidButtonStyle(tone: .accent))
+        .disabled(vm.selectedGoals.isEmpty)
+        .opacity(vm.selectedGoals.isEmpty ? 0.5 : 1)
+    }
 }

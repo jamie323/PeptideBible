@@ -21,6 +21,7 @@
 		1E386EA2A63C7144946ACF10 /* GoalSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9549BABA98463450BF0DFA0 /* GoalSearchView.swift */; };
 		21E03D42B821495E6D97B681 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A457957D4168B1886CEB80 /* HomeView.swift */; };
 		221B02B9A21AC345D7425D4D /* CurrentUsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A78E2EF9465320A0BC33675 /* CurrentUsageView.swift */; };
+		23EE7B39E69C39D6BD33A9DC /* GoalSearchView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = B7EA34CC45632F33D65CEB73 /* GoalSearchView.swift.bak */; };
 		266047655488CCD29CAAD15F /* DoseActivityCalendarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1761327834D97E7396A5F09 /* DoseActivityCalendarTests.swift */; };
 		29147EF63B07BEDDBC662CC6 /* Article.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E41E3312B5A6437EC5149D /* Article.swift */; };
 		29F8959723E7DD4FECCB626C /* AppLaunchRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 497392F849918EAC0C86ED1D /* AppLaunchRoute.swift */; };
@@ -213,6 +214,7 @@
 		B2C57330F246864EE7414465 /* PeptideBibleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideBibleApp.swift; sourceTree = "<group>"; };
 		B3B3692921D46F320F909841 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		B74CBF1D5B94CF47B9E51ED8 /* PeptideListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeptideListView.swift; sourceTree = "<group>"; };
+		B7EA34CC45632F33D65CEB73 /* GoalSearchView.swift.bak */ = {isa = PBXFileReference; path = GoalSearchView.swift.bak; sourceTree = "<group>"; };
 		B973D48901B24FC488C6BBDF /* hero_secret_lab.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero_secret_lab.png; sourceTree = "<group>"; };
 		BD22BEEE416C4FE7C8A08ABE /* SecretLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretLabView.swift; sourceTree = "<group>"; };
 		BED1D8086F88329749661740 /* NewsFeedViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsFeedViewModel.swift; sourceTree = "<group>"; };
@@ -461,6 +463,7 @@
 			children = (
 				681B1547BC4DE98FE6C77FDC /* GoalResultsView.swift */,
 				F9549BABA98463450BF0DFA0 /* GoalSearchView.swift */,
+				B7EA34CC45632F33D65CEB73 /* GoalSearchView.swift.bak */,
 			);
 			path = GoalSearch;
 			sourceTree = "<group>";
@@ -650,6 +653,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5A9A4E455FE719BC09697330 /* Assets.xcassets in Resources */,
+				23EE7B39E69C39D6BD33A9DC /* GoalSearchView.swift.bak in Resources */,
 				155D67B7494392A3C2291C8A /* HomeView.swift.bak in Resources */,
 				984DFEC6773C0A8EB4B933E7 /* JourneyHomeView.swift.bak in Resources */,
 				5EE03F1F4676B2DB518E45B2 /* PaywallView.swift.bak in Resources */,

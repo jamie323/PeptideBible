@@ -51,6 +51,10 @@ final class ReviewService {
         checkAndPrompt(trigger: .streakMilestone)
     }
 
+    func requestReviewNow() {
+        requestReview()
+    }
+
     // MARK: - Trigger Logic
 
     private enum Trigger {

@@ -94,17 +94,17 @@ struct ContentView: View {
 enum AppTab: String, CaseIterable {
     case home
     case encyclopedia
-    case journey
-    case secretLab
     case goalSearch
+    case secretLab
+    case journey
 
     var title: String {
         switch self {
         case .home: "Home"
         case .encyclopedia: "Bible"
-        case .journey: "Track"
+        case .goalSearch: "Discover"
         case .secretLab: "Lab"
-        case .goalSearch: "Goals"
+        case .journey: "Track"
         }
     }
 
@@ -112,9 +112,9 @@ enum AppTab: String, CaseIterable {
         switch self {
         case .home: "house.fill"
         case .encyclopedia: "book.fill"
-        case .journey: "heart.text.clipboard.fill"
+        case .goalSearch: "sparkle.magnifyingglass"
         case .secretLab: "flask.fill"
-        case .goalSearch: "magnifyingglass"
+        case .journey: "heart.text.clipboard.fill"
         }
     }
 }
@@ -138,11 +138,11 @@ struct MainTabView: View {
                 }
                 .tag(AppTab.encyclopedia)
 
-            JourneyHomeView()
+            GoalSearchView()
                 .tabItem {
-                    Label(AppTab.journey.title, systemImage: AppTab.journey.icon)
+                    Label(AppTab.goalSearch.title, systemImage: AppTab.goalSearch.icon)
                 }
-                .tag(AppTab.journey)
+                .tag(AppTab.goalSearch)
 
             SecretLabView()
                 .tabItem {
@@ -150,11 +150,11 @@ struct MainTabView: View {
                 }
                 .tag(AppTab.secretLab)
 
-            GoalSearchView()
+            JourneyHomeView()
                 .tabItem {
-                    Label(AppTab.goalSearch.title, systemImage: AppTab.goalSearch.icon)
+                    Label(AppTab.journey.title, systemImage: AppTab.journey.icon)
                 }
-                .tag(AppTab.goalSearch)
+                .tag(AppTab.journey)
         }
         .tint(PBColors.electricBlue)
         .toolbarBackground(PBColors.deepSpaceNavy.opacity(0.98), for: .tabBar)

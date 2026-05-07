@@ -50,6 +50,7 @@ final class JourneyViewModel {
         }
 
         loadTodaysData(modelContext: modelContext)
+        trackReviewMomentsAfterDose()
 
         // Celebrate first-time site rotation (once per unique site)
         if let site {
@@ -75,6 +76,7 @@ final class JourneyViewModel {
             CelebrationManager.shared.trigger(.firstDose)
         }
         loadTodaysData(modelContext: modelContext)
+        trackReviewMomentsAfterDose()
         celebrateStreakIfNeeded()
     }
 
@@ -122,6 +124,14 @@ final class JourneyViewModel {
             }
         }
         streak = currentStreak
+    }
+
+    private func trackReviewMomentsAfterDose() {
+        let days = streak
+        Task { @MainActor in
+            ReviewService.shared.trackDoseLogged()
+            ReviewService.shared.trackStreakUpdate(days)
+        }
     }
 
     // Calendar Heat Map Data

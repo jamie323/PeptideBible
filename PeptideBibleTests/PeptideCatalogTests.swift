@@ -2,12 +2,22 @@ import XCTest
 @testable import PeptideBible
 
 final class PeptideCatalogTests: XCTestCase {
-    func testShippedCatalogContainsOnlyCuratedEntries() {
+    func testShippedCatalogContainsCuratedProfilesAndSafeWatchlistEntries() {
         let peptides = PeptideCatalog.build()
 
         XCTAssertEqual(peptides.count, PeptideCatalog.shippedCount)
-        XCTAssertEqual(peptides.count, PeptideCatalog.featuredFree.count + PeptideCatalog.premiumRealProfiles.count)
+        XCTAssertGreaterThanOrEqual(peptides.count, 200)
         XCTAssertFalse(peptides.contains(where: { $0.benefits == ["Premium content"] }))
+    }
+
+    func testDraftWatchlistEntriesDoNotExposeMedicalFields() {
+        let draftEntries = PeptideCatalog.build().filter { $0.verificationStatus == .draft }
+
+        XCTAssertGreaterThanOrEqual(draftEntries.count, 150)
+        XCTAssertTrue(draftEntries.allSatisfy { $0.dosage == nil })
+        XCTAssertTrue(draftEntries.allSatisfy { $0.sideEffects == nil })
+        XCTAssertTrue(draftEntries.allSatisfy { $0.administrationRoutes.isEmpty })
+        XCTAssertTrue(draftEntries.allSatisfy { $0.sourcePacket.isEmpty })
     }
 
     func testEveryPeptideCarriesVerificationMetadata() {

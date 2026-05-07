@@ -2,7 +2,7 @@ import XCTest
 @testable import PeptideBible
 
 final class PaywallCTAStateTests: XCTestCase {
-    func testLoadingStateDisablesPrimaryActionUntilProductsArrive() {
+    func testMissingProductsShowsRetryAction() {
         let state = PaywallCTAState.make(
             selectedPlan: .yearly,
             hasProduct: false,
@@ -10,9 +10,9 @@ final class PaywallCTAStateTests: XCTestCase {
             isRestoring: false
         )
 
-        XCTAssertEqual(state.title, "Connecting to App Store…")
+        XCTAssertEqual(state.title, "Retry App Store Pricing")
         XCTAssertEqual(state.detail, "Live pricing appears as soon as the App Store responds.")
-        XCTAssertTrue(state.isDisabled)
+        XCTAssertFalse(state.isDisabled)
     }
 
     func testReadyStateReflectsSelectedYearlyPlan() {
@@ -25,6 +25,33 @@ final class PaywallCTAStateTests: XCTestCase {
 
         XCTAssertEqual(state.title, "Start Yearly Membership")
         XCTAssertEqual(state.detail, "Billed yearly through the App Store. Cancel anytime.")
+        XCTAssertFalse(state.isDisabled)
+    }
+
+    func testYearlyIntroOfferUsesTrialCTA() {
+        let state = PaywallCTAState.make(
+            selectedPlan: .yearly,
+            hasProduct: true,
+            hasIntroOffer: true,
+            isPurchasing: false,
+            isRestoring: false
+        )
+
+        XCTAssertEqual(state.title, "Start 7-Day Free Trial")
+        XCTAssertEqual(state.detail, "Then billed yearly through the App Store. Cancel anytime.")
+        XCTAssertFalse(state.isDisabled)
+    }
+
+    func testLifetimePlanUsesOneTimeCTA() {
+        let state = PaywallCTAState.make(
+            selectedPlan: .lifetime,
+            hasProduct: true,
+            isPurchasing: false,
+            isRestoring: false
+        )
+
+        XCTAssertEqual(state.title, "Unlock Lifetime Access")
+        XCTAssertEqual(state.detail, "One-time App Store purchase.")
         XCTAssertFalse(state.isDisabled)
     }
 

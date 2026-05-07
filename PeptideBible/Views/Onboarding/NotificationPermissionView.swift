@@ -15,60 +15,34 @@ struct NotificationPermissionView: View {
     private struct PrefItem: Identifiable {
         let id = UUID()
         let name: String
-        let sub: String
         let icon: String
     }
 
     private var items: [PrefItem] { [
-        PrefItem(name: "Evidence updates", sub: "New studies on peptides you follow", icon: "doc.text.magnifyingglass"),
-        PrefItem(name: "Ranking changes", sub: "When your tracked peptides move", icon: "chart.line.uptrend.xyaxis"),
-        PrefItem(name: "Pipeline alerts", sub: "Phase transitions on watchlist items", icon: "flask"),
-        PrefItem(name: "Dose reminders", sub: "Scheduled doses, never miss a day", icon: "syringe"),
-        PrefItem(name: "Supply alerts", sub: "When your vials are running low", icon: "pill")
+        PrefItem(name: "Keep me posted", icon: "bell.badge.fill"),
+        PrefItem(name: "Evidence updates", icon: "doc.text.magnifyingglass"),
+        PrefItem(name: "Ranking changes", icon: "chart.line.uptrend.xyaxis"),
+        PrefItem(name: "Pipeline alerts", icon: "flask.fill"),
+        PrefItem(name: "Dose reminders", icon: "syringe")
     ] }
 
     var body: some View {
         VStack(spacing: 0) {
-            PBOnboardingChrome(step: 10, total: 11, label: "Notifications", onBack: onBack, onSkip: onNext)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Image(systemName: "bell")
-                        .font(.system(size: 22))
-                        .foregroundColor(PB.Accent.a300)
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(PB.Accent.bg)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(PB.Accent.a500.opacity(0.30), lineWidth: 1)
-                                )
-                        )
-                        .padding(.bottom, 8)
-
-                    Text("Stay in the loop.")
-                        .font(PBType.sans(30, weight: .semibold))
-                        .tracking(-0.6)
-                        .foregroundColor(PB.Text.primary)
-                    Text("Turn on notifications for what's worth interrupting for.")
-                        .font(PBType.sans(14.5))
-                        .foregroundColor(PB.Text.secondary)
-                        .lineSpacing(2)
-
-                    VStack(spacing: 0) {
-                        ForEach(Array(items.enumerated()), id: \.element.id) { idx, item in
-                            prefRow(item: item, isOn: toggles[idx], isLast: idx == items.count - 1) {
-                                toggles[idx].toggle()
-                            }
+            OnboardingStep(
+                step: 10,
+                label: "Alerts",
+                title: "Pick what we ping you about.",
+                onBack: onBack,
+                onSkip: onNext
+            ) {
+                VStack(spacing: PB.Space.s2) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { idx, item in
+                        prefRow(item: item, isOn: toggles[idx]) {
+                            toggles[idx].toggle()
                         }
                     }
-                    .padding(.top, 22)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 130)
             }
-            .scrollIndicators(.hidden)
 
             PBOnboardingCTABar(
                 primary: primaryTitle,
@@ -117,27 +91,25 @@ struct NotificationPermissionView: View {
         }
     }
 
-    private func prefRow(item: PrefItem, isOn: Bool, isLast: Bool, toggle: @escaping () -> Void) -> some View {
+    private func prefRow(item: PrefItem, isOn: Bool, toggle: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             Image(systemName: item.icon)
-                .font(.system(size: 14, weight: .regular))
+                .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(PB.Accent.a300)
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name)
-                    .font(PBType.sans(14, weight: .semibold))
-                    .foregroundColor(PB.Text.primary)
-                Text(item.sub)
-                    .font(PBType.sans(12))
-                    .foregroundColor(PB.Text.tertiary)
-            }
+                .frame(width: 42, height: 42)
+                .background(Circle().fill(PB.Accent.bg))
+            Text(item.name)
+                .font(PBType.title3)
+                .foregroundColor(PB.Text.primary)
             Spacer()
             pillToggle(on: isOn, action: toggle)
         }
-        .padding(.vertical, 14)
-        .overlay(alignment: .bottom) {
-            if !isLast { Rectangle().fill(PB.Hairline.regular).frame(height: 1) }
-        }
+        .padding(PB.Space.s4)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.lg)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
     }
 
     private func pillToggle(on: Bool, action: @escaping () -> Void) -> some View {

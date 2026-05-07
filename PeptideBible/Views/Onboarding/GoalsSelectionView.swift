@@ -1,63 +1,37 @@
 import SwiftUI
 
 // MARK: - GoalsSelectionView (redesign v1, step 03)
-// Implements `S03Goals` from Onboarding.jsx — 3-column square tiles.
+// Implements `S03Goals` from Onboarding.jsx — high-signal outcome tiles.
 
 struct GoalsSelectionView: View {
     @Binding var selectedGoals: Set<String>
     var onNext: () -> Void = {}
     var onBack: () -> Void = {}
 
-    private let goals: [(name: String, icon: String)] = [
-        ("Anti-Aging", "sparkles"),
-        ("Weight Loss", "flame"),
-        ("Muscle Growth", "figure.strengthtraining.traditional"),
-        ("Cognitive", "brain"),
-        ("Recovery", "heart"),
-        ("Sleep", "moon"),
-        ("Skin & Hair", "face.smiling"),
-        ("Longevity", "hourglass"),
-        ("Mood", "sun.max"),
-        ("Sexual Health", "heart.fill"),
-        ("Immune", "shield"),
-        ("General Wellness", "leaf"),
-    ]
-
     var body: some View {
         VStack(spacing: 0) {
-            PBOnboardingChrome(step: 3, total: 11, label: "Goals", onBack: onBack, onSkip: onNext)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("What are you\nresearching?")
-                        .font(PBType.sans(30, weight: .semibold))
-                        .tracking(-0.6)
-                        .foregroundColor(PB.Text.primary)
-                        .lineSpacing(1)
-                    Text("Pick all that apply. We'll surface relevant peptides first.")
-                        .font(PBType.sans(14.5))
-                        .foregroundColor(PB.Text.secondary)
-                        .lineSpacing(2)
-
-                    LazyVGrid(
-                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
-                        spacing: 8
-                    ) {
-                        ForEach(goals, id: \.name) { goal in
-                            goalTile(name: goal.name, icon: goal.icon)
-                        }
+            OnboardingStep(
+                step: 3,
+                label: "Goals",
+                title: "Pick your quest.",
+                subtitle: "Choose one or more.",
+                onBack: onBack,
+                onSkip: onNext
+            ) {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: PB.Space.s3), count: 2),
+                    spacing: PB.Space.s3
+                ) {
+                    ForEach(OnboardingGoalCatalog.options, id: \.name) { goal in
+                        goalTile(name: goal.name, icon: goal.icon)
                     }
-                    .padding(.top, 14)
-
-                    Text("\(selectedGoals.count) selected")
-                        .pbMicro()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 18)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 120)
-            }
-            .scrollIndicators(.hidden)
+
+                Text(selectedGoals.isEmpty ? "Select at least one" : "\(selectedGoals.count) selected")
+                    .font(PBType.label)
+                    .foregroundColor(selectedGoals.isEmpty ? PB.Semantic.warn : PB.Semantic.ok)
+                    .frame(maxWidth: .infinity)
+                }
             PBOnboardingCTABar(
                 primary: "Continue",
                 primaryDisabled: selectedGoals.isEmpty,
@@ -68,33 +42,43 @@ struct GoalsSelectionView: View {
 
     private func goalTile(name: String, icon: String) -> some View {
         let isOn = selectedGoals.contains(name)
-        return Button {
+        return SelectableCard(
+            title: name,
+            subtitle: subtitle(for: name),
+            icon: icon,
+            isSelected: isOn,
+            accent: accent(for: name),
+            minHeight: 118
+        ) {
             if isOn { selectedGoals.remove(name) } else { selectedGoals.insert(name) }
-        } label: {
-            VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .regular))
-                    .foregroundColor(isOn ? PB.Accent.a300 : PB.Text.tertiary)
-                Text(name)
-                    .font(PBType.sans(11.5, weight: .medium))
-                    .foregroundColor(isOn ? PB.Text.primary : PB.Text.secondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-            }
-            .padding(10)
-            .frame(maxWidth: .infinity)
-            .aspectRatio(1, contentMode: .fit)
-            .background(
-                RoundedRectangle(cornerRadius: PB.Radius.md)
-                    .fill(isOn ? PB.Accent.bg : PB.Surface.bg3)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: PB.Radius.md)
-                            .stroke(isOn ? PB.Accent.a500.opacity(0.45) : PB.Hairline.regular, lineWidth: 1)
-                    )
-            )
         }
-        .buttonStyle(.plain)
+    }
+
+    private func subtitle(for name: String) -> String {
+        switch name {
+        case "Anti-Aging": "Skin + vitality"
+        case "Weight Loss": "Metabolic"
+        case "Muscle Growth": "Performance"
+        case "Cognitive": "Focus"
+        case "Recovery": "Repair"
+        case "Sleep": "Rest"
+        case "Skin & Hair": "Aesthetic"
+        case "Longevity": "Aging"
+        case "Mood": "Calm"
+        case "Sexual Health": "Vitality"
+        default: "Peptide matches"
+        }
+    }
+
+    private func accent(for name: String) -> Color {
+        switch name {
+        case "Anti-Aging", "Longevity": PB.Semantic.warn
+        case "Weight Loss", "Mood": PB.Gold.g500
+        case "Muscle Growth", "Recovery": PB.Semantic.ok
+        case "Cognitive", "Sleep": PB.Accent.a300
+        case "Skin & Hair", "Sexual Health": PB.Accent.a500
+        default: PB.Accent.a300
+        }
     }
 }
 

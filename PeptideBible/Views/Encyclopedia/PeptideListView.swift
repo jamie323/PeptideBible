@@ -11,7 +11,8 @@ import SwiftUI
 struct PeptideListView: View {
     @State private var vm = PeptideListViewModel()
     @State private var showPaywall = false
-    @State private var tierFilter: Tier = .all
+    @State private var evidenceFilter: EvidenceFilter = .all
+    @FocusState private var isSearchFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -31,20 +32,16 @@ struct PeptideListView: View {
 
     private var shownPeptides: [Peptide] {
         let base = vm.filteredPeptides
-        return tierFilter == .all ? base : base.filter { tier(for: $0) == tierFilter }
-    }
-
-    private func tier(for peptide: Peptide) -> Tier {
-        switch peptide.evidenceBand {
-        case .approvedHumanUse, .lateStageClinical: return .a
-        case .midStageClinical, .earlyStageClinical: return .b
-        case .preclinical, .unclear: return .c
-        }
+        return base.filter { evidenceFilter.matches($0) }
     }
 
     private func categoryCount(_ category: PeptideCategory?) -> Int {
-        guard let category else { return vm.peptides.count }
+        guard let category else { return catalogCount }
         return vm.peptides.filter { $0.category == category }.count
+    }
+
+    private var catalogCount: Int {
+        vm.peptides.isEmpty ? PeptideCatalog.shippedCount : vm.peptides.count
     }
 
     // MARK: - Sticky header
@@ -53,7 +50,7 @@ struct PeptideListView: View {
         VStack(spacing: 0) {
             headerRow
             categoryChipsRow
-            tierRow
+            evidenceFilterRow
         }
         .background(
             ZStack {
@@ -68,18 +65,21 @@ struct PeptideListView: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: PB.Space.s2) {
-            Text("Encyclopedia")
-                .font(PBType.sans(18, weight: .semibold))
-                .tracking(-0.25)
-                .foregroundColor(PB.Text.primary)
-            Text("\(vm.peptides.count) · \(dateLabel)").pbMicro()
-            Spacer()
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: PB.Space.s2) {
+                Text("Peptidex")
+                    .font(PBType.title1)
+                    .tracking(-0.25)
+                    .foregroundColor(PB.Text.primary)
+                Text("\(catalogCount) cards").pbMicro(color: PB.Gold.g500)
+                Spacer()
+            }
             searchPill
         }
         .padding(.horizontal, PB.Space.s4)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .safeAreaPadding(.top, PB.Space.s2)
+        .padding(.top, 8)
+        .padding(.bottom, 5)
     }
 
     private var dateLabel: String {
@@ -87,25 +87,38 @@ struct PeptideListView: View {
     }
 
     private var searchPill: some View {
-        Button { /* TODO: open search field inline */ } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(PB.Text.tertiary)
-                Text("Search…")
-                    .font(PBType.sans(12))
-                    .foregroundColor(PB.Text.tertiary)
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(PB.Text.tertiary)
+
+            TextField("Search", text: $vm.searchText)
+                .font(PBType.body)
+                .foregroundColor(PB.Text.primary)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .focused($isSearchFocused)
+
+            if !vm.searchText.isEmpty {
+                Button {
+                    vm.searchText = ""
+                    isSearchFocused = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(PB.Text.quaternary)
+                }
+                .buttonStyle(.plain)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .frame(width: 160, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: PB.Radius.sm)
-                    .fill(PB.Surface.bg3)
-                    .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Hairline.regular, lineWidth: 1))
-            )
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
     }
 
     private var categoryChipsRow: some View {
@@ -118,7 +131,7 @@ struct PeptideListView: View {
             }
             .padding(.horizontal, PB.Space.s4)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 3)
     }
 
     private func categoryChip(_ category: PeptideCategory?, label: String) -> some View {
@@ -126,14 +139,14 @@ struct PeptideListView: View {
         return Button { vm.selectCategory(category) } label: {
             HStack(spacing: 4) {
                 Text(label)
-                    .font(PBType.sans(11, weight: .medium))
+                    .font(PBType.label)
                 Text("\(categoryCount(category))")
-                    .font(PBType.mono(9))
+                    .font(PBType.mono(11))
                     .foregroundColor(isOn ? PB.Accent.a300 : PB.Text.quaternary)
             }
             .foregroundColor(isOn ? PB.Accent.a300 : PB.Text.secondary)
             .padding(.horizontal, 10)
-            .frame(height: 26)
+            .frame(height: 36)
             .background(
                 Capsule()
                     .fill(isOn ? PB.Accent.bg : Color.clear)
@@ -148,10 +161,10 @@ struct PeptideListView: View {
         .buttonStyle(.plain)
     }
 
-    private var tierRow: some View {
+    private var evidenceFilterRow: some View {
         HStack(spacing: 3) {
-            ForEach(Tier.allCases, id: \.self) { t in
-                tierChip(t)
+            ForEach(EvidenceFilter.allCases, id: \.self) { filter in
+                evidenceFilterChip(filter)
             }
             Spacer()
         }
@@ -159,16 +172,16 @@ struct PeptideListView: View {
         .padding(.bottom, 8)
     }
 
-    private func tierChip(_ t: Tier) -> some View {
-        let isOn = tierFilter == t
-        return Button { tierFilter = t } label: {
-            Text(t.label)
-                .font(PBType.mono(10, weight: .semibold))
+    private func evidenceFilterChip(_ filter: EvidenceFilter) -> some View {
+        let isOn = evidenceFilter == filter
+        return Button { evidenceFilter = filter } label: {
+            Text(filter.label)
+                .font(PBType.mono(11, weight: .semibold))
                 .tracking(0.8)
                 .textCase(.uppercase)
                 .foregroundColor(isOn ? PB.Text.primary : PB.Text.tertiary)
                 .padding(.horizontal, 8)
-                .frame(height: 22)
+                .frame(height: 30)
                 .background(
                     RoundedRectangle(cornerRadius: PB.Radius.xs)
                         .fill(isOn ? PB.Surface.bg4 : Color.clear)
@@ -190,12 +203,12 @@ struct PeptideListView: View {
                 sortHeader
                 ForEach(shownPeptides) { peptide in
                     NavigationLink(value: peptide) {
-                        PeptideListRow(peptide: peptide, tier: tier(for: peptide))
+                        PeptideListRow(peptide: peptide)
                     }
                     .buttonStyle(.plain)
                 }
                 unlockFooter
-                Color.clear.frame(height: 40)
+                Color.clear.frame(height: 150)
             }
             .padding(.horizontal, PB.Space.s4)
         }
@@ -203,15 +216,16 @@ struct PeptideListView: View {
     }
 
     private var stickyHeaderHeight: CGFloat {
-        // header 36 + chips 34 + tier 30 + insets ≈ 108
-        108
+        // Includes the status-safe top area because the glass header extends
+        // under the notch.
+        244
     }
 
     private var sortHeader: some View {
         HStack {
-            Text("\(shownPeptides.count) shown · sorted by evidence").pbMicro()
+            Text("\(shownPeptides.count) shown").pbMicro()
             Spacer()
-            Text("EV ↓").pbMicro(color: PB.Accent.a300)
+            Text("RARITY · EV").pbMicro(color: PB.Gold.g500)
         }
         .padding(.vertical, 4)
     }
@@ -248,17 +262,36 @@ struct PeptideListView: View {
 
     // MARK: - Tier enum
 
-    enum Tier: String, CaseIterable {
-        case all, a, b, c, research, clinical
+    enum EvidenceFilter: String, CaseIterable {
+        case all, approved, human, early, watchlist, caution
 
         var label: String {
             switch self {
-            case .all: return "All tiers"
-            case .a: return "A"
-            case .b: return "B"
-            case .c: return "C"
-            case .research: return "Research"
-            case .clinical: return "Clinical"
+            case .all: return "All"
+            case .approved: return "FDA"
+            case .human: return "Human"
+            case .early: return "Early"
+            case .watchlist: return "Watch"
+            case .caution: return "Risk"
+            }
+        }
+
+        func matches(_ peptide: Peptide) -> Bool {
+            switch self {
+            case .all:
+                true
+            case .approved:
+                peptide.evidenceBand == .approvedHumanUse
+            case .human:
+                peptide.evidenceBand == .lateStageClinical ||
+                    peptide.evidenceBand == .midStageClinical ||
+                    peptide.evidenceBand == .earlyStageClinical
+            case .early:
+                peptide.evidenceBand == .preclinical
+            case .watchlist:
+                peptide.verificationStatus == .draft || peptide.evidenceBand == .unclear
+            case .caution:
+                peptide.verificationStatus == .blocked
             }
         }
     }
@@ -268,20 +301,20 @@ struct PeptideListView: View {
 
 private struct PeptideListRow: View {
     let peptide: Peptide
-    let tier: PeptideListView.Tier
 
     private var scoreColor: Color {
+        if peptide.verificationStatus == .draft { return PB.Semantic.warn }
         if peptide.evidenceScore >= 75 { return PB.Semantic.ok }
         if peptide.evidenceScore >= 55 { return PB.Accent.a300 }
         return PB.Semantic.warn
     }
 
     private var tierColor: Color {
-        switch tier {
-        case .a: return PB.Semantic.ok
-        case .b: return PB.Accent.a300
-        default: return PB.Text.tertiary
-        }
+        if peptide.verificationStatus == .blocked { return PB.Semantic.err }
+        if peptide.verificationStatus == .draft { return PB.Semantic.warn }
+        if peptide.evidenceScore >= 75 { return PB.Semantic.ok }
+        if peptide.evidenceScore >= 45 { return PB.Accent.a300 }
+        return PB.Text.tertiary
     }
 
     private var mechanism: String {
@@ -305,17 +338,13 @@ private struct PeptideListRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text("\(peptide.evidenceScore)")
-                .font(PBType.mono(16, weight: .semibold))
-                .tracking(-0.2)
-                .foregroundColor(scoreColor)
-                .frame(width: 36, alignment: .trailing)
+        HStack(spacing: 10) {
+            PeptideOrb(peptide: peptide, size: 48)
 
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    Text(peptide.name)
-                        .font(PBType.sans(13.5, weight: .semibold))
+                Text(peptide.name)
+                        .font(PBType.title3)
                         .tracking(-0.1)
                         .foregroundColor(PB.Text.primary)
                         .lineLimit(1)
@@ -328,24 +357,19 @@ private struct PeptideListRow: View {
                     }
                 }
                 Text("\(peptide.category.rawValue.uppercased()) · \(mechanism)")
-                    .font(PBType.mono(9))
+                    .font(PBType.mono(11))
                     .tracking(1.0)
                     .foregroundColor(PB.Text.tertiary)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(tier == .all ? "—" : tier.label)
-                .font(PBType.mono(10, weight: .semibold))
-                .tracking(1.0)
-                .textCase(.uppercase)
-                .foregroundColor(tierColor)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .overlay(
-                    RoundedRectangle(cornerRadius: PB.Radius.xs)
-                        .stroke(tierColor.opacity(0.35), lineWidth: 1)
-                )
+            VStack(alignment: .trailing, spacing: 5) {
+                PBRarityBadge(rarity: peptide.pbRarity, showStars: false)
+                Text("EV \(scoreText)")
+                    .font(PBType.mono(11, weight: .semibold))
+                    .foregroundColor(scoreColor)
+            }
 
             Text(trendLabel)
                 .font(PBType.mono(10))
@@ -357,9 +381,27 @@ private struct PeptideListRow: View {
                 .foregroundColor(PB.Text.quaternary)
         }
         .padding(.horizontal, 10)
-        .frame(height: 60)
+        .frame(height: 88)
         .overlay(alignment: .bottom) {
             Rectangle().fill(PB.Hairline.regular).frame(height: 1)
+        }
+    }
+
+    private var scoreText: String {
+        peptide.verificationStatus == .draft ? "?" : "\(peptide.evidenceScore)"
+    }
+
+    private var statusLabel: String {
+        switch peptide.verificationStatus {
+        case .blocked: return "CAUTION"
+        case .draft: return "WATCH"
+        case .verified, .partiallyVerified:
+            switch peptide.evidenceBand {
+            case .approvedHumanUse: return "APP"
+            case .lateStageClinical, .midStageClinical, .earlyStageClinical: return "HUMAN"
+            case .preclinical: return "EARLY"
+            case .unclear: return "WATCH"
+            }
         }
     }
 

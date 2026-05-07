@@ -32,9 +32,9 @@ enum PB {
 
     enum Text {
         static let primary   = Color(hex: 0xEAF0F6) // t-1
-        static let secondary = Color(hex: 0xAAB4C2) // t-2
-        static let tertiary  = Color(hex: 0x6F7988) // t-3 — mono labels / micros
-        static let quaternary = Color(hex: 0x4A5462) // t-4 — disabled
+        static let secondary = Color(hex: 0xC7D3E2) // t-2 — readable body/subtitle
+        static let tertiary  = Color(hex: 0x95A6B8) // t-3 — mono labels / secondary affordances
+        static let quaternary = Color(hex: 0x697789) // t-4 — disabled / metadata
     }
 
     // MARK: Accent (teal/blue — hue 230)
@@ -99,6 +99,7 @@ enum PB {
         static let s6: CGFloat = 24   // block gap
         static let s7: CGFloat = 32   // section gap
         static let s8: CGFloat = 40   // hero padding
+        static let s9: CGFloat = 48   // premium hero gap
     }
 
     // MARK: Safe area — bottom inset rule

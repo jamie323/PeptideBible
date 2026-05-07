@@ -5,8 +5,8 @@ import SwiftUI
 // Pre-redesign layout preserved in `NewsFeedView.swift.bak`.
 //
 // Header eyebrow, category chips with counts, hero article, a tight
-// list of latest stories, and a reading list stub. Opens the existing
-// NewsArticleDetailView for article bodies.
+// list of latest stories. Opens the existing NewsArticleDetailView for
+// article bodies.
 
 struct NewsFeedView: View {
     @State private var vm = NewsFeedViewModel()
@@ -20,7 +20,6 @@ struct NewsFeedView: View {
                 categoryChips
                 if let hero = heroArticle { heroCard(hero) }
                 latestList
-                readingListStub
                 Color.clear.frame(height: 100)
             }
             .padding(.horizontal, PB.Space.s4)
@@ -61,19 +60,6 @@ struct NewsFeedView: View {
                     .tracking(1.0)
                     .foregroundColor(PB.Text.tertiary)
             }
-            Spacer()
-            Button {} label: {
-                Image(systemName: "bookmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(PB.Text.secondary)
-                    .frame(width: 34, height: 34)
-                    .background(
-                        RoundedRectangle(cornerRadius: PB.Radius.sm)
-                            .fill(PB.Surface.bg3)
-                            .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Hairline.regular, lineWidth: 1))
-                    )
-            }
-            .buttonStyle(.plain)
         }
         .padding(.top, 14)
     }
@@ -175,7 +161,7 @@ struct NewsFeedView: View {
                     )
                 HStack {
                     Spacer()
-                    Text("SOURCE →").pbMicro(color: PB.Text.secondary).tracking(1.2)
+                    Text("READ BRIEF →").pbMicro(color: PB.Text.secondary).tracking(1.2)
                 }
             }
             .padding(14)
@@ -272,25 +258,4 @@ struct NewsFeedView: View {
         return "\(Int(interval / 86400))d ago"
     }
 
-    // MARK: - Reading list (stub)
-
-    private var readingListStub: some View {
-        // TODO: persist user reading progress per article.
-        VStack(alignment: .leading, spacing: 8) {
-            Text("— YOUR READING LIST").pbMicro().padding(.top, 22)
-            HStack {
-                Text("No saved articles yet")
-                    .font(PBType.body)
-                    .foregroundColor(PB.Text.secondary)
-                Spacer()
-                Text("TAP ⎘ ON ANY STORY").pbMicro().tracking(1.0)
-            }
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: PB.Radius.md)
-                    .fill(PB.Surface.bg3)
-                    .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
-            )
-        }
-    }
 }

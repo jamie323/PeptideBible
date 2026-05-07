@@ -15,7 +15,7 @@ final class OnboardingViewModel {
     var canAdvance: Bool {
         switch currentPage {
         case 1: return !knowledgeLevel.isEmpty
-        case 3: return !selectedGoals.isEmpty
+        case 2: return !selectedGoals.isEmpty
         default: return true
         }
     }

@@ -7,10 +7,16 @@ struct OnboardingGoalOption: Equatable {
 
 enum OnboardingGoalCatalog {
     static let options: [OnboardingGoalOption] = [
+        .init(name: "Anti-Aging", icon: "sparkles"),
         .init(name: "Weight Loss", icon: "flame.fill"),
+        .init(name: "Muscle Growth", icon: "figure.strengthtraining.traditional"),
+        .init(name: "Cognitive", icon: "brain.head.profile.fill"),
         .init(name: "Recovery", icon: "bandage.fill"),
-        .init(name: "Performance", icon: "figure.run"),
-        .init(name: "Better Sleep", icon: "moon.fill")
+        .init(name: "Sleep", icon: "moon.fill"),
+        .init(name: "Skin & Hair", icon: "face.smiling.fill"),
+        .init(name: "Longevity", icon: "hourglass"),
+        .init(name: "Mood", icon: "sun.max.fill"),
+        .init(name: "Sexual Health", icon: "heart.fill")
     ]
 
     static let featured = options
@@ -37,19 +43,19 @@ enum StackEntryCatalog {
 }
 
 enum HomeScreenCopy {
-    static let heroTitle = "Learn. Track. Repeat."
+    static let heroTitle = "Welcome to the Bible"
     static let exploreTitle = "Start here"
     static let premiumTitle = "Bible Pass"
     static let premiumSubtitle = "Full library and frontier tracking."
     static let secretLabEyebrow = "SECRET LAB"
-    static let secretLabTitle = "Future peptides"
-    static let secretLabBody = "Watch what's next."
+    static let secretLabTitle = "Frontier Radar"
+    static let secretLabBody = "Before it goes mainstream."
     static let secretLabCTA = "Open Lab"
 }
 
 enum SecretLabScreenCopy {
-    static let intro = "Frontier compounds ranked by credibility."
-    static let featuredTitle = "Watch next"
-    static let featuredCTA = "Open Watchlist"
-    static let featuredUnlockLine = "Open the watchlist or unlock the full brief."
+    static let intro = "Before it goes mainstream."
+    static let featuredTitle = "Frontier Radar"
+    static let featuredCTA = "Open Radar"
+    static let featuredUnlockLine = "Unlock source trail and weekly briefs."
 }

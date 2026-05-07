@@ -2,15 +2,21 @@ import XCTest
 @testable import PeptideBible
 
 final class ProductCopyTests: XCTestCase {
-    func testOnboardingGoalCatalogIsTrimmedToFourCoreOutcomes() {
-        XCTAssertEqual(OnboardingGoalCatalog.options.count, 4)
+    func testOnboardingGoalCatalogMatchesDiscoverOutcomes() {
+        XCTAssertEqual(OnboardingGoalCatalog.options.count, 10)
         XCTAssertEqual(
             OnboardingGoalCatalog.options.map(\.name),
             [
+                "Anti-Aging",
                 "Weight Loss",
+                "Muscle Growth",
+                "Cognitive",
                 "Recovery",
-                "Performance",
-                "Better Sleep"
+                "Sleep",
+                "Skin & Hair",
+                "Longevity",
+                "Mood",
+                "Sexual Health"
             ]
         )
     }
@@ -29,15 +35,15 @@ final class ProductCopyTests: XCTestCase {
     }
 
     func testSecretLabFeaturedCardHasSharperExplorationCTA() {
-        XCTAssertEqual(SecretLabScreenCopy.featuredCTA, "Open Watchlist")
+        XCTAssertEqual(SecretLabScreenCopy.featuredCTA, "Open Radar")
         XCTAssertEqual(HomeScreenCopy.exploreTitle, "Start here")
     }
 
     func testMainTabsUseShortLabelsForReadability() {
         XCTAssertEqual(AppTab.home.title, "Home")
         XCTAssertEqual(AppTab.encyclopedia.title, "Bible")
-        XCTAssertEqual(AppTab.journey.title, "Track")
+        XCTAssertEqual(AppTab.goalSearch.title, "Discover")
         XCTAssertEqual(AppTab.secretLab.title, "Lab")
-        XCTAssertEqual(AppTab.goalSearch.title, "Goals")
+        XCTAssertEqual(AppTab.journey.title, "Track")
     }
 }

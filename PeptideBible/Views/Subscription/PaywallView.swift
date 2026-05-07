@@ -5,9 +5,8 @@ import SwiftUI
 // Implements `design-handoff/.../Phase 2 - Paywall.html` / `Paywall.jsx`.
 // Pre-redesign layout preserved in `PaywallView.swift.bak`.
 //
-// Real pricing comes from SubscriptionService (monthly / yearly). The
-// "Lifetime" tile from the mockup is intentionally omitted until the
-// store offers a non-consumable lifetime SKU.
+// Real pricing comes from SubscriptionService. Lifetime appears only when the
+// App Store product is configured, preventing dead purchase options.
 
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
@@ -16,17 +15,17 @@ struct PaywallView: View {
     @State private var isPurchasing = false
     @State private var isRestoring = false
     @State private var errorMessage: String?
+    @State private var legalDocument: LegalDocument?
 
-    private let features: [(icon: String, label: String, note: String)] = [
-        ("books.vertical", "All peptide monographs", "Full evidence + dosing + sourcing"),
-        ("flask", "Unlimited stack builder", "Interaction + synergy scoring"),
-        ("target", "Protocol tracking", "Unlimited active protocols"),
-        ("bolt", "New research alerts", "Only for peptides you follow"),
-        ("square.and.arrow.up.on.square", "Export to clinician", "PDF report for your doctor")
+    private let features: [(icon: String, label: String)] = [
+        ("books.vertical.fill", "Full Profiles"),
+        ("flask.fill", "Secret Lab"),
+        ("sparkles", "Frontier Briefs"),
+        ("target", "Goal Matches")
     ]
 
     private let freeIncludes: [String] = [
-        "First 20 peptides",
+        "3 starter peptides",
         "Basic evidence summary",
         "1 protocol tracker"
     ]
@@ -42,6 +41,9 @@ struct PaywallView: View {
             if subscriptionService.products.isEmpty {
                 await subscriptionService.loadProducts()
             }
+        }
+        .sheet(item: $legalDocument) { document in
+            LegalDocumentView(document: document)
         }
     }
 
@@ -67,11 +69,9 @@ struct PaywallView: View {
             VStack(spacing: 0) {
                 header
                 hero
-                proofRow
+                biblePassCard
                 planSelector
-                featuresCard
-                freeIncludesStrip
-                testimonial
+                unlockGrid
                 footerLinks
                 Color.clear.frame(height: 140)
             }
@@ -105,58 +105,102 @@ struct PaywallView: View {
     // MARK: - Hero
 
     private var hero: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 11, weight: .semibold))
-                Text("UNLOCK BIBLE").font(PBType.mono(10, weight: .semibold)).tracking(1.2)
-            }
-            .foregroundColor(PB.Accent.a300)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(
-                Capsule()
-                    .fill(PB.Accent.bg)
-                    .overlay(Capsule().stroke(PB.Accent.a500.opacity(0.35), lineWidth: 1))
-            )
-            .padding(.bottom, 16)
+        VStack(spacing: 10) {
+            Text("BIBLE PASS")
+                .font(PBType.mono(12, weight: .heavy))
+                .tracking(2.2)
+                .foregroundColor(PB.Gold.g500)
+                .padding(.horizontal, 14)
+                .frame(height: 32)
+                .background(
+                    Capsule()
+                        .fill(PB.Gold.bg)
+                        .overlay(Capsule().stroke(PB.Gold.g500.opacity(0.42), lineWidth: 1))
+                )
 
-            Text("The full library,\nfor the price of one bottle.")
-                .font(PBType.sans(26, weight: .semibold))
+            Text("Unlock the hidden dex.")
+                .font(PBType.sans(35, weight: .heavy))
                 .tracking(-0.7)
                 .foregroundColor(PB.Text.primary)
                 .multilineTextAlignment(.center)
-                .lineSpacing(1)
 
-            Text("247 monographs · 1,400+ cited studies · new data weekly.")
-                .font(PBType.bodySmall)
+            Text("Full profiles. Secret Lab. Frontier drops.")
+                .font(PBType.sans(17, weight: .semibold))
                 .foregroundColor(PB.Text.secondary)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 320)
-                .padding(.top, 6)
         }
         .padding(.horizontal, 24)
-        .padding(.top, 20)
+        .padding(.top, 18)
     }
 
-    // MARK: - Proof row
+    // MARK: - Bible pass
 
-    private var proofRow: some View {
-        HStack(spacing: 6) {
-            proofTile(number: "247", label: "Peptides")
-            proofTile(number: "1.4k+", label: "Studies")
-            proofTile(number: "12", label: "Updates / mo")
+    private var biblePassCard: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: PB.Radius.xl, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [PB.Gold.g500.opacity(0.24), PB.Accent.a700.opacity(0.16), PB.Surface.bg3],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PB.Radius.xl, style: .continuous)
+                        .stroke(PB.Gold.g500.opacity(0.45), lineWidth: 1.4)
+                )
+                .shadow(color: PB.Gold.g500.opacity(0.18), radius: 24, y: 12)
+
+            HStack(spacing: PB.Space.s3) {
+                passOrb
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("PRO DEX")
+                        .font(PBType.mono(10, weight: .heavy))
+                        .tracking(1.4)
+                        .foregroundColor(PB.Gold.g500)
+                    Text("\(PeptideCatalog.shippedCount) entries")
+                        .font(PBType.sans(28, weight: .heavy))
+                        .foregroundColor(PB.Text.primary)
+                    HStack(spacing: 7) {
+                        miniProof("34 curated")
+                        miniProof("weekly drops")
+                    }
+                }
+                Spacer()
+            }
+            .padding(PB.Space.s4)
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
     }
 
+    private var passOrb: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [PB.Gold.g500, PB.Accent.a500.opacity(0.8), PB.Surface.bg0], center: .topLeading, startRadius: 4, endRadius: 82))
+            Circle().stroke(Color.white.opacity(0.18), lineWidth: 1)
+            Image(systemName: "books.vertical.fill")
+                .font(.system(size: 36, weight: .heavy))
+                .foregroundColor(PB.Text.primary)
+        }
+        .frame(width: 86, height: 86)
+        .shadow(color: PB.Gold.g500.opacity(0.26), radius: 18)
+    }
+
+    private func miniProof(_ text: String) -> some View {
+        Text(text)
+            .font(PBType.sans(12, weight: .heavy))
+            .foregroundColor(PB.Text.primary)
+            .padding(.horizontal, 9)
+            .frame(height: 28)
+            .background(Capsule().fill(Color.white.opacity(0.08)))
+    }
+
+    // MARK: - Legacy proof tile
+
     private func proofTile(number: String, label: String) -> some View {
         VStack(spacing: 2) {
-            Text(number)
-                .font(PBType.mono(16, weight: .semibold))
-                .tracking(-0.2)
-                .foregroundColor(PB.Text.primary)
+            Text(number).font(PBType.mono(16, weight: .semibold)).tracking(-0.2).foregroundColor(PB.Text.primary)
             Text(label).pbMicro()
         }
         .frame(maxWidth: .infinity)
@@ -172,15 +216,23 @@ struct PaywallView: View {
 
     private var planSelector: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("— CHOOSE PLAN").pbMicro().padding(.horizontal, 8)
+            Text("Choose plan")
+                .font(PBType.sans(20, weight: .heavy))
+                .foregroundColor(PB.Text.primary)
+                .padding(.horizontal, 4)
 
             VStack(spacing: 6) {
                 planRow(plan: .yearly, displayName: "Annual", badge: "BEST VALUE",
-                        fallbackPrice: "$89", fallbackSub: "per year",
-                        note: "$7.42/mo · save 38%")
+                        fallbackPrice: "$39.99", fallbackSub: "per year",
+                        note: "$3.33/mo · save 52%")
                 planRow(plan: .monthly, displayName: "Monthly", badge: nil,
-                        fallbackPrice: "$12", fallbackSub: "per month",
+                        fallbackPrice: "$6.99", fallbackSub: "per month",
                         note: "Cancel anytime")
+                if subscriptionService.product(for: .lifetime) != nil {
+                    planRow(plan: .lifetime, displayName: "Lifetime", badge: "ONE-TIME",
+                            fallbackPrice: "$79.00", fallbackSub: "forever",
+                            note: "Pay once")
+                }
             }
         }
         .padding(.horizontal, PB.Space.s4)
@@ -230,7 +282,9 @@ struct PaywallView: View {
                                 )
                         }
                     }
-                    Text(note).pbMicro()
+                    Text(note)
+                        .font(PBType.sans(13, weight: .semibold))
+                        .foregroundColor(PB.Text.secondary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 1) {
@@ -242,7 +296,7 @@ struct PaywallView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.vertical, 15)
             .background(
                 RoundedRectangle(cornerRadius: PB.Radius.md)
                     .fill(isOn ? PB.Accent.bg : PB.Surface.bg3)
@@ -255,53 +309,41 @@ struct PaywallView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Features
+    // MARK: - Unlock grid
 
-    private var featuresCard: some View {
+    private var unlockGrid: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("— WHAT YOU UNLOCK").pbMicro()
-
-            VStack(spacing: 1) {
+            Text("What unlocks")
+                .font(PBType.sans(20, weight: .heavy))
+                .foregroundColor(PB.Text.primary)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(Array(features.enumerated()), id: \.offset) { _, f in
-                    featureRow(icon: f.icon, label: f.label, note: f.note)
+                    unlockTile(icon: f.icon, label: f.label)
                 }
             }
-            .background(PB.Hairline.regular)
-            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.md))
-            .overlay(
-                RoundedRectangle(cornerRadius: PB.Radius.md)
-                    .stroke(PB.Hairline.regular, lineWidth: 1)
-            )
         }
         .padding(.horizontal, 24)
         .padding(.top, 18)
     }
 
-    private func featureRow(icon: String, label: String, note: String) -> some View {
-        HStack(spacing: 10) {
+    private func unlockTile(icon: String, label: String) -> some View {
+        VStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(PB.Accent.a300)
-                .frame(width: 28, height: 28)
-                .background(
-                    RoundedRectangle(cornerRadius: PB.Radius.sm)
-                        .fill(PB.Accent.a500.opacity(0.12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: PB.Radius.sm)
-                                .stroke(PB.Accent.a500.opacity(0.28), lineWidth: 1)
-                        )
-                )
-            VStack(alignment: .leading, spacing: 1) {
-                Text(label).font(PBType.sans(13, weight: .semibold)).foregroundColor(PB.Text.primary)
-                Text(note).pbMicro()
-            }
-            Spacer()
-            Image(systemName: "checkmark")
-                .font(.system(size: 11, weight: .heavy))
-                .foregroundColor(PB.Semantic.ok)
+                .font(.system(size: 24, weight: .heavy))
+                .foregroundColor(PB.Gold.g500)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(PB.Gold.bg))
+            Text(label)
+                .font(PBType.sans(15, weight: .heavy))
+                .foregroundColor(PB.Text.primary)
+                .multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 12).padding(.vertical, 11)
-        .background(PB.Surface.bg3)
+        .frame(maxWidth: .infinity, minHeight: 104)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.md)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
     }
 
     // MARK: - Free includes strip
@@ -335,17 +377,17 @@ struct PaywallView: View {
                         .font(.system(size: 10, weight: .regular))
                         .foregroundColor(PB.Accent.a300)
                 }
-                Text("4.8 · 12.4k reviews")
+                Text("Research workflow")
                     .font(PBType.micro)
                     .tracking(1.2)
                     .foregroundColor(PB.Text.tertiary)
                     .padding(.leading, 4)
             }
-            Text("\"Replaced four spreadsheets and a PubMed tab. The evidence meter alone is worth the subscription.\"")
+            Text("\"Built for quick discovery: evidence status, frontier signals, and source packets in one place.\"")
                 .font(PBType.body.italic())
                 .foregroundColor(PB.Text.secondary)
                 .lineSpacing(2)
-            Text("— Dr. L. Okafor, sports medicine").pbMicro()
+            Text("— Peptide Bible editorial note").pbMicro()
         }
         .padding(12)
         .background(
@@ -363,8 +405,8 @@ struct PaywallView: View {
         VStack(spacing: 10) {
             HStack(spacing: 14) {
                 Button("Restore") { Task { await restorePurchases() } }
-                Button("Terms") {}
-                Button("Privacy") {}
+                Button("Terms") { legalDocument = .terms }
+                Button("Privacy") { legalDocument = .privacy }
             }
             .font(PBType.sans(11))
             .foregroundColor(PB.Text.tertiary)
@@ -395,16 +437,28 @@ struct PaywallView: View {
                 }
             }
             .buttonStyle(PBSolidButtonStyle(tone: .accent))
-            .disabled(isPurchasing || isRestoring || subscriptionService.product(for: selectedPlan) == nil)
+            .disabled(isPurchasing || isRestoring)
+            .opacity(subscriptionService.product(for: selectedPlan) == nil ? 0.78 : 1)
 
-            Text("No charge today · Reminder 2 days before trial ends").pbMicro()
+            Text(ctaFinePrint)
+                .font(PBType.sans(12, weight: .semibold))
+                .foregroundColor(PB.Text.tertiary)
+                .multilineTextAlignment(.center)
         }
+    }
+
+    private var ctaFinePrint: String {
+        if subscriptionService.product(for: selectedPlan) == nil {
+            return "Live pricing loads from the App Store. Tap to retry if it stalls."
+        }
+        return "App Store billing. Cancel anytime."
     }
 
     private var ctaTitle: String {
         let state = PaywallCTAState.make(
             selectedPlan: selectedPlan,
             hasProduct: subscriptionService.product(for: selectedPlan) != nil,
+            hasIntroOffer: subscriptionService.product(for: selectedPlan)?.subscription?.introductoryOffer != nil,
             isPurchasing: isPurchasing,
             isRestoring: isRestoring
         )
@@ -433,10 +487,67 @@ struct PaywallView: View {
         isRestoring = true
         errorMessage = nil
         defer { isRestoring = false }
-        do {
-            _ = try await subscriptionService.restorePurchases()
-        } catch {
-            errorMessage = error.localizedDescription
+        await subscriptionService.restorePurchases()
+    }
+}
+
+enum LegalDocument: Identifiable {
+    case terms
+    case privacy
+
+    var id: String { title }
+
+    var title: String {
+        switch self {
+        case .terms: "Terms"
+        case .privacy: "Privacy"
+        }
+    }
+
+    var body: String {
+        switch self {
+        case .terms:
+            """
+            Peptide Bible is an educational research reference and tracking tool. Content is not medical advice, diagnosis, or treatment.
+
+            Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel subscriptions in your Apple ID settings.
+
+            Peptide information, dosage ranges, and frontier research notes must be reviewed with a qualified clinician before any real-world decision.
+            """
+        case .privacy:
+            """
+            Peptide Bible stores your onboarding choices, stack entries, dose logs, and reminder preferences on device to power the tracker experience.
+
+            Purchase status is processed through Apple and RevenueCat. We do not sell personal health information.
+
+            If cloud sync or account features are added later, this policy should be updated before release.
+            """
+        }
+    }
+}
+
+struct LegalDocumentView: View {
+    let document: LegalDocument
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(document.body)
+                    .font(PBType.body)
+                    .foregroundColor(PB.Text.secondary)
+                    .lineSpacing(4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(24)
+            }
+            .background(PB.Surface.bg1)
+            .navigationTitle(document.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 }

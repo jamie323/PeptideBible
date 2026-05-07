@@ -6,20 +6,19 @@ struct MyStackView: View {
     @Query(filter: #Predicate<ActivePeptide> { $0.isActive }, sort: \ActivePeptide.startDate)
     private var activePeptides: [ActivePeptide]
 
-    @State private var showPicker = false
-    @State private var pickedPeptide: Peptide?
+    @State private var activeSheet: StackSheet?
     @State private var justAdded = false
 
     var body: some View {
         ScrollView {
-            VStack(spacing: PBSpacing.md) {
+            VStack(spacing: PB.Space.s3) {
                 stackHeader
 
                 if activePeptides.isEmpty {
                     EmptyStackCard(
                         actionTitle: JourneyScreenCopy.emptyStateActionTitle,
                         onAction: {
-                            showPicker = true
+                            activeSheet = .picker
                         }
                     )
                 } else {
@@ -33,7 +32,7 @@ struct MyStackView: View {
                     }
 
                     Button {
-                        showPicker = true
+                        activeSheet = .picker
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")
@@ -41,33 +40,43 @@ struct MyStackView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.journeyGradient, glow: .emeraldGlow))
-                    .padding(.top, PBSpacing.md)
+                    .buttonStyle(PBSolidButtonStyle(tone: .accent))
+                    .padding(.top, PB.Space.s2)
                 }
             }
-            .padding(.horizontal)
-            .padding(.top)
+            .padding(PB.Space.s4)
         }
-        .background(PBColors.deepSpaceNavy)
-        .navigationTitle("My Stack")
-        .sheet(isPresented: $showPicker) {
-            PeptidePickerSheet { peptide in
-                pickedPeptide = peptide
-                showPicker = false
-            }
-        }
-        .sheet(item: $pickedPeptide) { peptide in
-            AddToStackSheet(peptide: peptide) { active in
-                let stackCountBefore = (try? modelContext.fetchCount(FetchDescriptor<ActivePeptide>())) ?? 0
-                modelContext.insert(active)
-                try? modelContext.save()
-                pickedPeptide = nil
-                justAdded = true
-                if stackCountBefore == 0 {
-                    CelebrationManager.shared.trigger(.firstStackAdd)
+        .background(PB.Surface.bg1)
+        .navigationTitle("Tracker")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    activeSheet = .picker
+                } label: {
+                    Label("Add peptide", systemImage: "plus.circle.fill")
                 }
+                .foregroundColor(PB.Accent.a300)
             }
-            .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .picker:
+                PeptidePickerSheet { peptide in
+                    activeSheet = .add(peptide)
+                }
+            case .add(let peptide):
+                AddToStackSheet(peptide: peptide) { active in
+                    let stackCountBefore = (try? modelContext.fetchCount(FetchDescriptor<ActivePeptide>())) ?? 0
+                    modelContext.insert(active)
+                    try? modelContext.save()
+                    activeSheet = nil
+                    justAdded = true
+                    if stackCountBefore == 0 {
+                        CelebrationManager.shared.trigger(.firstStackAdd)
+                    }
+                }
+                .presentationDetents([.medium, .large])
+            }
         }
         .overlay(alignment: .top) {
             if justAdded {
@@ -84,22 +93,40 @@ struct MyStackView: View {
     }
 
     private var stackHeader: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
+        VStack(alignment: .leading, spacing: PB.Space.s2) {
             Text("ACTIVE STACK")
-                .font(.system(size: 11, weight: .black, design: .monospaced))
-                .tracking(1.5)
-                .foregroundStyle(PBColors.journeyEmerald)
+                .pbMicro(color: PB.Accent.a300)
 
             Text(activePeptides.isEmpty ? JourneyScreenCopy.stackHeaderEmptyTitle : JourneyScreenCopy.stackHeaderTitle)
-                .font(PBFont.labelLarge)
-                .foregroundStyle(PBColors.textPrimary)
+                .font(PBType.title1)
+                .foregroundColor(PB.Text.primary)
 
-            Text(JourneyScreenCopy.stackHeaderDetail)
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.textSecondary)
+            if activePeptides.isEmpty {
+                Text("Add one peptide to start logging.")
+                    .font(PBType.body)
+                    .foregroundColor(PB.Text.secondary)
+                    .lineLimit(1)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pbCard(accent: PBColors.journeyEmerald)
+        .padding(PB.Space.s4)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.lg)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+    }
+}
+
+private enum StackSheet: Identifiable {
+    case picker
+    case add(Peptide)
+
+    var id: String {
+        switch self {
+        case .picker: "picker"
+        case .add(let peptide): "add-\(peptide.id.uuidString)"
+        }
     }
 }
 
@@ -127,7 +154,7 @@ struct PeptidePickerSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                PBColors.deepSpaceNavy.ignoresSafeArea()
+                PB.Surface.bg1.ignoresSafeArea()
 
                 if isLoading {
                     ProgressView()
@@ -139,13 +166,13 @@ struct PeptidePickerSheet: View {
                                 VStack(spacing: PBSpacing.md) {
                                     Image(systemName: "magnifyingglass")
                                         .font(.system(size: 48))
-                                        .foregroundStyle(PBColors.textMuted)
+                                        .foregroundColor(PB.Text.tertiary)
                                     Text("No peptides available")
-                                        .font(PBFont.bodyLarge)
-                                        .foregroundStyle(PBColors.textSecondary)
+                                        .font(PBType.title3)
+                                        .foregroundColor(PB.Text.primary)
                                     Text("Search the accessible library or unlock Bible Pass to build from the full curated catalog.")
-                                        .font(PBFont.bodyMedium)
-                                        .foregroundStyle(PBColors.textMuted)
+                                        .font(PBType.bodySmall)
+                                        .foregroundColor(PB.Text.secondary)
                                         .multilineTextAlignment(.center)
                                 }
                                 .padding(.top, 80)
@@ -156,28 +183,30 @@ struct PeptidePickerSheet: View {
                                         onPick(peptide)
                                     } label: {
                                         HStack(spacing: PBSpacing.md) {
-                                            ZStack {
-                                                Circle()
-                                                    .fill(PBColors.journeyEmerald.opacity(0.15))
-                                                    .frame(width: 44, height: 44)
-                                                Image(systemName: peptide.category.icon)
-                                                    .font(.system(size: 18, weight: .bold))
-                                                    .foregroundStyle(PBColors.journeyEmerald)
-                                            }
+                                            Image(systemName: peptide.category.icon)
+                                                .font(.system(size: 20, weight: .semibold))
+                                                .foregroundColor(PB.Accent.a300)
+                                                .frame(width: 48, height: 48)
+                                                .background(Circle().fill(PB.Accent.bg))
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(peptide.name)
-                                                    .font(PBFont.labelLarge)
-                                                    .foregroundStyle(PBColors.textPrimary)
+                                                    .font(PBType.title3)
+                                                    .foregroundColor(PB.Text.primary)
                                                 Text(peptide.category.rawValue)
-                                                    .font(PBFont.labelSmall)
-                                                    .foregroundStyle(PBColors.textSecondary)
+                                                    .font(PBType.bodySmall)
+                                                    .foregroundColor(PB.Text.secondary)
                                             }
                                             Spacer()
                                             Image(systemName: "plus.circle.fill")
-                                                .font(.system(size: 22))
-                                                .foregroundStyle(PBColors.journeyEmerald)
+                                                .font(.system(size: 24))
+                                                .foregroundColor(PB.Accent.a300)
                                         }
-                                        .pbCard(accent: PBColors.journeyEmerald)
+                                        .padding(PB.Space.s4)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: PB.Radius.lg)
+                                                .fill(PB.Surface.bg3)
+                                                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Hairline.regular, lineWidth: 1))
+                                        )
                                     }
                                     .buttonStyle(.plain)
                                 }

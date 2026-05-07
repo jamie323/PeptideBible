@@ -1,0 +1,31 @@
+- generic [ref=e3]:
+  - generic [ref=e6]:
+    - generic [ref=e8]: 9:41
+    - generic [ref=e9]:
+      - img [ref=e10]
+      - img [ref=e15]
+      - img [ref=e19]
+  - generic [ref=e26]:
+    - generic [ref=e28]:
+      - button "Back" [disabled] [ref=e29] [cursor=pointer]:
+        - img [ref=e30]
+      - generic [ref=e32]:
+        - text: 01·
+        - generic [ref=e33]: OF 11
+        - text: ·WELCOME
+    - generic [ref=e36]:
+      - img [ref=e41]
+      - generic [ref=e48]: Peptide Bible
+      - heading "A reference library for peptides." [level=1] [ref=e49]:
+        - text: A reference library
+        - text: for peptides.
+      - generic [ref=e50]: Evidence-graded profiles, dosing protocols, and tracking — built for people who read papers before they read reddit.
+      - generic [ref=e51]:
+        - generic [ref=e52]: 534 peptides
+        - generic [ref=e53]: Evidence-graded
+        - generic [ref=e54]: Bible Pass
+    - generic [ref=e55]:
+      - generic [ref=e56]: Takes about 60 seconds
+      - button "Begin" [ref=e57] [cursor=pointer]:
+        - text: Begin
+        - img [ref=e58]

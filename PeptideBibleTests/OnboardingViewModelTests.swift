@@ -15,7 +15,7 @@ final class OnboardingViewModelTests: XCTestCase {
 
     func testGoalsStepRequiresAtLeastOneGoal() {
         let viewModel = OnboardingViewModel()
-        viewModel.currentPage = 3
+        viewModel.currentPage = 2
 
         XCTAssertFalse(viewModel.canAdvance)
 
@@ -26,16 +26,16 @@ final class OnboardingViewModelTests: XCTestCase {
 
     func testAdvanceStopsWhenCurrentStepIsIncomplete() {
         let viewModel = OnboardingViewModel()
-        viewModel.currentPage = 3
+        viewModel.currentPage = 2
 
         viewModel.advance()
 
-        XCTAssertEqual(viewModel.currentPage, 3)
+        XCTAssertEqual(viewModel.currentPage, 2)
 
         viewModel.selectedGoals.insert("Recovery")
         viewModel.advance()
 
-        XCTAssertEqual(viewModel.currentPage, 4)
+        XCTAssertEqual(viewModel.currentPage, 3)
     }
 
     func testStageMetadataMatchesNarrativeFlow() {

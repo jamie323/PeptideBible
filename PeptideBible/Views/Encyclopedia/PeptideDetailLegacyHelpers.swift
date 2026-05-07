@@ -62,20 +62,19 @@ struct LockedPeptideView: View {
                 .padding(.horizontal)
                 .pbShadow(.goldGlow)
 
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
+                VStack(alignment: .leading, spacing: PBSpacing.sm) {
                     HStack(spacing: PBSpacing.sm) {
                         Image(systemName: "crown.fill")
                             .foregroundStyle(PBColors.moltenGold)
                         Text("Inside Bible Pass")
-                            .font(PBFont.sectionTitle)
+                            .font(PBFont.labelLarge)
                             .foregroundStyle(PBColors.moltenGold)
                     }
 
-                    LockedFeatureRow(icon: "text.book.closed.fill", text: "Full \(peptide.name) profile & mechanism")
-                    LockedFeatureRow(icon: "syringe.fill", text: "Source-backed dosing notes when available")
-                    LockedFeatureRow(icon: "chart.bar.fill", text: "Evidence band, stage, and research context")
-                    LockedFeatureRow(icon: "exclamationmark.triangle.fill", text: "Source-backed safety framing when available")
-                    LockedFeatureRow(icon: "rectangle.stack.fill", text: "Recommended stacks & synergies")
+                    LockedFeatureRow(icon: "text.book.closed.fill", text: "Full profile")
+                    LockedFeatureRow(icon: "syringe.fill", text: "Source-backed dose context")
+                    LockedFeatureRow(icon: "chart.bar.fill", text: "Evidence, stage, and sources")
+                    LockedFeatureRow(icon: "rectangle.stack.fill", text: "Tracker tools")
                 }
                 .padding(PBSpacing.lg)
                 .background(PBColors.cardDark)
@@ -86,13 +85,13 @@ struct LockedPeptideView: View {
                 )
                 .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: PBSpacing.sm) {
-                    Text("Premium depth stays source-backed")
+                VStack(alignment: .leading, spacing: PBSpacing.xs) {
+                    Text("No fake certainty")
                         .font(PBFont.labelLarge)
                         .foregroundStyle(PBColors.textPrimary)
 
-                    Text("Bible Pass unlocks deeper research summaries, source links, and watchlist context. Unsupported details are intentionally withheld rather than blurred in as fake certainty.")
-                        .font(PBFont.bodyMedium)
+                    Text("Unsupported details stay locked until a source packet exists.")
+                        .font(PBFont.bodySmall)
                         .foregroundStyle(PBColors.textSecondary)
                 }
                 .padding(PBSpacing.md)
@@ -110,7 +109,7 @@ struct LockedPeptideView: View {
                     }
                     .buttonStyle(PBGoldButtonStyle())
 
-                    Text("From $3.33/mo — cancel anytime")
+                    Text("App Store pricing shown at checkout")
                         .font(PBFont.bodySmall)
                         .foregroundStyle(PBColors.textMuted)
                 }
@@ -162,44 +161,51 @@ struct AddToStackSheet: View {
         peptide.dosage?.typicalDose ?? ""
     }
 
+    private var trimmedDosage: String {
+        dosage.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: PBSpacing.md) {
-                    VStack(alignment: .leading, spacing: PBSpacing.sm) {
+                VStack(spacing: PB.Space.s3) {
+                    VStack(alignment: .leading, spacing: PB.Space.s2) {
+                        Text("ADD TO TRACKER").pbMicro(color: PB.Accent.a300)
                         Text(peptide.name)
-                            .font(PBFont.sectionTitle)
-                            .foregroundStyle(PBColors.textPrimary)
+                            .font(PBType.title1)
+                            .foregroundColor(PB.Text.primary)
 
-                        Text("Set dose and timing.")
-                            .font(PBFont.bodyMedium)
-                            .foregroundStyle(PBColors.textSecondary)
+                        PBBadge(text: "Personal log", style: .blue)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .pbCard(accent: PBColors.journeyEmerald)
+                    .padding(PB.Space.s4)
+                    .background(cardBackground)
 
-                    VStack(alignment: .leading, spacing: PBSpacing.sm) {
-                        Text("Dose")
-                            .font(PBFont.labelLarge)
-                            .foregroundStyle(PBColors.textPrimary)
+                    VStack(alignment: .leading, spacing: PB.Space.s2) {
+                        Text("Dose").font(PBType.title2).foregroundColor(PB.Text.primary)
 
-                        TextField(referenceDose.isEmpty ? "Enter dose" : referenceDose, text: $dosage)
-                            .font(PBFont.rounded(22, weight: .heavy))
-                            .foregroundStyle(PBColors.textPrimary)
-                            .padding(.horizontal, PBSpacing.md)
-                            .padding(.vertical, PBSpacing.md)
-                            .background(PBColors.cardDarkElevated)
-                            .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
+                        TextField(referenceDose.isEmpty ? "e.g. 250 mcg" : referenceDose, text: $dosage)
+                            .font(PBType.sans(18, weight: .semibold))
+                            .foregroundColor(PB.Text.primary)
+                            .padding(.horizontal, PB.Space.s3)
+                            .frame(height: 50)
+                            .background(
+                                RoundedRectangle(cornerRadius: PB.Radius.md)
+                                    .fill(PB.Surface.bg4)
+                                    .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+                            )
+
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .pbCard(accent: PBColors.journeyEmerald)
+                    .padding(PB.Space.s4)
+                    .background(cardBackground)
 
-                    VStack(alignment: .leading, spacing: PBSpacing.sm) {
+                    VStack(alignment: .leading, spacing: PB.Space.s2) {
                         Text("Frequency")
-                            .font(PBFont.labelLarge)
-                            .foregroundStyle(PBColors.textPrimary)
+                            .font(PBType.title2)
+                            .foregroundColor(PB.Text.primary)
 
-                        LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: PBSpacing.sm) {
+                        LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: PB.Space.s2) {
                             ForEach(StackEntryCatalog.frequencies, id: \.key) { option in
                                 StackChoiceButton(
                                     title: option.label,
@@ -211,14 +217,15 @@ struct AddToStackSheet: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .pbCard(accent: PBColors.journeyEmerald)
+                    .padding(PB.Space.s4)
+                    .background(cardBackground)
 
-                    VStack(alignment: .leading, spacing: PBSpacing.sm) {
+                    VStack(alignment: .leading, spacing: PB.Space.s2) {
                         Text("Route")
-                            .font(PBFont.labelLarge)
-                            .foregroundStyle(PBColors.textPrimary)
+                            .font(PBType.title2)
+                            .foregroundColor(PB.Text.primary)
 
-                        LazyVGrid(columns: [.init(.flexible()), .init(.flexible()), .init(.flexible())], spacing: PBSpacing.sm) {
+                        LazyVGrid(columns: [.init(.flexible()), .init(.flexible()), .init(.flexible())], spacing: PB.Space.s2) {
                             ForEach(StackEntryCatalog.routes, id: \.self) { option in
                                 StackChoiceButton(
                                     title: option,
@@ -230,12 +237,13 @@ struct AddToStackSheet: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .pbCard(accent: PBColors.journeyEmerald)
+                    .padding(PB.Space.s4)
+                    .background(cardBackground)
 
-                    VStack(alignment: .leading, spacing: PBSpacing.sm) {
+                    VStack(alignment: .leading, spacing: PB.Space.s2) {
                         Text("Reminder")
-                            .font(PBFont.labelLarge)
-                            .foregroundStyle(PBColors.textPrimary)
+                            .font(PBType.title2)
+                            .foregroundColor(PB.Text.primary)
 
                         DatePicker(
                             "Time",
@@ -244,16 +252,17 @@ struct AddToStackSheet: View {
                         )
                         .datePickerStyle(.compact)
                         .labelsHidden()
-                        .tint(PBColors.journeyEmerald)
+                        .tint(PB.Accent.a300)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .pbCard(accent: PBColors.journeyEmerald)
+                    .padding(PB.Space.s4)
+                    .background(cardBackground)
 
                     Button {
                         let active = ActivePeptide(
                             peptideID: peptide.id.uuidString,
                             peptideName: peptide.name,
-                            dosage: dosage,
+                            dosage: trimmedDosage,
                             frequency: frequency,
                             route: route,
                             startDate: .now,
@@ -261,33 +270,36 @@ struct AddToStackSheet: View {
                             reminderMinute: Calendar.current.component(.minute, from: reminderTime)
                         )
                         onSave(active)
+                        dismiss()
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")
-                            Text("Add to Stack")
+                            Text("Save to Tracker")
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.journeyGradient, glow: .emeraldGlow))
+                    .buttonStyle(PBSolidButtonStyle(tone: .accent))
+                    .disabled(trimmedDosage.isEmpty)
+                    .opacity(trimmedDosage.isEmpty ? 0.55 : 1)
                 }
-                .padding(.horizontal)
-                .padding(.top)
+                .padding(PB.Space.s4)
             }
-            .background(PBColors.deepSpaceNavy)
-            .navigationTitle("Add to Stack")
+            .background(PB.Surface.bg1)
+            .navigationTitle("Add Peptide")
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                if dosage.isEmpty {
-                    dosage = referenceDose
-                }
-            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
-                        .foregroundStyle(PBColors.textSecondary)
+                        .foregroundColor(PB.Text.secondary)
                 }
             }
         }
+    }
+
+    private var cardBackground: some View {
+        RoundedRectangle(cornerRadius: PB.Radius.lg)
+            .fill(PB.Surface.bg3)
+            .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Hairline.regular, lineWidth: 1))
     }
 }
 
@@ -299,17 +311,17 @@ private struct StackChoiceButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(PBFont.labelMedium)
-                .foregroundStyle(isSelected ? PBColors.deepSpaceNavy : PBColors.textPrimary)
+                .font(PBType.sans(13, weight: .semibold))
+                .foregroundColor(isSelected ? PB.Surface.bg0 : PB.Text.primary)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, PBSpacing.md)
+                .frame(height: 42)
                 .background(
-                    RoundedRectangle(cornerRadius: PBRadius.lg)
-                        .fill(isSelected ? PBColors.journeyEmerald : PBColors.cardDarkElevated)
+                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                        .fill(isSelected ? PB.Accent.a500 : PB.Surface.bg4)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: PBRadius.lg)
-                        .stroke(isSelected ? PBColors.journeyEmerald : PBColors.textMuted.opacity(0.2), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                        .stroke(isSelected ? PB.Accent.a500 : PB.Hairline.regular, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)

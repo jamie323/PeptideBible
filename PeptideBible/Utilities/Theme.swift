@@ -111,33 +111,31 @@ enum PBColors {
 }
 
 // MARK: - Typography
-// All sizes bumped ~1.5x for readability. Uses SF Pro Rounded for a friendly, game-y feel.
+// Legacy scale used by older utility screens. Keep readable without crowding
+// small iPhone layouts; newer screens use PBType in Theme/Typography.swift.
 
 enum PBFont {
     static func rounded(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .rounded)
     }
 
-    // Display — massive, dramatic
-    static let heroTitle = rounded(52, weight: .heavy)       // was 34
-    static let screenTitle = rounded(40, weight: .bold)      // was 28
-    static let sectionTitle = rounded(30, weight: .bold)     // was 22
+    static let heroTitle = rounded(38, weight: .heavy)
+    static let screenTitle = rounded(30, weight: .bold)
+    static let sectionTitle = rounded(22, weight: .bold)
 
-    // Body — much easier to read
-    static let bodyLarge = rounded(22, weight: .regular)     // was 17
-    static let bodyMedium = rounded(19, weight: .regular)    // was 15
-    static let bodySmall = rounded(16, weight: .regular)     // was 13
+    static let bodyLarge = rounded(17, weight: .regular)
+    static let bodyMedium = rounded(15, weight: .regular)
+    static let bodySmall = rounded(13, weight: .regular)
 
-    // Labels
-    static let labelLarge = rounded(22, weight: .semibold)   // was 17
-    static let labelMedium = rounded(19, weight: .semibold)  // was 15
-    static let labelSmall = rounded(16, weight: .semibold)   // was 13
-    static let labelMicro = rounded(13, weight: .medium)     // was 11
+    static let labelLarge = rounded(17, weight: .semibold)
+    static let labelMedium = rounded(15, weight: .semibold)
+    static let labelSmall = rounded(13, weight: .semibold)
+    static let labelMicro = rounded(10, weight: .medium)
 
     // Numbers
-    static let statLarge = rounded(60, weight: .heavy)       // was 42
-    static let statMedium = rounded(40, weight: .bold)       // was 28
-    static let statSmall = rounded(28, weight: .bold)        // was 20
+    static let statLarge = rounded(42, weight: .heavy)
+    static let statMedium = rounded(28, weight: .bold)
+    static let statSmall = rounded(20, weight: .bold)
 }
 
 // MARK: - Spacing

@@ -1,303 +1,289 @@
 import SwiftUI
 
-// MARK: - SecretLabView (redesign v1)
-// Implements `design-handoff/.../Phase 2 - Secret Lab.html` / `SecretLab.jsx`
-// adapted to real data. The mockup splits the screen into Stacks / Builder /
-// Trending; the app currently carries curated articles under the Secret Lab
-// category, so the v2 layout is preserved (eyebrow · title · research
-// warning pill · segmented tabs) and real articles fill the "Insights" tab.
-//
-// Stack-building / trending-pairs features need a data model that doesn't
-// exist yet, so they're stubbed as "coming soon" states with TODOs.
-//
-// Pre-redesign layout preserved in `SecretLabView.swift.bak`.
-
 struct SecretLabView: View {
-    @State private var tab: LabTab = .insights
     @State private var showPaywall = false
+    @State private var path: [LabRoute] = []
+    @State private var filter: LabFilter = .mostDiscussed
 
     private let articles = ArticleCatalog.build()
         .filter { $0.category == .secretLab }
         .sorted { $0.publishedAt > $1.publishedAt }
 
-    enum LabTab: String, CaseIterable {
-        case insights, builder, trending
+    private let watchlist = PeptideCatalog.build()
+        .filter { $0.isSecret || $0.verificationStatus == .draft || $0.developmentStage == .phase3 || $0.category == .experimental }
 
-        var label: String {
-            switch self {
-            case .insights: "Insights"
-            case .builder:  "Builder"
-            case .trending: "Trending"
-            }
+    private var trendingNow: [Peptide] {
+        watchlist.sorted { $0.popularityRank < $1.popularityRank }
+    }
+
+    private var highestEvidence: [Peptide] {
+        watchlist.sorted { $0.evidenceScore > $1.evidenceScore }
+    }
+
+    private var newestEmerging: [Article] {
+        articles.sorted { $0.publishedAt > $1.publishedAt }
+    }
+
+    private var filteredPeptides: [Peptide] {
+        switch filter {
+        case .mostDiscussed:
+            trendingNow
+        case .highestEvidence:
+            highestEvidence
+        case .newest:
+            newestEmerging.compactMap { article in
+                watchlist.first { article.title.localizedCaseInsensitiveContains($0.name) }
+            } + trendingNow
+        case .category:
+            watchlist.sorted { $0.category.rawValue < $1.category.rawValue }
         }
     }
 
+    private var secondaryRadarTitle: String {
+        filter == .highestEvidence ? "Most Discussed" : "Highest Evidence"
+    }
+
+    private var secondaryRadarPeptides: [Peptide] {
+        filter == .highestEvidence ? trendingNow : highestEvidence
+    }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ZStack {
                 PB.Surface.bg1.ignoresSafeArea()
-                scrollContent
+                LinearGradient(
+                    colors: [PB.Gold.g500.opacity(0.16), PB.Accent.a700.opacity(0.14), .clear],
+                    startPoint: .topLeading,
+                    endPoint: .center
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: PB.Space.s5) {
+                        header
+                        filterRow
+                        radarGrid(title: filter.title, peptides: Array(filteredPeptides.prefix(4)), accent: PB.Gold.g500)
+                        radarGrid(title: secondaryRadarTitle, peptides: Array(secondaryRadarPeptides.prefix(4)), accent: PB.Semantic.ok)
+                        emergingBriefs
+                        premiumCTA
+                        Color.clear.frame(height: 150)
+                    }
+                    .padding(.horizontal, PB.Space.s4)
+                    .safeAreaPadding(.top, PB.Space.s2)
+                    .padding(.top, PB.Space.s4)
+                }
+                .scrollIndicators(.hidden)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: LabRoute.self) { route in
+                switch route {
+                case .peptide(let peptide):
+                    PeptideDetailView(peptide: peptide)
+                }
+            }
         }
         .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
-    private var scrollContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                segmentedTabs
-                Group {
-                    switch tab {
-                    case .insights: insightsList
-                    case .builder:  builderStub
-                    case .trending: trendingStub
+    private var header: some View {
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("— SECRET LAB").pbMicro(color: PB.Gold.g500)
+                    Text("Rare Card Radar")
+                        .font(PBType.display)
+                        .tracking(-1.0)
+                        .foregroundColor(PB.Text.primary)
+                    Text("Before it goes mainstream.")
+                        .font(PBType.body)
+                        .foregroundColor(PB.Text.secondary)
+                }
+                Spacer()
+                RadarSweepView(accent: PB.Gold.g500)
+                    .frame(width: 108, height: 108)
+            }
+
+            HStack(spacing: PB.Space.s2) {
+                metricPill("Trending", value: "\(trendingNow.count)", color: PB.Gold.g500)
+                metricPill("Evidence", value: "\(highestEvidence.first?.evidenceScore ?? 0)", color: PB.Semantic.ok)
+                metricPill("New", value: "\(newestEmerging.count)", color: PB.Accent.a300)
+            }
+        }
+        .padding(PB.Space.s5)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.xl)
+                .fill(
+                    LinearGradient(
+                        colors: [PB.Gold.g500.opacity(0.14), PB.Surface.bg3],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.xl).stroke(PB.Gold.g500.opacity(0.30), lineWidth: 1))
+        )
+    }
+
+    private var filterRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: PB.Space.s2) {
+                ForEach(LabFilter.allCases, id: \.self) { item in
+                    Button { filter = item } label: {
+                        Text(item.title)
+                            .font(PBType.label)
+                            .foregroundColor(filter == item ? PB.Surface.bg0 : PB.Text.secondary)
+                            .padding(.horizontal, 14)
+                            .frame(height: 38)
+                            .background(
+                                Capsule()
+                                    .fill(filter == item ? PB.Gold.g500 : PB.Surface.bg3)
+                                    .overlay(Capsule().stroke(filter == item ? Color.clear : PB.Hairline.regular, lineWidth: 1))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func radarGrid(title: String, peptides: [Peptide], accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: PB.Space.s3) {
+            SectionHeader(title: title)
+            LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: PB.Space.s3) {
+                ForEach(peptides) { peptide in
+                    PeptideSignalCard(peptide: peptide) {
+                        path.append(.peptide(peptide))
                     }
                 }
-                .padding(.top, 14)
-                Color.clear.frame(height: 100)
-            }
-            .padding(.horizontal, PB.Space.s4)
-        }
-        .scrollIndicators(.hidden)
-    }
-
-    // MARK: - Header
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("— SECRET LAB").pbMicro()
-                    Text("Stacks & frontier intel")
-                        .font(PBType.sans(22, weight: .semibold))
-                        .tracking(-0.5)
-                        .foregroundColor(PB.Text.primary)
-                }
-                Spacer()
-                researchPill
-            }
-            Text("Community-reported synergies and frontier signals with mechanism-based scoring. Not medical advice. Most combinations lack Phase 3 data.")
-                .font(PBType.sans(12.5))
-                .foregroundColor(PB.Text.secondary)
-                .lineSpacing(2)
-        }
-        .padding(.top, 14)
-    }
-
-    private var researchPill: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 10, weight: .semibold))
-            Text("RESEARCH")
-                .font(PBType.mono(9, weight: .semibold))
-                .tracking(1.2)
-        }
-        .foregroundColor(PB.Semantic.warn)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(
-            RoundedRectangle(cornerRadius: PB.Radius.sm)
-                .fill(PB.Semantic.warnBg)
-                .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Semantic.warn.opacity(0.30), lineWidth: 1))
-        )
-    }
-
-    // MARK: - Segmented tabs
-
-    private var segmentedTabs: some View {
-        HStack(spacing: 2) {
-            ForEach(LabTab.allCases, id: \.self) { t in
-                Button { tab = t } label: {
-                    Text(t.label.uppercased())
-                        .font(PBType.mono(11, weight: .semibold))
-                        .tracking(0.8)
-                        .foregroundColor(tab == t ? PB.Text.primary : PB.Text.tertiary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
-                        .background(
-                            RoundedRectangle(cornerRadius: PB.Radius.sm)
-                                .fill(tab == t ? PB.Surface.bg4 : Color.clear)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: PB.Radius.sm)
-                                        .stroke(tab == t ? PB.Hairline.stronger : Color.clear, lineWidth: 1)
-                                )
-                        )
-                }
-                .buttonStyle(.plain)
             }
         }
-        .padding(2)
-        .background(
-            RoundedRectangle(cornerRadius: PB.Radius.md)
-                .fill(PB.Surface.bg3)
-                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
-        )
-        .padding(.top, 16)
     }
 
-    // MARK: - Insights (real articles)
-
-    @ViewBuilder
-    private var insightsList: some View {
-        if articles.isEmpty {
-            emptyInsights
-        } else {
-            VStack(spacing: 8) {
-                ForEach(articles) { article in
-                    insightCard(article: article)
+    private var emergingBriefs: some View {
+        VStack(alignment: .leading, spacing: PB.Space.s3) {
+            SectionHeader(title: "New / Emerging")
+            VStack(spacing: PB.Space.s2) {
+                ForEach(newestEmerging.prefix(4)) { article in
+                    articleSignal(article)
                 }
             }
         }
     }
 
-    private func insightCard(article: Article) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func articleSignal(_ article: Article) -> some View {
+        VStack(alignment: .leading, spacing: PB.Space.s2) {
             HStack {
-                Text(article.frontierTier?.label.uppercased() ?? "INSIGHT")
-                    .font(PBType.mono(9, weight: .semibold))
-                    .tracking(1.0)
-                    .foregroundColor(tierColor(article.frontierTier))
-                    .padding(.horizontal, 5).padding(.vertical, 2)
-                    .background(
-                        RoundedRectangle(cornerRadius: PB.Radius.xs)
-                            .fill(tierColor(article.frontierTier).opacity(0.14))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: PB.Radius.xs)
-                                    .stroke(tierColor(article.frontierTier).opacity(0.35), lineWidth: 1)
-                            )
-                    )
+                PBBadge(text: article.frontierTier?.label ?? "Radar", style: article.frontierTier == .mythical ? .warn : .blue)
                 Spacer()
-                Text(article.publishedAt.formatted(.dateTime.month(.abbreviated).day())).pbMicro()
-            }
-
-            Text(article.title)
-                .font(PBType.sans(15, weight: .semibold))
-                .tracking(-0.2)
-                .foregroundColor(PB.Text.primary)
-                .lineSpacing(2)
-
-            Text(article.body)
-                .font(PBType.bodySmall)
-                .foregroundColor(PB.Text.secondary)
-                .lineLimit(3)
-                .lineSpacing(2)
-
-            HStack(spacing: 10) {
                 if let score = article.credibilityScore {
-                    Label("\(score) cred", systemImage: "shield")
-                        .font(PBType.mono(10))
-                        .foregroundColor(PB.Semantic.ok)
-                        .labelStyle(.titleOnly)
-                    Text("CRED \(score)").pbMicro(color: PB.Semantic.ok).tracking(1.0)
+                    Text("Cred \(score)").pbMicro(color: PB.Semantic.ok)
                 }
+            }
+            Text(article.title)
+                .font(PBType.title3)
+                .foregroundColor(PB.Text.primary)
+                .lineLimit(2)
+            HStack {
                 if let hype = article.hypeScore {
-                    Text("HYPE \(hype)").pbMicro(color: PB.Semantic.warn).tracking(1.0)
+                    Text("Attention \(hype)").pbMicro(color: PB.Gold.g500)
                 }
                 Spacer()
                 if let source = article.sourceURL, let url = URL(string: source) {
-                    Link(destination: url) {
-                        Text("READ →").pbMicro(color: PB.Accent.a300).tracking(1.0)
-                    }
+                    Link("Source", destination: url)
+                        .font(PBType.label)
+                        .foregroundColor(PB.Accent.a300)
                 }
             }
         }
-        .padding(13)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(PB.Space.s4)
         .background(
-            RoundedRectangle(cornerRadius: PB.Radius.md)
+            RoundedRectangle(cornerRadius: PB.Radius.lg)
                 .fill(PB.Surface.bg3)
-                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Hairline.regular, lineWidth: 1))
         )
     }
 
-    private func tierColor(_ tier: FrontierTier?) -> Color {
-        switch tier {
-        case .verifiedFrontier: return PB.Semantic.ok
-        case .speculativeFrontier: return PB.Accent.a300
-        case .mythical: return PB.Semantic.warn
-        case nil: return PB.Text.tertiary
-        }
-    }
-
-    private var emptyInsights: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "flask")
-                .font(.system(size: 22))
-                .foregroundColor(PB.Text.tertiary)
-            Text("No insights yet")
-                .font(PBType.sans(13, weight: .semibold))
-                .foregroundColor(PB.Text.primary)
-            Text("Fresh frontier signals arrive weekly.")
-                .font(PBType.bodySmall)
-                .foregroundColor(PB.Text.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 40)
-    }
-
-    // MARK: - Builder / Trending stubs (features TBD)
-
-    private var builderStub: some View {
-        VStack(spacing: 10) {
-            stubCard(
-                icon: "hammer",
-                title: "Stack Builder",
-                body: "Combine peptides, see synergy / interaction scoring, and save custom stacks. Shipping after Phase 2 data model extension."
-            )
-        }
-    }
-
-    private var trendingStub: some View {
-        VStack(spacing: 10) {
-            stubCard(
-                icon: "chart.line.uptrend.xyaxis",
-                title: "Trending pairs",
-                body: "Most-built community stacks of the last 30 days. Shipping after stack-builder data ships."
-            )
-        }
-    }
-
-    private func stubCard(icon: String, title: String, body: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(PB.Accent.a300)
-                Text(title)
-                    .font(PBType.sans(14, weight: .semibold))
-                    .foregroundColor(PB.Text.primary)
+    private var premiumCTA: some View {
+        Button { showPaywall = true } label: {
+            HStack(spacing: PB.Space.s3) {
+                Image(systemName: "lock.open.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(PB.Gold.g500)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(PB.Gold.bg))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Unlock full radar")
+                        .font(PBType.title3)
+                        .foregroundColor(PB.Text.primary)
+                    Text("Sources, rankings, weekly briefs.")
+                        .font(PBType.bodySmall)
+                        .foregroundColor(PB.Text.secondary)
+                        .lineLimit(1)
+                }
                 Spacer()
-                Text("SOON").pbMicro(color: PB.Accent.a300).tracking(1.2)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(PB.Gold.g500)
             }
-            Text(body)
-                .font(PBType.bodySmall)
-                .foregroundColor(PB.Text.secondary)
-                .lineSpacing(2)
+            .padding(PB.Space.s4)
+            .background(
+                RoundedRectangle(cornerRadius: PB.Radius.xl)
+                    .fill(PB.Gold.g500.opacity(0.10))
+                    .overlay(RoundedRectangle(cornerRadius: PB.Radius.xl).stroke(PB.Gold.g500.opacity(0.30), lineWidth: 1))
+            )
         }
-        .padding(14)
+        .buttonStyle(.plain)
+    }
+
+    private func metricPill(_ title: String, value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(PBType.mono(18, weight: .semibold))
+                .foregroundColor(color)
+            Text(title).pbMicro(color: PB.Text.secondary)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
         .background(
             RoundedRectangle(cornerRadius: PB.Radius.md)
-                .fill(PB.Surface.bg3)
-                .overlay(
-                    RoundedRectangle(cornerRadius: PB.Radius.md)
-                        .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                        .foregroundColor(PB.Hairline.stronger)
-                )
+                .fill(color.opacity(0.10))
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(color.opacity(0.24), lineWidth: 1))
         )
+    }
+
+    private func signalText(_ peptide: Peptide) -> String {
+        if peptide.verificationStatus == .draft { return "Watch" }
+        if peptide.evidenceScore >= 75 { return "Ev \(peptide.evidenceScore)" }
+        return "#\(peptide.popularityRank)"
     }
 }
 
-// MARK: - FrontierTier display helper
+private enum LabFilter: CaseIterable {
+    case mostDiscussed
+    case highestEvidence
+    case newest
+    case category
+
+    var title: String {
+        switch self {
+        case .mostDiscussed: "Most discussed"
+        case .highestEvidence: "Highest evidence"
+        case .newest: "Newest"
+        case .category: "Category"
+        }
+    }
+}
+
+private enum LabRoute: Hashable {
+    case peptide(Peptide)
+}
 
 private extension FrontierTier {
     var label: String {
         switch self {
-        case .verifiedFrontier:    "Verified"
+        case .verifiedFrontier: "Verified"
         case .speculativeFrontier: "Speculative"
-        case .mythical:            "Mythical"
+        case .mythical: "Mythical"
         }
     }
 }

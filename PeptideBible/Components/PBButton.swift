@@ -93,6 +93,7 @@ struct PBStickyBottomCTA<Content: View>: View {
                 .fill(PB.Hairline.regular)
                 .frame(height: 1)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }
 

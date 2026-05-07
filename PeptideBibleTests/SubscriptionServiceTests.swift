@@ -11,6 +11,10 @@ final class SubscriptionServiceTests: XCTestCase {
             SubscriptionService.productID(for: .yearly),
             SubscriptionService.yearlyID
         )
+        XCTAssertEqual(
+            SubscriptionService.productID(for: .lifetime),
+            SubscriptionService.lifetimeID
+        )
     }
 
     func testFreePlanHasNoProductID() {
@@ -24,6 +28,16 @@ final class SubscriptionServiceTests: XCTestCase {
         ])
 
         XCTAssertEqual(plan, .yearly)
+    }
+
+    func testPlanUsesLifetimeWhenLifetimeProductIsActive() {
+        let plan = SubscriptionService.plan(forActiveProductIDs: [
+            SubscriptionService.monthlyID,
+            SubscriptionService.yearlyID,
+            SubscriptionService.lifetimeID
+        ])
+
+        XCTAssertEqual(plan, .lifetime)
     }
 
     func testPlanUsesMonthlyWhenOnlyMonthlyProductIsActive() {
@@ -55,5 +69,11 @@ final class SubscriptionServiceTests: XCTestCase {
     func testRevenueCatConfigurationRejectsTestStoreKeysForShippingBuilds() {
         XCTAssertTrue(RevenueCatConfiguration.isTestStorePublicAPIKey("test_NEIyUDSOJBFdvIDtqGhTYwhTmJI"))
         XCTAssertFalse(RevenueCatConfiguration.isTestStorePublicAPIKey("appl_live_123"))
+    }
+
+    func testSandboxReceiptDetection() {
+        XCTAssertTrue(SubscriptionService.isSandboxReceipt(URL(fileURLWithPath: "/StoreKit/sandboxReceipt")))
+        XCTAssertFalse(SubscriptionService.isSandboxReceipt(URL(fileURLWithPath: "/StoreKit/receipt")))
+        XCTAssertFalse(SubscriptionService.isSandboxReceipt(nil))
     }
 }

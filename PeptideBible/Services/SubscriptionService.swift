@@ -16,11 +16,16 @@ final class SubscriptionService {
         case free
         case monthly
         case yearly
+        case lifetime
     }
 
     // Product IDs — must match App Store Connect
     static let monthlyID = "com.vulcanforged.peptidebible.monthly"
     static let yearlyID = "com.vulcanforged.peptidebible.yearly"
+    static let lifetimeID = "com.vulcanforged.peptidebible.lifetime"
+    private static let testerPremiumOverrideKey = "testerPremiumOverrideEnabled"
+
+    private(set) var testerPremiumOverrideEnabled: Bool
 
     static func productID(for plan: SubscriptionPlan) -> String? {
         switch plan {
@@ -30,11 +35,17 @@ final class SubscriptionService {
             monthlyID
         case .yearly:
             yearlyID
+        case .lifetime:
+            lifetimeID
         }
     }
 
     static func plan(forActiveProductIDs productIDs: [String]) -> SubscriptionPlan {
         let identifiers = Set(productIDs)
+
+        if identifiers.contains(lifetimeID) {
+            return .lifetime
+        }
 
         if identifiers.contains(yearlyID) {
             return .yearly
@@ -47,16 +58,23 @@ final class SubscriptionService {
         return .free
     }
 
-    // TestFlight override — grants full access for testing
-    #if DEBUG
-    private(set) var testFlightOverride = true
-    #else
-    private(set) var testFlightOverride: Bool = {
-        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
-    }()
-    #endif
+    var isTesterOverrideAvailable: Bool {
+        Self.testerOverrideAvailable()
+    }
 
-    private init() {}
+    var hasPremiumAccess: Bool {
+        isSubscribed || (isTesterOverrideAvailable && testerPremiumOverrideEnabled)
+    }
+
+    private init() {
+        let storedOverride = UserDefaults.standard.bool(forKey: Self.testerPremiumOverrideKey)
+        let allowedOverride = Self.testerOverrideAvailable() && storedOverride
+        testerPremiumOverrideEnabled = allowedOverride
+
+        if storedOverride != allowedOverride {
+            UserDefaults.standard.set(allowedOverride, forKey: Self.testerPremiumOverrideKey)
+        }
+    }
 
     // MARK: - Load Products
 
@@ -64,10 +82,11 @@ final class SubscriptionService {
         do {
             let loadedProducts = try await Product.products(for: [
                 Self.monthlyID,
-                Self.yearlyID
+                Self.yearlyID,
+                Self.lifetimeID
             ])
             let sortedProducts = loadedProducts.sorted { lhs, rhs in
-                let order = [Self.yearlyID, Self.monthlyID]
+                let order = [Self.yearlyID, Self.monthlyID, Self.lifetimeID]
                 let lhsIndex = order.firstIndex(of: lhs.id) ?? .max
                 let rhsIndex = order.firstIndex(of: rhs.id) ?? .max
                 return lhsIndex < rhsIndex
@@ -143,7 +162,13 @@ final class SubscriptionService {
     private func updateSubscriptionStatusFromStoreKit() async {
         for await result in Transaction.currentEntitlements {
             if let transaction = try? checkVerified(result) {
-                if transaction.productID == Self.monthlyID {
+                if transaction.productID == Self.lifetimeID {
+                    await MainActor.run {
+                        isSubscribed = true
+                        currentPlan = .lifetime
+                    }
+                    return
+                } else if transaction.productID == Self.monthlyID {
                     await MainActor.run {
                         isSubscribed = true
                         currentPlan = .monthly
@@ -176,11 +201,18 @@ final class SubscriptionService {
     }
 
     func canAccess(_ peptide: Peptide) -> Bool {
-        peptide.isFree || isSubscribed || testFlightOverride
+        peptide.isFree || hasPremiumAccess
     }
 
     func canAccessSecretLab() -> Bool {
-        isSubscribed || testFlightOverride
+        hasPremiumAccess
+    }
+
+    @MainActor
+    func setTesterPremiumOverride(_ enabled: Bool) {
+        let allowedOverride = isTesterOverrideAvailable && enabled
+        testerPremiumOverrideEnabled = allowedOverride
+        UserDefaults.standard.set(allowedOverride, forKey: Self.testerPremiumOverrideKey)
     }
 
     func product(for plan: SubscriptionPlan) -> Product? {
@@ -211,6 +243,18 @@ final class SubscriptionService {
         } catch {
             print("RevenueCat purchase sync failed: \(error)")
         }
+    }
+
+    static func isSandboxReceipt(_ url: URL?) -> Bool {
+        url?.lastPathComponent == "sandboxReceipt"
+    }
+
+    static func testerOverrideAvailable(receiptURL: URL? = Bundle.main.appStoreReceiptURL) -> Bool {
+        #if DEBUG
+        return true
+        #else
+        return isSandboxReceipt(receiptURL)
+        #endif
     }
 }
 

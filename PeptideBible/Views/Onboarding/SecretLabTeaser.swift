@@ -9,61 +9,32 @@ struct SecretLabTeaser: View {
     var onNext: () -> Void = {}
     var onBack: () -> Void = {}
 
-    private let items: [String] = [
-        "Next-gen GLP-1 triple agonists",
-        "Cognitive peptides beyond Semax",
-        "Early-stage longevity research",
-        "Weekly research-watch digest"
+    private let items: [(String, String)] = [
+        ("Frontier", "scope"),
+        ("Watchlist", "eye.fill"),
+        ("Rankings", "chart.line.uptrend.xyaxis"),
+        ("Pipeline", "flask.fill")
     ]
 
     var body: some View {
         VStack(spacing: 0) {
-            PBOnboardingChrome(step: 9, total: 11, label: "Secret Lab", onBack: onBack, onSkip: onNext)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Image(systemName: "flask")
-                        .font(.system(size: 20))
-                        .foregroundColor(PB.Gold.g500)
-                        .padding(10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(PB.Gold.bg)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(PB.Gold.g500.opacity(0.30), lineWidth: 1)
-                                )
-                        )
-                        .padding(.bottom, 8)
-
-                    HStack(spacing: 6) {
-                        Circle().fill(PB.Gold.g500).frame(width: 5, height: 5)
-                        Text("SECRET LAB · PREMIUM").pbMicro(color: PB.Gold.g500).tracking(1.2)
-                    }
-                    Text("Want the full\nresearch watchlist?")
-                        .font(PBType.sans(30, weight: .semibold))
-                        .tracking(-0.6)
-                        .foregroundColor(PB.Text.primary)
-                        .lineSpacing(1)
-                        .padding(.top, 4)
-                    Text("Emerging compounds, pipeline updates, and research themes — curated weekly. Part of Bible Pass.")
-                        .font(PBType.sans(14.5))
-                        .foregroundColor(PB.Text.secondary)
-                        .lineSpacing(2)
-
-                    VStack(spacing: 0) {
-                        ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
-                            itemRow(item, isLast: idx == items.count - 1)
+            OnboardingStep(
+                step: 9,
+                label: "Secret Lab",
+                title: "Want access to top-secret peptide research?",
+                onBack: onBack,
+                onSkip: onNext
+            ) {
+                VStack(spacing: PB.Space.s4) {
+                    RadarSweepView(accent: PB.Gold.g500)
+                        .frame(maxWidth: .infinity)
+                    LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: PB.Space.s3) {
+                        ForEach(items, id: \.0) { item in
+                            intelTile(title: item.0, icon: item.1)
                         }
                     }
-                    .padding(.top, 18)
-
-                    noteCallout.padding(.top, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 120)
             }
-            .scrollIndicators(.hidden)
             PBOnboardingCTABar(
                 primary: "Keep me posted",
                 secondary: "Not interested",
@@ -73,39 +44,23 @@ struct SecretLabTeaser: View {
         }
     }
 
-    private func itemRow(_ text: String, isLast: Bool) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "doc.text.magnifyingglass")
-                .font(.system(size: 12, weight: .regular))
+    private func intelTile(title: String, icon: String) -> some View {
+        VStack(spacing: PB.Space.s2) {
+            Image(systemName: icon)
+                .font(.system(size: 24, weight: .semibold))
                 .foregroundColor(PB.Gold.g500)
-                .frame(width: 20)
-            Text(text)
-                .font(PBType.sans(13.5))
-                .foregroundColor(PB.Text.secondary)
-            Spacer()
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(PB.Gold.bg))
+            Text(title)
+                .font(PBType.title3)
+                .foregroundColor(PB.Text.primary)
         }
-        .padding(.vertical, 12)
-        .overlay(alignment: .bottom) {
-            if !isLast { Rectangle().fill(PB.Hairline.regular).frame(height: 1) }
-        }
-    }
-
-    private var noteCallout: some View {
-        Text("No purchase now — we'll remind you on the home screen.")
-            .font(PBType.sans(12))
-            .foregroundColor(PB.Text.tertiary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: PB.Radius.md)
-                    .fill(Color.white.opacity(0.02))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: PB.Radius.md)
-                            .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                            .foregroundColor(PB.Hairline.stronger)
-                    )
-            )
+        .frame(maxWidth: .infinity, minHeight: 128)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.lg)
+                .fill(PB.Gold.g500.opacity(0.08))
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Gold.g500.opacity(0.24), lineWidth: 1))
+        )
     }
 }
 

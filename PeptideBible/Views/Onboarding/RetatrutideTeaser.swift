@@ -9,81 +9,56 @@ struct RetatrutideTeaser: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PBOnboardingChrome(step: 8, total: 11, label: "Pipeline", onBack: onBack, onSkip: onNext)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("RESEARCH WATCH").pbEyebrow()
-                    Text("We follow the peptides\nbefore they land.")
-                        .font(PBType.sans(30, weight: .semibold))
-                        .tracking(-0.6)
-                        .foregroundColor(PB.Text.primary)
-                        .lineSpacing(1)
-                        .padding(.top, 6)
-                    Text("Emerging compounds and late-stage trials, framed as educational tracking — never medical guidance.")
-                        .font(PBType.sans(14.5))
-                        .foregroundColor(PB.Text.secondary)
-                        .lineSpacing(2)
-
-                    featuredCard.padding(.top, 22)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 120)
+            OnboardingStep(
+                step: 8,
+                label: "Radar",
+                title: "We track peptides before they go mainstream.",
+                onBack: onBack,
+                onSkip: onNext
+            ) {
+                featuredCard
             }
-            .scrollIndicators(.hidden)
             PBOnboardingCTABar(primary: "Continue", onPrimary: onNext)
         }
     }
 
     private var featuredCard: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: PB.Radius.lg)
-                .fill(PB.Surface.bg3)
-                .overlay(
-                    RoundedRectangle(cornerRadius: PB.Radius.lg)
-                        .stroke(PB.Hairline.regular, lineWidth: 1)
-                )
-            RadialGradient(
-                colors: [PB.Accent.a500.opacity(0.2), .clear],
-                center: .topTrailing,
-                startRadius: 0,
-                endRadius: 140
-            )
-            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.lg))
-            .allowsHitTesting(false)
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    HStack(spacing: 4) {
-                        Circle().fill(PB.Accent.a300).frame(width: 5, height: 5)
-                        Text("FEATURED INTEL").pbMicro(color: PB.Accent.a300).tracking(1.2)
-                    }
-                    Spacer()
-                    PBBadge(text: "New", style: .ok)
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
+            HStack {
+                RadarSweepView(accent: PB.Gold.g500)
+                Spacer()
+                VStack(alignment: .trailing, spacing: PB.Space.s2) {
+                    PBBadge(text: "CONFIDENTIAL", style: .gold)
+                    PBBadge(text: "PHASE 3", style: .blue)
                 }
-                .padding(.bottom, 4)
-                Text("Retatrutide")
-                    .font(PBType.sans(24, weight: .semibold))
-                    .tracking(-0.5)
-                    .foregroundColor(PB.Text.primary)
-                Text("GLP-1 / GIP / glucagon triple-agonist · Eli Lilly")
-                    .font(PBType.sans(12))
-                    .foregroundColor(PB.Text.tertiary)
-                Text("Drawing attention for 24% mean body-weight reduction in Phase 2 trials. We track notable pipeline names like this for educational context.")
-                    .font(PBType.sans(13))
-                    .foregroundColor(PB.Text.secondary)
-                    .lineSpacing(2)
-                    .padding(.top, 6)
-
-                HStack(spacing: 8) {
-                    statTile(value: "24%", label: "Reported", color: PB.Semantic.ok)
-                    statTile(value: "Phase 3", label: "Stage", color: PB.Accent.a300)
-                    statTile(value: "Watch", label: "Type", color: PB.Gold.g500)
-                }
-                .padding(.top, 6)
             }
-            .padding(18)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Retatrutide")
+                    .font(PBType.title1)
+                    .tracking(-0.7)
+                    .foregroundColor(PB.Text.primary)
+                Text("Triple-agonist watchlist")
+                    .font(PBType.body)
+                    .foregroundColor(PB.Text.secondary)
+            }
+            HStack(spacing: PB.Space.s2) {
+                statTile(value: "24%", label: "Phase 2", color: PB.Semantic.ok)
+                statTile(value: "P3", label: "Stage", color: PB.Accent.a300)
+                statTile(value: "Watch", label: "Signal", color: PB.Gold.g500)
+            }
         }
+        .padding(PB.Space.s5)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.xl)
+                .fill(
+                    LinearGradient(
+                        colors: [PB.Gold.g500.opacity(0.14), PB.Accent.a700.opacity(0.12), PB.Surface.bg3],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.xl).stroke(PB.Gold.g500.opacity(0.34), lineWidth: 1))
+        )
     }
 
     private func statTile(value: String, label: String, color: Color) -> some View {

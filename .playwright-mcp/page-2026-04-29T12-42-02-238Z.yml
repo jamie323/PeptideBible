@@ -1,0 +1,567 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: Phase 2 · Screen 02 of 09 · Onboarding
+    - heading "11-step setup — medical-journal tone, end to end." [level=1] [ref=e5]
+    - generic [ref=e6]: All steps shown together for review. The existing flow order and intent are preserved; copy tightened; mystical poster art swapped for a quiet research monogram; progress is a thin accent rail, not a dotted indicator. An interactive single-flow mode lets you walk Begin → Enter.
+    - generic [ref=e7]:
+      - generic [ref=e8]: Progress thin rail · accent gradient
+      - generic [ref=e9]: Primary CTA 52pt · sticky glass
+      - generic [ref=e10]: Skip surface top-right chrome
+      - generic [ref=e11]: Privacy note on-device · step 04
+  - generic [ref=e12]:
+    - button "Overview (all 11)" [ref=e13] [cursor=pointer]
+    - button "Interactive flow" [ref=e14] [cursor=pointer]
+  - generic [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: 01 · WELCOME
+      - generic [ref=e19]:
+        - generic [ref=e22]:
+          - generic [ref=e24]: 9:41
+          - generic [ref=e25]:
+            - img [ref=e26]
+            - img [ref=e31]
+            - img [ref=e35]
+        - generic [ref=e42]:
+          - generic [ref=e44]:
+            - button "Back" [disabled] [ref=e45] [cursor=pointer]:
+              - img [ref=e46]
+            - generic [ref=e48]:
+              - text: 01·
+              - generic [ref=e49]: OF 11
+              - text: ·WELCOME
+          - generic [ref=e52]:
+            - img [ref=e57]
+            - generic [ref=e64]: Peptide Bible
+            - heading "A reference library for peptides." [level=1] [ref=e65]:
+              - text: A reference library
+              - text: for peptides.
+            - generic [ref=e66]: Evidence-graded profiles, dosing protocols, and tracking — built for people who read papers before they read reddit.
+            - generic [ref=e67]:
+              - generic [ref=e68]: 534 peptides
+              - generic [ref=e69]: Evidence-graded
+              - generic [ref=e70]: Bible Pass
+          - generic [ref=e71]:
+            - generic [ref=e72]: Takes about 60 seconds
+            - button "Begin" [ref=e73] [cursor=pointer]:
+              - text: Begin
+              - img [ref=e74]
+    - generic [ref=e76]:
+      - generic [ref=e77]: 02 · KNOWLEDGE
+      - generic [ref=e78]:
+        - generic [ref=e81]:
+          - generic [ref=e83]: 9:41
+          - generic [ref=e84]:
+            - img [ref=e85]
+            - img [ref=e90]
+            - img [ref=e94]
+        - generic [ref=e101]:
+          - generic [ref=e103]:
+            - button "Back" [ref=e104] [cursor=pointer]:
+              - img [ref=e105]
+            - generic [ref=e107]:
+              - text: 02·
+              - generic [ref=e108]: OF 11
+              - text: ·KNOWLEDGE
+            - button "Skip" [ref=e109] [cursor=pointer]
+          - generic [ref=e112]:
+            - heading "How familiar are you with peptides?" [level=1] [ref=e113]:
+              - text: How familiar are you
+              - text: with peptides?
+            - generic [ref=e114]: This tunes the depth of context on every profile.
+            - generic [ref=e115]:
+              - button "Beginner New to peptides — start with the basics" [ref=e116] [cursor=pointer]:
+                - img [ref=e118]
+                - generic [ref=e121]:
+                  - generic [ref=e122]: Beginner
+                  - generic [ref=e123]: New to peptides — start with the basics
+              - button "Intermediate Familiar with a few compounds" [ref=e125] [cursor=pointer]:
+                - img [ref=e127]
+                - generic [ref=e129]:
+                  - generic [ref=e130]: Intermediate
+                  - generic [ref=e131]: Familiar with a few compounds
+                - img [ref=e133]
+              - button "Expert Deep knowledge — give me the data" [ref=e135] [cursor=pointer]:
+                - img [ref=e137]
+                - generic [ref=e140]:
+                  - generic [ref=e141]: Expert
+                  - generic [ref=e142]: Deep knowledge — give me the data
+          - button "Continue" [ref=e145] [cursor=pointer]:
+            - text: Continue
+            - img [ref=e146]
+    - generic [ref=e148]:
+      - generic [ref=e149]: 03 · GOALS
+      - generic [ref=e150]:
+        - generic [ref=e153]:
+          - generic [ref=e155]: 9:41
+          - generic [ref=e156]:
+            - img [ref=e157]
+            - img [ref=e162]
+            - img [ref=e166]
+        - generic [ref=e173]:
+          - generic [ref=e175]:
+            - button "Back" [ref=e176] [cursor=pointer]:
+              - img [ref=e177]
+            - generic [ref=e179]:
+              - text: 03·
+              - generic [ref=e180]: OF 11
+              - text: ·GOALS
+            - button "Skip" [ref=e181] [cursor=pointer]
+          - generic [ref=e184]:
+            - heading "What are you researching?" [level=1] [ref=e185]:
+              - text: What are you
+              - text: researching?
+            - generic [ref=e186]: Pick all that apply. We'll surface relevant peptides first.
+            - generic [ref=e187]:
+              - button "Anti-Aging" [ref=e188] [cursor=pointer]:
+                - img [ref=e190]
+                - generic [ref=e192]: Anti-Aging
+              - button "Weight Loss" [ref=e193] [cursor=pointer]:
+                - img [ref=e195]
+                - generic [ref=e197]: Weight Loss
+              - button "Muscle Growth" [ref=e198] [cursor=pointer]:
+                - img [ref=e200]
+                - generic [ref=e203]: Muscle Growth
+              - button "Cognitive" [ref=e204] [cursor=pointer]:
+                - img [ref=e206]
+                - generic [ref=e209]: Cognitive
+              - button "Recovery" [ref=e210] [cursor=pointer]:
+                - img [ref=e212]
+                - generic [ref=e214]: Recovery
+              - button "Better Sleep" [ref=e215] [cursor=pointer]:
+                - img [ref=e217]
+                - generic [ref=e219]: Better Sleep
+              - button "Skin & Hair" [ref=e220] [cursor=pointer]:
+                - img [ref=e222]
+                - generic [ref=e225]: Skin & Hair
+              - button "Longevity" [ref=e226] [cursor=pointer]:
+                - img [ref=e228]
+                - generic [ref=e231]: Longevity
+              - button "Mood & Anxiety" [ref=e232] [cursor=pointer]:
+                - img [ref=e234]
+                - generic [ref=e237]: Mood & Anxiety
+              - button "Sexual Health" [ref=e238] [cursor=pointer]:
+                - img [ref=e240]
+                - generic [ref=e242]: Sexual Health
+              - button "Immune" [ref=e243] [cursor=pointer]:
+                - img [ref=e245]
+                - generic [ref=e247]: Immune
+              - button "General" [ref=e248] [cursor=pointer]:
+                - img [ref=e250]
+                - generic [ref=e253]: General
+            - generic [ref=e254]: 2 selected
+          - button "Continue" [ref=e256] [cursor=pointer]:
+            - text: Continue
+            - img [ref=e257]
+    - generic [ref=e259]:
+      - generic [ref=e260]: 04 · USAGE
+      - generic [ref=e261]:
+        - generic [ref=e264]:
+          - generic [ref=e266]: 9:41
+          - generic [ref=e267]:
+            - img [ref=e268]
+            - img [ref=e273]
+            - img [ref=e277]
+        - generic [ref=e284]:
+          - generic [ref=e286]:
+            - button "Back" [ref=e287] [cursor=pointer]:
+              - img [ref=e288]
+            - generic [ref=e290]:
+              - text: 04·
+              - generic [ref=e291]: OF 11
+              - text: ·USAGE
+            - button "Skip" [ref=e292] [cursor=pointer]
+          - generic [ref=e295]:
+            - heading "Any peptides in your routine?" [level=1] [ref=e296]:
+              - text: Any peptides in
+              - text: your routine?
+            - generic [ref=e297]: Select anything you're researching, using, or have tried.
+            - generic [ref=e298]:
+              - button "BPC-157" [ref=e299] [cursor=pointer]
+              - button "Semaglutide" [ref=e300] [cursor=pointer]
+              - button "Tirzepatide" [ref=e301] [cursor=pointer]
+              - button "GHK-Cu" [ref=e302] [cursor=pointer]
+              - button "TB-500" [ref=e303] [cursor=pointer]
+              - button "CJC-1295" [ref=e304] [cursor=pointer]
+              - button "Ipamorelin" [ref=e305] [cursor=pointer]
+              - button "PT-141" [ref=e306] [cursor=pointer]
+              - button "Epithalon" [ref=e307] [cursor=pointer]
+              - button "Melanotan II" [ref=e308] [cursor=pointer]
+              - button "Selank" [ref=e309] [cursor=pointer]
+              - button "Semax" [ref=e310] [cursor=pointer]
+              - button "AOD-9604" [ref=e311] [cursor=pointer]
+              - button "DSIP" [ref=e312] [cursor=pointer]
+              - button "Thymosin Alpha-1" [ref=e313] [cursor=pointer]
+              - button "— None yet" [ref=e314] [cursor=pointer]
+            - generic [ref=e315]:
+              - img [ref=e317]
+              - generic [ref=e319]: Your selections stay on-device. We use them only to prioritise profiles in your library.
+          - button "Continue" [ref=e321] [cursor=pointer]:
+            - text: Continue
+            - img [ref=e322]
+    - generic [ref=e324]:
+      - generic [ref=e325]: 05 · EVIDENCE
+      - generic [ref=e326]:
+        - generic [ref=e329]:
+          - generic [ref=e331]: 9:41
+          - generic [ref=e332]:
+            - img [ref=e333]
+            - img [ref=e338]
+            - img [ref=e342]
+        - generic [ref=e349]:
+          - generic [ref=e351]:
+            - button "Back" [ref=e352] [cursor=pointer]:
+              - img [ref=e353]
+            - generic [ref=e355]:
+              - text: 05·
+              - generic [ref=e356]: OF 11
+              - text: ·EVIDENCE
+            - button "Skip" [ref=e357] [cursor=pointer]
+          - generic [ref=e360]:
+            - img [ref=e362]
+            - heading "Know what's solid, early, or speculative." [level=1] [ref=e364]:
+              - text: Know what's solid,
+              - text: early, or speculative.
+            - generic [ref=e365]: Every profile carries a numeric evidence score and a labelled band — so you can separate early signals from clinical support at a glance.
+            - generic [ref=e366]:
+              - generic [ref=e368]:
+                - generic [ref=e369]: AnecdotalForum reports, case series
+                - generic [ref=e370]: "22"
+              - generic [ref=e374]:
+                - generic [ref=e375]: LimitedSmall open-label studies
+                - generic [ref=e376]: "38"
+              - generic [ref=e380]:
+                - generic [ref=e381]: ModeratePeer-reviewed trials, mixed outcomes
+                - generic [ref=e382]: "62"
+              - generic [ref=e386]:
+                - generic [ref=e387]: StrongMultiple RCTs, meta-analyses
+                - generic [ref=e388]: "88"
+              - generic [ref=e392]:
+                - generic [ref=e393]: ClinicalFDA-approved indication
+                - generic [ref=e394]: "96"
+          - button "Got it" [ref=e398] [cursor=pointer]:
+            - text: Got it
+            - img [ref=e399]
+    - generic [ref=e401]:
+      - generic [ref=e402]: 06 · PROFILE
+      - generic [ref=e403]:
+        - generic [ref=e406]:
+          - generic [ref=e408]: 9:41
+          - generic [ref=e409]:
+            - img [ref=e410]
+            - img [ref=e415]
+            - img [ref=e419]
+        - generic [ref=e426]:
+          - generic [ref=e428]:
+            - button "Back" [ref=e429] [cursor=pointer]:
+              - img [ref=e430]
+            - generic [ref=e432]:
+              - text: 06·
+              - generic [ref=e433]: OF 11
+              - text: ·PROFILE
+            - button "Skip" [ref=e434] [cursor=pointer]
+          - generic [ref=e437]:
+            - heading "Each profile goes seven layers deep." [level=1] [ref=e438]:
+              - text: Each profile goes
+              - text: seven layers deep.
+            - generic [ref=e439]: Research, history, related compounds, and practical notes — one place, one scroll.
+            - generic [ref=e440]:
+              - generic [ref=e441]:
+                - img [ref=e443]
+                - generic [ref=e446]:
+                  - generic [ref=e447]: Evidence Score
+                  - generic [ref=e448]: Numeric score + band
+                - generic [ref=e449]: "01"
+              - generic [ref=e450]:
+                - img [ref=e452]
+                - generic [ref=e455]:
+                  - generic [ref=e456]: Dosing Protocol
+                  - generic [ref=e457]: Titration, route, cadence
+                - generic [ref=e458]: "02"
+              - generic [ref=e459]:
+                - img [ref=e461]
+                - generic [ref=e463]:
+                  - generic [ref=e464]: Mechanism & Effects
+                  - generic [ref=e465]: How it works, what it does
+                - generic [ref=e466]: "03"
+              - generic [ref=e467]:
+                - img [ref=e469]
+                - generic [ref=e473]:
+                  - generic [ref=e474]: Category Momentum
+                  - generic [ref=e475]: Tracking, saves, ranking
+                - generic [ref=e476]: "04"
+              - generic [ref=e477]:
+                - img [ref=e479]
+                - generic [ref=e484]:
+                  - generic [ref=e485]: Background
+                  - generic [ref=e486]: Timeline and research history
+                - generic [ref=e487]: "05"
+              - generic [ref=e488]:
+                - img [ref=e490]
+                - generic [ref=e492]:
+                  - generic [ref=e493]: Considerations
+                  - generic [ref=e494]: Reported side-effects by frequency
+                - generic [ref=e495]: "06"
+              - generic [ref=e496]:
+                - img [ref=e498]
+                - generic [ref=e502]:
+                  - generic [ref=e503]: Related Compounds
+                  - generic [ref=e504]: What to compare next
+                - generic [ref=e505]: "07"
+          - button "Continue" [ref=e507] [cursor=pointer]:
+            - text: Continue
+            - img [ref=e508]
+    - generic [ref=e510]:
+      - generic [ref=e511]: 07 · JOURNEY
+      - generic [ref=e512]:
+        - generic [ref=e515]:
+          - generic [ref=e517]: 9:41
+          - generic [ref=e518]:
+            - img [ref=e519]
+            - img [ref=e524]
+            - img [ref=e528]
+        - generic [ref=e535]:
+          - generic [ref=e537]:
+            - button "Back" [ref=e538] [cursor=pointer]:
+              - img [ref=e539]
+            - generic [ref=e541]:
+              - text: 07·
+              - generic [ref=e542]: OF 11
+              - text: ·JOURNEY
+            - button "Skip" [ref=e543] [cursor=pointer]
+          - generic [ref=e546]:
+            - heading "Track what you try — cleanly." [level=1] [ref=e547]:
+              - text: Track what you try —
+              - text: cleanly.
+            - generic [ref=e548]: Doses, reminders, and the signals you care about, in one place.
+            - generic [ref=e549]:
+              - generic [ref=e550]:
+                - img [ref=e552]
+                - generic [ref=e555]:
+                  - generic [ref=e556]: Dose Diary
+                  - generic [ref=e557]: Log each dose with optional notes
+              - generic [ref=e558]:
+                - img [ref=e560]
+                - generic [ref=e562]:
+                  - generic [ref=e563]: Dose Activity
+                  - generic [ref=e564]: See your recent logging rhythm
+              - generic [ref=e565]:
+                - img [ref=e567]
+                - generic [ref=e570]:
+                  - generic [ref=e571]: Reminders
+                  - generic [ref=e572]: Stay on schedule, recurring
+              - generic [ref=e573]:
+                - img [ref=e575]
+                - generic [ref=e578]:
+                  - generic [ref=e579]: Progress Signals
+                  - generic [ref=e580]: Track energy, sleep, mood, weight
+              - generic [ref=e581]:
+                - img [ref=e583]
+                - generic [ref=e585]:
+                  - generic [ref=e586]: Site Rotation Map
+                  - generic [ref=e587]: Track injection areas over time
+          - button "Continue" [ref=e589] [cursor=pointer]:
+            - text: Continue
+            - img [ref=e590]
+    - generic [ref=e592]:
+      - generic [ref=e593]: 08 · PIPELINE
+      - generic [ref=e594]:
+        - generic [ref=e597]:
+          - generic [ref=e599]: 9:41
+          - generic [ref=e600]:
+            - img [ref=e601]
+            - img [ref=e606]
+            - img [ref=e610]
+        - generic [ref=e617]:
+          - generic [ref=e619]:
+            - button "Back" [ref=e620] [cursor=pointer]:
+              - img [ref=e621]
+            - generic [ref=e623]:
+              - text: 08·
+              - generic [ref=e624]: OF 11
+              - text: ·PIPELINE
+            - button "Skip" [ref=e625] [cursor=pointer]
+          - generic [ref=e628]:
+            - generic [ref=e629]: Research watch
+            - heading "We follow the peptides before they land." [level=1] [ref=e630]:
+              - text: We follow the peptides
+              - text: before they land.
+            - generic [ref=e631]: Emerging compounds and late-stage trials, framed as educational tracking — never medical guidance.
+            - generic [ref=e632]:
+              - generic [ref=e633]:
+                - generic [ref=e634]: ● FEATURED INTEL
+                - generic [ref=e635]: NEW
+              - heading "Retatrutide" [level=3] [ref=e636]
+              - generic [ref=e637]: GLP-1 / GIP / glucagon triple-agonist · Eli Lilly
+              - generic [ref=e638]: Drawing attention for 24% mean body-weight reduction in Phase 2 trials. We track notable pipeline names like this for educational context.
+              - generic [ref=e639]:
+                - generic [ref=e640]:
+                  - generic [ref=e641]: 24%
+                  - generic [ref=e642]: Reported
+                - generic [ref=e643]:
+                  - generic [ref=e644]: Phase 3
+                  - generic [ref=e645]: Stage
+                - generic [ref=e646]:
+                  - generic [ref=e647]: Watch
+                  - generic [ref=e648]: Type
+          - button "Continue" [ref=e650] [cursor=pointer]:
+            - text: Continue
+            - img [ref=e651]
+    - generic [ref=e653]:
+      - generic [ref=e654]: 09 · SECRET LAB
+      - generic [ref=e655]:
+        - generic [ref=e658]:
+          - generic [ref=e660]: 9:41
+          - generic [ref=e661]:
+            - img [ref=e662]
+            - img [ref=e667]
+            - img [ref=e671]
+        - generic [ref=e678]:
+          - generic [ref=e680]:
+            - button "Back" [ref=e681] [cursor=pointer]:
+              - img [ref=e682]
+            - generic [ref=e684]:
+              - text: 09·
+              - generic [ref=e685]: OF 11
+              - text: ·SECRET LAB
+            - button "Skip" [ref=e686] [cursor=pointer]
+          - generic [ref=e689]:
+            - img [ref=e691]
+            - generic [ref=e693]: ● Secret Lab · Premium
+            - heading "Want the full research watchlist?" [level=1] [ref=e694]:
+              - text: Want the full
+              - text: research watchlist?
+            - generic [ref=e695]: Emerging compounds, pipeline updates, and research themes — curated weekly. Part of Bible Pass.
+            - generic [ref=e696]:
+              - generic [ref=e697]:
+                - img [ref=e699]
+                - generic [ref=e704]: Next-gen GLP-1 triple agonists
+              - generic [ref=e705]:
+                - img [ref=e707]
+                - generic [ref=e712]: Cognitive peptides beyond Semax
+              - generic [ref=e713]:
+                - img [ref=e715]
+                - generic [ref=e720]: Early-stage longevity research
+              - generic [ref=e721]:
+                - img [ref=e723]
+                - generic [ref=e728]: Weekly research-watch digest
+            - generic [ref=e729]: No purchase now — we'll remind you on the home screen.
+          - generic [ref=e730]:
+            - button "Keep me posted" [ref=e731] [cursor=pointer]:
+              - text: Keep me posted
+              - img [ref=e732]
+            - button "Not interested" [ref=e734] [cursor=pointer]
+    - generic [ref=e735]:
+      - generic [ref=e736]: 10 · NOTIFICATIONS
+      - generic [ref=e737]:
+        - generic [ref=e740]:
+          - generic [ref=e742]: 9:41
+          - generic [ref=e743]:
+            - img [ref=e744]
+            - img [ref=e749]
+            - img [ref=e753]
+        - generic [ref=e760]:
+          - generic [ref=e762]:
+            - button "Back" [ref=e763] [cursor=pointer]:
+              - img [ref=e764]
+            - generic [ref=e766]:
+              - text: 10·
+              - generic [ref=e767]: OF 11
+              - text: ·NOTIFICATIONS
+            - button "Skip" [ref=e768] [cursor=pointer]
+          - generic [ref=e771]:
+            - img [ref=e773]
+            - heading "Stay in the loop." [level=1] [ref=e776]
+            - generic [ref=e777]: Turn on notifications for what's worth interrupting for.
+            - generic [ref=e778]:
+              - generic [ref=e779]:
+                - img [ref=e781]
+                - generic [ref=e786]:
+                  - generic [ref=e787]: Evidence updates
+                  - generic [ref=e788]: New studies on peptides you follow
+              - generic [ref=e791]:
+                - img [ref=e793]
+                - generic [ref=e796]:
+                  - generic [ref=e797]: Ranking changes
+                  - generic [ref=e798]: When your tracked peptides move
+              - generic [ref=e801]:
+                - img [ref=e803]
+                - generic [ref=e805]:
+                  - generic [ref=e806]: Pipeline alerts
+                  - generic [ref=e807]: Phase transitions on watchlist items
+              - generic [ref=e810]:
+                - img [ref=e812]
+                - generic [ref=e815]:
+                  - generic [ref=e816]: Dose reminders
+                  - generic [ref=e817]: Scheduled doses, never miss a day
+              - generic [ref=e820]:
+                - img [ref=e822]
+                - generic [ref=e825]:
+                  - generic [ref=e826]: Supply alerts
+                  - generic [ref=e827]: When your vials are running low
+          - generic [ref=e830]:
+            - button "Enable Notifications" [ref=e831] [cursor=pointer]:
+              - text: Enable Notifications
+              - img [ref=e832]
+            - button "Maybe later" [ref=e834] [cursor=pointer]
+    - generic [ref=e835]:
+      - generic [ref=e836]: 11 · READY
+      - generic [ref=e837]:
+        - generic [ref=e840]:
+          - generic [ref=e842]: 9:41
+          - generic [ref=e843]:
+            - img [ref=e844]
+            - img [ref=e849]
+            - img [ref=e853]
+        - generic [ref=e860]:
+          - generic [ref=e862]:
+            - button "Back" [ref=e863] [cursor=pointer]:
+              - img [ref=e864]
+            - generic [ref=e866]:
+              - text: 11·
+              - generic [ref=e867]: OF 11
+              - text: ·READY
+          - generic [ref=e870]:
+            - img [ref=e872]
+            - heading "Your starter library is ready." [level=1] [ref=e874]:
+              - text: Your starter library
+              - text: is ready.
+            - generic [ref=e875]: Three free profiles to start. Unlock the full 534 library anytime from home.
+            - generic [ref=e876]:
+              - generic [ref=e877]:
+                - img [ref=e879]
+                - generic [ref=e881]:
+                  - generic [ref=e882]: BPC-157
+                  - generic [ref=e883]: Recovery & Healing
+                - generic [ref=e884]:
+                  - generic [ref=e885]: "74"
+                  - generic [ref=e886]: EV
+                - generic [ref=e887]: FREE
+              - generic [ref=e888]:
+                - img [ref=e890]
+                - generic [ref=e892]:
+                  - generic [ref=e893]: GHK-Cu
+                  - generic [ref=e894]: Anti-Aging & Skin
+                - generic [ref=e895]:
+                  - generic [ref=e896]: "68"
+                  - generic [ref=e897]: EV
+                - generic [ref=e898]: FREE
+              - generic [ref=e899]:
+                - img [ref=e901]
+                - generic [ref=e903]:
+                  - generic [ref=e904]: Semaglutide
+                  - generic [ref=e905]: Weight Loss
+                - generic [ref=e906]:
+                  - generic [ref=e907]: "96"
+                  - generic [ref=e908]: EV
+                - generic [ref=e909]: FREE
+            - generic [ref=e910]:
+              - generic [ref=e911]: What to do first
+              - list [ref=e912]:
+                - listitem [ref=e913]: Open one of the unlocked profiles above
+                - listitem [ref=e914]: Save anything you want to revisit
+                - listitem [ref=e915]: Jump into Journey when you're ready to track
+          - generic [ref=e916]:
+            - generic [ref=e917]: Bible Pass unlocks all 534 peptides · from home
+            - button "Enter Peptide Bible" [ref=e918] [cursor=pointer]:
+              - text: Enter Peptide Bible
+              - img [ref=e919]

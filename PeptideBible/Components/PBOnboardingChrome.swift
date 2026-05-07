@@ -5,7 +5,7 @@ import SwiftUI
 // redesign. Matches the `StepChrome` component in
 // design-handoff/.../components/Onboarding.jsx:
 //
-//   [<back>   01 · OF 11 · WELCOME              SKIP]
+//   [<back>                                      SKIP]
 //   ────────────█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒────
 //
 // Drop at the top of each step view. CTA bar companion is PBOnboardingCTABar.
@@ -22,67 +22,59 @@ struct PBOnboardingChrome: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 0) {
-                chromeButton(icon: "chevron.left", disabled: step == 1, action: onBack)
-                Spacer()
-                Text(centerText)
-                    .font(PBType.mono(10, weight: .medium))
-                    .tracking(1.8)
+                if step > 1 {
+                    chromeButton(icon: "chevron.left", disabled: false, action: onBack)
+                } else {
+                    Color.clear.frame(width: 34, height: 34)
+                }
                 Spacer()
                 if let onSkip {
                     Button("SKIP", action: onSkip)
-                        .font(PBType.mono(11, weight: .medium))
+                        .font(PBType.mono(12, weight: .semibold))
                         .tracking(1.0)
-                        .foregroundColor(PB.Text.tertiary)
+                        .foregroundColor(PB.Text.secondary)
                         .padding(.horizontal, 10)
-                        .frame(height: 28)
+                        .frame(height: 34)
                 } else {
-                    Color.clear.frame(width: 28, height: 28)
+                    Color.clear.frame(width: 34, height: 34)
                 }
             }
-            .frame(height: 28)
+            .frame(height: 34)
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.06)).frame(height: 2)
+                    Capsule().fill(Color.white.opacity(0.10)).frame(height: 5)
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [PB.Accent.a700, PB.Accent.a300],
+                                colors: [PB.Accent.a500, PB.Accent.a300, PB.Gold.g500.opacity(0.8)],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
                         )
-                        .frame(width: geo.size.width * progress, height: 2)
-                        .animation(.easeOut(duration: 0.28), value: progress)
+                        .frame(width: geo.size.width * progress, height: 5)
+                        .shadow(color: PB.Accent.a500.opacity(0.55), radius: 8)
+                        .animation(.spring(response: 0.38, dampingFraction: 0.85), value: progress)
                 }
             }
-            .frame(height: 2)
+            .frame(height: 5)
         }
-        .padding(.horizontal, PB.Space.s4)
+        .padding(.horizontal, PB.Space.s5)
         .padding(.top, PB.Space.s2)
-        .padding(.bottom, 14)
-    }
-
-    private var centerText: AttributedString {
-        var result = AttributedString()
-        var number = AttributedString(String(format: "%02d", step))
-        number.foregroundColor = PB.Text.primary
-        result += number
-        var mid = AttributedString(" · OF \(total) · ")
-        mid.foregroundColor = PB.Text.tertiary
-        result += mid
-        var lbl = AttributedString(label.uppercased())
-        lbl.foregroundColor = PB.Accent.a300
-        result += lbl
-        return result
+        .padding(.bottom, PB.Space.s2)
     }
 
     private func chromeButton(icon: String, disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(disabled ? PB.Text.quaternary : PB.Text.secondary)
-                .frame(width: 28, height: 28)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(disabled ? PB.Text.quaternary.opacity(0.5) : PB.Text.secondary)
+                .frame(width: 34, height: 34)
+                .background(
+                    Circle()
+                        .fill(disabled ? Color.clear : PB.Surface.bg3)
+                        .overlay(Circle().stroke(disabled ? Color.clear : PB.Hairline.regular, lineWidth: 1))
+                )
         }
         .buttonStyle(.plain)
         .disabled(disabled)

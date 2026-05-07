@@ -1,1216 +1,629 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=414, initial-scale=1.0">
-<title>The Peptide Bible — UI Preview</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Peptide Bible - Web Smoke Preview</title>
+<link rel="icon" href="data:,">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap");
 
   :root {
-    --navy: #0A1929;
-    --navy-light: #0F2744;
-    --navy-elevated: #142F50;
-    --electric: #00B4D8;
-    --cyan: #90E0EF;
-    --gold: #FFD700;
-    --gold-shimmer: #FFC107;
-    --green: #00C853;
-    --red: #FF1744;
-    --amber: #FFAB00;
-    --text: #E8EDF2;
-    --text-secondary: #8DA4BF;
-    --text-muted: #5A7A9A;
-    --ice: #F0F4F8;
+    --bg: #060d18;
+    --panel: #0d2138;
+    --panel-2: #123054;
+    --line: rgba(117, 217, 255, .18);
+    --blue: #23c7f4;
+    --gold: #ffd51e;
+    --orange: #ff8f2b;
+    --green: #4ee08d;
+    --pink: #ff5cac;
+    --text: #f4f8ff;
+    --muted: #9fb4c8;
+    --faint: #67829c;
+    --danger: #ff6b6b;
   }
 
+  * { box-sizing: border-box; }
   body {
-    font-family: 'Nunito', -apple-system, sans-serif;
-    background: #000;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    margin: 0;
     min-height: 100vh;
-    padding: 20px;
-    gap: 20px;
-    flex-wrap: wrap;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 20% 8%, rgba(35, 199, 244, .26), transparent 28%),
+      radial-gradient(circle at 78% 28%, rgba(255, 213, 30, .18), transparent 26%),
+      #02050a;
+    color: var(--text);
+    font-family: Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 18px;
   }
 
   .phone {
-    width: 390px;
-    height: 844px;
-    background: var(--navy);
-    border-radius: 44px;
+    width: min(390px, 100vw);
+    height: min(844px, 100vh);
+    border-radius: 42px;
     overflow: hidden;
     position: relative;
-    border: 3px solid #1a3a5c;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    flex-shrink: 0;
-  }
-
-  .phone-inner {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .status-bar {
-    height: 54px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 8px;
-    flex-shrink: 0;
+    background:
+      linear-gradient(180deg, rgba(13, 33, 56, .88), rgba(6, 13, 24, .98)),
+      radial-gradient(circle at 50% 8%, rgba(255, 213, 30, .2), transparent 28%);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 26px 70px rgba(0,0,0,.62);
   }
 
   .notch {
-    width: 126px;
-    height: 34px;
-    background: #000;
-    border-radius: 0 0 20px 20px;
     position: absolute;
-    top: 0;
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
-  }
-
-  .screen-content {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-bottom: 90px;
-    scrollbar-width: none;
-  }
-  .screen-content::-webkit-scrollbar { display: none; }
-
-  .tab-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 83px;
-    background: rgba(10, 25, 41, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(0, 180, 216, 0.1);
-    display: flex;
-    align-items: flex-start;
-    padding-top: 8px;
-    padding-bottom: 20px;
+    width: 128px;
+    height: 32px;
+    border-radius: 20px;
+    background: #000;
     z-index: 10;
   }
 
-  .tab-item {
-    flex: 1;
+  .status {
+    height: 52px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-size: 10px;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: color 0.2s;
-  }
-  .tab-item.active { color: var(--electric); }
-  .tab-item svg { width: 24px; height: 24px; }
-
-  /* Cards */
-  .card {
-    background: var(--navy-light);
-    border-radius: 16px;
-    padding: 16px;
-    border: 1px solid rgba(0, 180, 216, 0.1);
-    margin-bottom: 12px;
-  }
-  .card.premium {
-    border-color: rgba(255, 215, 0, 0.3);
-  }
-
-  /* Tags */
-  .tag {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 100px;
-    background: rgba(0, 180, 216, 0.15);
-    color: var(--electric);
-  }
-  .tag.green { background: rgba(0, 200, 83, 0.15); color: var(--green); }
-  .tag.gold { background: rgba(255, 215, 0, 0.15); color: var(--gold); }
-  .tag.amber { background: rgba(255, 171, 0, 0.15); color: var(--amber); }
-
-  /* Buttons */
-  .btn-primary {
-    background: var(--electric);
-    color: white;
-    border: none;
-    padding: 14px 24px;
-    border-radius: 16px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(0, 180, 216, 0.3);
-    transition: transform 0.2s;
-  }
-  .btn-primary:hover { transform: scale(0.98); }
-
-  .btn-gold {
-    background: linear-gradient(135deg, var(--gold), var(--gold-shimmer), var(--gold));
-    color: var(--navy);
-    border: none;
-    padding: 14px 24px;
-    border-radius: 16px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
-  }
-
-  .btn-secondary {
-    background: rgba(0, 180, 216, 0.15);
-    color: var(--electric);
-    border: none;
-    padding: 12px 20px;
-    border-radius: 16px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* Evidence Meter */
-  .evidence-bar {
-    height: 8px;
-    background: var(--navy-elevated);
-    border-radius: 4px;
-    overflow: hidden;
-    position: relative;
-  }
-  .evidence-fill {
-    height: 100%;
-    border-radius: 4px;
-    background: linear-gradient(90deg, var(--electric), var(--cyan));
-    transition: width 1s ease;
-  }
-  .evidence-fill.high {
-    background: linear-gradient(90deg, var(--electric), var(--green));
-  }
-
-  /* Section headers */
-  .section-title {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 12px;
-  }
-
-  .screen-title {
-    font-size: 26px;
-    font-weight: 900;
-    color: var(--text);
-  }
-
-  /* Category chips */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 100px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 24px 8px;
+    color: rgba(255,255,255,.82);
     font-size: 13px;
-    font-weight: 600;
-    background: var(--navy-light);
-    color: var(--text-secondary);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .chip.active {
-    background: var(--electric);
-    color: white;
+    font-weight: 900;
   }
 
-  /* Progress dots */
-  .progress-dots {
-    display: flex;
-    gap: 4px;
-    padding: 12px 16px;
+  main {
+    height: calc(100% - 52px);
+    overflow: auto;
+    padding: 14px 16px 102px;
+    scrollbar-width: none;
   }
-  .progress-dot {
-    flex: 1;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--navy-elevated);
-  }
-  .progress-dot.active {
-    background: var(--electric);
-  }
+  main::-webkit-scrollbar { display: none; }
 
-  /* Stars */
-  .stars {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-  }
-  .star {
-    font-size: 36px;
-    cursor: pointer;
-    transition: transform 0.2s;
-    color: var(--text-muted);
-  }
-  .star.filled { color: var(--gold); transform: scale(1.1); }
+  .screen { display: none; animation: rise .22s ease; }
+  .screen.active { display: block; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Calendar heatmap */
-  .heatmap {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
-  .heat-cell {
-    aspect-ratio: 1;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    color: var(--text-muted);
-  }
-  .heat-cell.green { background: var(--green); color: white; }
-  .heat-cell.amber { background: var(--amber); }
-  .heat-cell.red { background: rgba(255, 23, 68, 0.5); }
-  .heat-cell.empty { background: rgba(20, 47, 80, 0.3); }
-
-  /* Injection site map */
-  .body-map {
-    position: relative;
-    height: 320px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  .site-dot {
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: rgba(144, 224, 239, 0.6);
-    border: 2px solid var(--electric);
-    cursor: pointer;
-    transition: all 0.2s;
-    animation: pulse-site 2s ease infinite;
-  }
-  .site-dot:hover { background: var(--electric); transform: scale(1.3); }
-
-  @keyframes pulse-site {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 180, 216, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(0, 180, 216, 0); }
-  }
-
-  /* Glow animation */
-  @keyframes glow {
-    0%, 100% { filter: drop-shadow(0 0 8px rgba(255,215,0,0.3)); }
-    50% { filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); }
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  .glow-gold { animation: glow 2s ease infinite; }
-  .float { animation: float 3s ease infinite; }
-
-  /* Molecule */
-  .molecule-container {
-    position: relative;
-    width: 160px;
-    height: 160px;
-    margin: 0 auto;
-  }
-  .molecule-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 20px;
-    height: 20px;
-    background: var(--electric);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 20px rgba(0, 180, 216, 0.6);
-  }
-  .molecule-particle {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    background: rgba(0, 180, 216, 0.6);
-    border-radius: 50%;
-    top: 50%;
-    left: 50%;
-  }
-  .molecule-orbit {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 120px;
-    height: 120px;
-    border: 1px solid rgba(0, 180, 216, 0.15);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    animation: spin 8s linear infinite;
-  }
-  .molecule-orbit::before, .molecule-orbit::after {
-    content: '';
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    background: var(--electric);
-    border-radius: 50%;
-    opacity: 0.6;
-  }
-  .molecule-orbit::before { top: -4px; left: 50%; transform: translateX(-50%); }
-  .molecule-orbit::after { bottom: -4px; left: 50%; transform: translateX(-50%); }
-  .molecule-orbit.orbit2 {
-    width: 80px;
-    height: 80px;
-    animation-duration: 6s;
-    animation-direction: reverse;
-    border-color: rgba(144, 224, 239, 0.1);
-  }
-  .molecule-orbit.orbit2::before, .molecule-orbit.orbit2::after { background: var(--cyan); }
-
-  /* Slide label */
-  .screen-label {
-    position: absolute;
-    top: 10px;
-    right: 16px;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--text-muted);
-    background: var(--navy-elevated);
-    padding: 4px 10px;
-    border-radius: 8px;
-    z-index: 5;
-    letter-spacing: 0.5px;
+  .eyebrow {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .18em;
     text-transform: uppercase;
   }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 31px; line-height: 1.02; letter-spacing: -.04em; margin: 7px 0 8px; }
+  h2 { font-size: 24px; letter-spacing: -.03em; margin: 4px 0 10px; }
+  h3 { font-size: 17px; margin-bottom: 6px; }
+  p { color: var(--muted); line-height: 1.34; font-size: 14px; }
 
-  /* Streak */
-  .streak-fire { font-size: 28px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stack { display: grid; gap: 10px; }
 
-  /* Metric slider */
-  .metric-slider {
-    -webkit-appearance: none;
+  .card {
+    background: linear-gradient(145deg, rgba(18, 48, 84, .94), rgba(9, 25, 44, .94));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .gold-card {
+    border-color: rgba(255, 213, 30, .44);
+    box-shadow: 0 0 26px rgba(255, 213, 30, .1), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .danger-card { border-color: rgba(255, 107, 107, .35); }
+
+  .hero {
+    min-height: 176px;
+    display: grid;
+    align-content: end;
+    gap: 10px;
+    border-radius: 28px;
+    padding: 18px;
+    margin-bottom: 14px;
+    background:
+      linear-gradient(180deg, rgba(6,13,24,.2), rgba(6,13,24,.76)),
+      radial-gradient(circle at 72% 28%, rgba(255,213,30,.34), transparent 24%),
+      radial-gradient(circle at 25% 18%, rgba(35,199,244,.32), transparent 30%),
+      #0b1a2b;
+    border: 1px solid rgba(255,255,255,.12);
+  }
+
+  button, input {
+    font: inherit;
+  }
+  button {
+    border: 0;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .btn {
     width: 100%;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--navy-elevated);
-    outline: none;
+    min-height: 50px;
+    border-radius: 18px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, var(--orange), #ffbf25);
+    font-weight: 900;
+    font-size: 16px;
+    box-shadow: 0 14px 28px rgba(255, 143, 43, .22);
   }
-  .metric-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--electric);
-    cursor: pointer;
+  .btn.secondary {
+    background: rgba(255,255,255,.08);
+    box-shadow: none;
+    border: 1px solid rgba(255,255,255,.12);
   }
+  .btn.gold { background: linear-gradient(135deg, #ffe252, #ffbb1c); color: #172033; }
+  .btn.small { width: auto; min-width: 42px; min-height: 38px; font-size: 13px; border-radius: 14px; padding: 8px 12px; }
+  .btn:disabled { opacity: .72; cursor: not-allowed; box-shadow: none; background: rgba(255,255,255,.11); color: var(--muted); }
 
-  /* Plan card */
-  .plan-card {
-    padding: 16px;
-    border-radius: 16px;
-    background: var(--navy-light);
-    cursor: pointer;
-    transition: all 0.2s;
-    border: 2px solid transparent;
-    display: flex;
-    justify-content: space-between;
+  .chip, .pill {
+    display: inline-flex;
     align-items: center;
-    margin-bottom: 12px;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.11);
+    background: rgba(255,255,255,.06);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
   }
-  .plan-card.selected {
-    border-color: var(--gold);
+  .chip.active, .pill.gold { color: #172033; background: var(--gold); border-color: var(--gold); }
+  .pill.blue { color: var(--blue); border-color: rgba(35,199,244,.4); background: rgba(35,199,244,.12); }
+  .pill.green { color: var(--green); border-color: rgba(78,224,141,.38); background: rgba(78,224,141,.12); }
+  .pill.pink { color: var(--pink); border-color: rgba(255,92,172,.38); background: rgba(255,92,172,.12); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .search {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 18px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.08);
+    color: var(--text);
+    outline: none;
+    font-weight: 800;
+  }
+  .search::placeholder { color: var(--faint); }
+
+  .nav {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    height: 72px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    border-radius: 30px;
+    padding: 8px;
+    background: rgba(11, 25, 42, .92);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(18px);
+  }
+  .nav button {
+    border-radius: 22px;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    gap: 1px;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .nav button span { font-size: 19px; line-height: 1; }
+  .nav button.active { background: rgba(255,255,255,.1); color: var(--blue); }
+
+  .score {
+    min-width: 50px;
+    height: 50px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    color: var(--blue);
+    border: 1px solid rgba(35,199,244,.4);
+    background: rgba(35,199,244,.12);
+    font-weight: 900;
+  }
+  .list-row {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    padding: 0;
+  }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .section { margin: 16px 0 9px; font-size: 13px; color: var(--muted); font-weight: 900; text-transform: uppercase; letter-spacing: .12em; }
+  .hide { display: none !important; }
+
+  .goal {
+    min-height: 62px;
+    padding: 10px 12px;
+    text-align: left;
+    background: linear-gradient(145deg, rgba(18,48,84,.95), rgba(11,28,48,.95));
+  }
+  .goal.active { outline: 2px solid var(--gold); }
+  .goal .icon { font-size: 21px; line-height: 1; }
+  .goal h3 { font-size: 15px; margin: 2px 0 0; }
+
+  .modal {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: flex-end;
+    padding: 16px 16px 92px;
+    background: rgba(0,0,0,.55);
+    z-index: 20;
+  }
+  .modal.active { display: flex; }
+  .sheet {
+    width: 100%;
+    border-radius: 28px;
+    padding: 16px;
+    background: #0b1b2e;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 -20px 60px rgba(0,0,0,.45);
   }
 
-  /* No onboarding tab bar */
-  .no-tabs .tab-bar { display: none; }
-  .no-tabs .screen-content { padding-bottom: 20px; }
+  .toggle {
+    width: 58px;
+    height: 34px;
+    border-radius: 999px;
+    padding: 4px;
+    background: rgba(255,255,255,.14);
+    transition: .18s ease;
+  }
+  .toggle:after {
+    content: "";
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: white;
+    transition: .18s ease;
+  }
+  .toggle.on { background: var(--green); }
+  .toggle.on:after { transform: translateX(24px); }
+  .plan { width: 100%; text-align: left; }
 </style>
 </head>
 <body>
-
-<!-- ==================== ONBOARDING 1: WELCOME ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">Onboarding 1/10</div>
-    <div class="progress-dots">
-      <div class="progress-dot active"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
-    </div>
-    <div class="screen-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">
-      <div class="molecule-container" style="margin-bottom:40px;">
-        <div class="molecule-orbit"></div>
-        <div class="molecule-orbit orbit2"></div>
-        <div class="molecule-center"></div>
-        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:50px;">📖</div>
-      </div>
-      <div class="screen-title" style="margin-bottom:12px;">The Peptide Bible</div>
-      <p style="color:var(--text-secondary);font-size:16px;line-height:1.5;">Everything you need to know.<br>All in one place.</p>
-      <div style="position:absolute;bottom:30px;right:20px;">
-        <button class="btn-primary" style="width:auto;padding:14px 28px;">Continue →</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== ONBOARDING 2: KNOWLEDGE LEVEL ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">Onboarding 2/10</div>
-    <div class="progress-dots">
-      <div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
-    </div>
-    <div class="screen-content" style="padding:20px;text-align:center;">
-      <div style="margin-top:40px;margin-bottom:32px;">
-        <div class="screen-title" style="margin-bottom:8px;">How familiar are you<br>with peptides?</div>
-        <p style="color:var(--text-secondary);font-size:14px;">This helps us personalise your experience</p>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div class="card" style="display:flex;align-items:center;gap:16px;text-align:left;">
-          <span style="font-size:28px;">🌱</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Beginner</div><div style="font-size:13px;color:var(--text-secondary);">Just getting started</div></div>
-          <div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--text-muted);"></div>
-        </div>
-        <div class="card" style="display:flex;align-items:center;gap:16px;text-align:left;border-color:var(--electric);">
-          <span style="font-size:28px;">🔥</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Intermediate</div><div style="font-size:13px;color:var(--text-secondary);">I know the basics</div></div>
-          <div style="width:24px;height:24px;border-radius:50%;background:var(--electric);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">✓</div>
-        </div>
-        <div class="card" style="display:flex;align-items:center;gap:16px;text-align:left;">
-          <span style="font-size:28px;">🧠</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Expert</div><div style="font-size:13px;color:var(--text-secondary);">Deep knowledge</div></div>
-          <div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--text-muted);"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== ONBOARDING 4: GOALS ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">Onboarding 4/10</div>
-    <div class="progress-dots">
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
-    </div>
-    <div class="screen-content" style="padding:20px;text-align:center;">
-      <div style="margin-top:20px;margin-bottom:24px;">
-        <div class="screen-title" style="margin-bottom:8px;">What do you want<br>to achieve?</div>
-        <p style="color:var(--text-secondary);font-size:14px;">Select all that interest you</p>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
-        <div style="background:var(--electric);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">✨</div>
-          <div style="font-size:11px;font-weight:700;color:white;">Anti-Aging</div>
-        </div>
-        <div style="background:rgba(255,171,0,0.8);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🔥</div>
-          <div style="font-size:11px;font-weight:700;color:white;">Weight Loss</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">💪</div>
-          <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">Muscle</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🧠</div>
-          <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">Cognitive</div>
-        </div>
-        <div style="background:var(--electric);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🩹</div>
-          <div style="font-size:11px;font-weight:700;color:white;">Recovery</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🌙</div>
-          <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">Sleep</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">💕</div>
-          <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">Skin & Hair</div>
-        </div>
-        <div style="background:var(--electric);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">⏳</div>
-          <div style="font-size:11px;font-weight:700;color:white;">Longevity</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:12px;padding:16px 8px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">☀️</div>
-          <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">Mood</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== ONBOARDING 7: SECRET LAB TEASER ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">Onboarding 7/10</div>
-    <div class="progress-dots">
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
-    </div>
-    <div class="screen-content" style="padding:20px;text-align:center;">
-      <div style="margin-top:40px;">
-        <div class="glow-gold float" style="font-size:64px;margin-bottom:24px;">🧪</div>
-        <div class="screen-title" style="color:var(--gold);margin-bottom:12px;">Want to know what's<br>coming next?</div>
-        <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:24px;">The Secret Research Lab gives you exclusive access to peptides still in development, next-gen upgrades, and experimental combinations.</p>
-        <div style="text-align:left;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span style="color:var(--gold);">🔒</span>
-            <span style="color:var(--text);font-size:14px;">Next-gen GLP-1 triple agonists</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span style="color:var(--gold);">🔒</span>
-            <span style="color:var(--text);font-size:14px;">Cognitive peptides beyond Semax</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span style="color:var(--gold);">🔒</span>
-            <span style="color:var(--text);font-size:14px;">Experimental anti-aging stacks</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span style="color:var(--gold);">🔒</span>
-            <span style="color:var(--text);font-size:14px;">Weekly classified intel drops</span>
-          </div>
-        </div>
-        <button class="btn-gold">✓ I'm in! Show me the future</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== ONBOARDING 8: RATE US ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label" style="background:rgba(255,215,0,0.2);color:var(--gold);">Onboarding 8/10 — RATING</div>
-    <div class="progress-dots">
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot"></div><div class="progress-dot"></div>
-    </div>
-    <div class="screen-content" style="padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-      <div style="font-size:56px;margin-bottom:24px;">⭐</div>
-      <div class="screen-title" style="margin-bottom:8px;">Excited yet?</div>
-      <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:32px;">We're building the ultimate peptide resource.<br>A quick rating helps us reach more people like you.</p>
-      <div class="stars" style="margin-bottom:24px;">
-        <span class="star filled">★</span>
-        <span class="star filled">★</span>
-        <span class="star filled">★</span>
-        <span class="star filled">★</span>
-        <span class="star filled">★</span>
-      </div>
-      <div style="background:rgba(0,200,83,0.1);border-radius:12px;padding:16px;margin-top:16px;">
-        <div style="font-size:28px;margin-bottom:8px;">❤️</div>
-        <div style="color:var(--gold);font-weight:700;font-size:18px;margin-bottom:6px;">You're a legend</div>
-        <p style="color:var(--text-secondary);font-size:13px;">We'll remind you to rate on the App Store once you've explored. No rush.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== ONBOARDING 10: GET STARTED ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">Onboarding 10/10</div>
-    <div class="progress-dots">
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-      <div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div><div class="progress-dot active"></div>
-    </div>
-    <div class="screen-content" style="padding:20px;text-align:center;">
-      <div style="margin-top:20px;margin-bottom:24px;">
-        <div class="screen-title" style="margin-bottom:6px;">3 Peptides Unlocked Free</div>
-        <p style="color:var(--text-secondary);font-size:14px;">Start exploring right now</p>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
-        <div class="card" style="display:flex;align-items:center;gap:12px;text-align:left;">
-          <span style="font-size:22px;">🩹</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:15px;">BPC-157</div><div style="font-size:12px;color:var(--text-secondary);">Recovery & Healing</div></div>
-          <span style="color:var(--green);font-size:18px;">🔓</span>
-        </div>
-        <div class="card" style="display:flex;align-items:center;gap:12px;text-align:left;">
-          <span style="font-size:22px;">✨</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:15px;">GHK-Cu</div><div style="font-size:12px;color:var(--text-secondary);">Anti-Aging & Skin</div></div>
-          <span style="color:var(--green);font-size:18px;">🔓</span>
-        </div>
-        <div class="card" style="display:flex;align-items:center;gap:12px;text-align:left;">
-          <span style="font-size:22px;">🔥</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:15px;">Semaglutide</div><div style="font-size:12px;color:var(--text-secondary);">Weight Loss</div></div>
-          <span style="color:var(--green);font-size:18px;">🔓</span>
-        </div>
-      </div>
-      <!-- Upsell -->
-      <div class="card premium" style="text-align:center;margin-bottom:24px;">
-        <div style="color:var(--gold);font-weight:700;font-size:16px;margin-bottom:8px;">Want everything?</div>
-        <p style="color:var(--text-secondary);font-size:12px;margin-bottom:16px;">Bible Pass: 30+ peptides, Secret Lab, unlimited goals, dose tracking</p>
-        <div style="display:flex;justify-content:center;gap:32px;">
-          <div>
-            <div style="font-size:22px;font-weight:800;color:var(--text);">$6.99</div>
-            <div style="font-size:11px;color:var(--text-muted);">/month</div>
-          </div>
-          <div>
-            <div style="font-size:22px;font-weight:800;color:var(--gold);">$39.99</div>
-            <div style="font-size:11px;color:var(--text-muted);">/year</div>
-            <div style="font-size:11px;color:var(--green);font-weight:700;">Save 52%</div>
-          </div>
-        </div>
-      </div>
-      <button class="btn-primary" style="margin-bottom:12px;">Start Exploring Free</button>
-      <button class="btn-gold">Get Bible Pass</button>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== HOME TAB ==================== -->
 <div class="phone">
   <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">HOME</div>
-    <div class="screen-content">
-      <!-- Hero -->
-      <div style="background:linear-gradient(135deg, var(--navy), rgba(0,180,216,0.3));padding:32px 20px;text-align:center;">
-        <div style="font-size:28px;font-weight:900;color:var(--text);margin-bottom:6px;">The Peptide Bible</div>
-        <p style="color:var(--text-secondary);font-size:14px;">Your definitive peptide reference</p>
+  <div class="status"><span>18:46</span><span>Web smoke</span></div>
+  <main id="app">
+    <section class="screen active" data-screen="onboarding">
+      <div class="hero">
+        <div class="eyebrow">Peptide Bible</div>
+        <h1>Find the signal faster.</h1>
+        <p>200+ peptide profiles, source labels, frontier radar, and tracking when you need it.</p>
       </div>
-      <div style="padding:20px;">
-        <!-- Quick Actions -->
-        <div class="section-title">Quick Actions</div>
-        <div style="display:flex;gap:12px;overflow-x:auto;margin-bottom:24px;">
-          <div class="card" style="min-width:140px;flex-shrink:0;">
-            <div style="font-size:22px;color:var(--electric);margin-bottom:8px;">🔍</div>
-            <div style="font-weight:700;color:var(--text);font-size:14px;">Find a Peptide</div>
-            <div style="font-size:12px;color:var(--text-secondary);">Search by name</div>
-          </div>
-          <div class="card" style="min-width:140px;flex-shrink:0;">
-            <div style="font-size:22px;color:var(--green);margin-bottom:8px;">🎯</div>
-            <div style="font-weight:700;color:var(--text);font-size:14px;">By Goal</div>
-            <div style="font-size:12px;color:var(--text-secondary);">What do you want?</div>
-          </div>
-          <div class="card" style="min-width:140px;flex-shrink:0;">
-            <div style="font-size:22px;color:var(--gold);margin-bottom:8px;">🧪</div>
-            <div style="font-weight:700;color:var(--text);font-size:14px;">Secret Lab</div>
-            <div style="font-size:12px;color:var(--text-secondary);">Coming next</div>
-          </div>
-        </div>
-        <!-- Trending -->
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-          <span style="font-size:20px;">🔥</span>
-          <div class="section-title" style="margin-bottom:0;">Trending Now</div>
-          <span style="flex:1"></span>
-          <span style="font-size:13px;font-weight:600;color:var(--electric);">See All</span>
-        </div>
-        <p style="color:var(--text-secondary);font-size:12px;margin-bottom:12px;">Most searched peptides this week</p>
-        <!-- Trending rows -->
-        <div class="card" style="display:flex;align-items:center;gap:12px;">
-          <div style="font-size:20px;font-weight:800;color:var(--electric);width:36px;">#1</div>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">BPC-157</div><div style="font-size:11px;color:var(--text-secondary);">Recovery</div></div>
-          <span style="color:var(--green);font-size:13px;">↗</span>
-        </div>
-        <div class="card" style="display:flex;align-items:center;gap:12px;">
-          <div style="font-size:20px;font-weight:800;color:var(--electric);width:36px;">#2</div>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Semaglutide</div><div style="font-size:11px;color:var(--text-secondary);">Weight Loss</div></div>
-          <span style="color:var(--green);font-size:13px;">↗</span>
-        </div>
-        <div class="card" style="display:flex;align-items:center;gap:12px;">
-          <div style="font-size:20px;font-weight:800;color:var(--electric);width:36px;">#3</div>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">GHK-Cu</div><div style="font-size:11px;color:var(--text-secondary);">Anti-Aging</div></div>
-          <span style="color:var(--text-secondary);font-size:13px;">→</span>
-        </div>
+      <div class="stack">
+        <button class="card list-row" data-action="goal" data-goal="Weight Loss">
+          <span class="score">🔥</span><span><h3>Weight Loss</h3><p>GLP, GIP, amylin, and metabolic leads.</p></span>
+        </button>
+        <button class="card list-row" data-action="goal" data-goal="Recovery">
+          <span class="score">🩹</span><span><h3>Recovery</h3><p>Repair, tendon, gut, and inflammation research.</p></span>
+        </button>
+        <button class="card list-row" data-action="goal" data-goal="Longevity">
+          <span class="score">⏳</span><span><h3>Longevity</h3><p>Mitochondria, immune age, and watchlist science.</p></span>
+        </button>
+        <button class="btn" data-screen-target="home">Start exploring</button>
       </div>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item active"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🔍</div><span>Search</span></div>
-    </div>
-  </div>
-</div>
+    </section>
 
-<!-- ==================== ENCYCLOPEDIA TAB ==================== -->
-<div class="phone">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">BIBLE</div>
-    <div class="screen-content" style="padding:16px;">
-      <div style="font-size:28px;font-weight:900;color:var(--text);margin-bottom:16px;">The Bible</div>
-      <!-- Search bar -->
-      <div style="background:var(--navy-light);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
-        <span style="color:var(--text-muted);">🔍</span>
-        <span style="color:var(--text-muted);font-size:14px;">Search peptides...</span>
-      </div>
-      <!-- Category chips -->
-      <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;">
-        <div class="chip active">All</div>
-        <div class="chip">🩹 Recovery</div>
-        <div class="chip">✨ Anti-Aging</div>
-        <div class="chip">🔥 Weight Loss</div>
-        <div class="chip">🧠 Cognitive</div>
-      </div>
-      <!-- Peptide rows -->
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:44px;height:44px;border-radius:50%;border:3px solid var(--electric);display:flex;align-items:center;justify-content:center;position:relative;">
-          <svg width="44" height="44" style="position:absolute;transform:rotate(-90deg);"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--electric)" stroke-width="3" stroke-dasharray="95 120" stroke-linecap="round"/></svg>
-          <span style="font-size:11px;font-weight:700;color:var(--text);z-index:1;">87</span>
-        </div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">BPC-157</div><div style="font-size:11px;color:var(--text-secondary);">Recovery</div></div>
-        <span class="tag green">FREE</span>
-        <span style="color:var(--text-muted);font-size:12px;">›</span>
-      </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:44px;height:44px;border-radius:50%;border:3px solid var(--electric);display:flex;align-items:center;justify-content:center;position:relative;">
-          <svg width="44" height="44" style="position:absolute;transform:rotate(-90deg);"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--green)" stroke-width="3" stroke-dasharray="115 120" stroke-linecap="round"/></svg>
-          <span style="font-size:11px;font-weight:700;color:var(--text);z-index:1;">98</span>
-        </div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">Semaglutide</div><div style="font-size:11px;color:var(--text-secondary);">Weight Loss</div></div>
-        <span class="tag green">FREE</span>
-        <span style="color:var(--text-muted);font-size:12px;">›</span>
-      </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:44px;height:44px;border-radius:50%;border:3px solid var(--electric);display:flex;align-items:center;justify-content:center;position:relative;">
-          <svg width="44" height="44" style="position:absolute;transform:rotate(-90deg);"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--electric)" stroke-width="3" stroke-dasharray="85 120" stroke-linecap="round"/></svg>
-          <span style="font-size:11px;font-weight:700;color:var(--text);z-index:1;">78</span>
-        </div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">GHK-Cu</div><div style="font-size:11px;color:var(--text-secondary);">Anti-Aging</div></div>
-        <span class="tag green">FREE</span>
-        <span style="color:var(--text-muted);font-size:12px;">›</span>
-      </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:44px;height:44px;border-radius:50%;border:3px solid var(--electric);display:flex;align-items:center;justify-content:center;position:relative;">
-          <svg width="44" height="44" style="position:absolute;transform:rotate(-90deg);"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--electric)" stroke-width="3" stroke-dasharray="75 120" stroke-linecap="round"/></svg>
-          <span style="font-size:11px;font-weight:700;color:var(--text);z-index:1;">72</span>
-        </div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">TB-500</div><div style="font-size:11px;color:var(--text-secondary);">Recovery</div></div>
-        <span style="color:var(--text-muted);font-size:14px;">🔒</span>
-        <span style="color:var(--text-muted);font-size:12px;">›</span>
-      </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:44px;height:44px;border-radius:50%;border:3px solid var(--electric);display:flex;align-items:center;justify-content:center;position:relative;">
-          <svg width="44" height="44" style="position:absolute;transform:rotate(-90deg);"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--cyan)" stroke-width="3" stroke-dasharray="68 120" stroke-linecap="round"/></svg>
-          <span style="font-size:11px;font-weight:700;color:var(--text);z-index:1;">65</span>
-        </div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">Epithalon</div><div style="font-size:11px;color:var(--text-secondary);">Longevity</div></div>
-        <span style="color:var(--text-muted);font-size:14px;">🔒</span>
-        <span style="color:var(--text-muted);font-size:12px;">›</span>
-      </div>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item active"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🔍</div><span>Search</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== PEPTIDE DETAIL ==================== -->
-<div class="phone">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">PEPTIDE DETAIL</div>
-    <div class="screen-content">
-      <!-- Header -->
-      <div style="background:linear-gradient(135deg, var(--navy), rgba(0,180,216,0.3));padding:24px 20px;text-align:center;">
-        <div style="font-size:30px;font-weight:900;color:var(--text);margin-bottom:6px;">BPC-157</div>
-        <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;">The body's repair peptide — heals gut, tendons, muscles, and more</p>
-        <div style="display:flex;justify-content:center;gap:16px;">
-          <div style="background:rgba(15,39,68,0.6);padding:8px 16px;border-radius:12px;text-align:center;">
-            <div style="font-size:20px;font-weight:800;color:var(--electric);">87</div>
-            <div style="font-size:10px;color:var(--text-secondary);">Evidence</div>
-          </div>
-          <div style="background:rgba(15,39,68,0.6);padding:8px 16px;border-radius:12px;text-align:center;">
-            <div style="font-size:20px;font-weight:800;color:var(--electric);">#1</div>
-            <div style="font-size:10px;color:var(--text-secondary);">Popularity</div>
-          </div>
-        </div>
-      </div>
-      <div style="padding:16px;">
-        <!-- What it does -->
-        <div class="card">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-            <span style="color:var(--electric);">⚡</span>
-            <span style="font-weight:700;color:var(--text);">What It Does</span>
-            <span style="flex:1"></span>
-            <span style="color:var(--text-muted);font-size:12px;">↗ Share</span>
-          </div>
-          <p style="color:var(--text);font-size:14px;line-height:1.6;">Body Protection Compound-157 is derived from human gastric juice. Remarkable healing across multiple systems — gut lining, tendons, muscles, ligaments, and even the brain.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
-            <span class="tag">Gut healing</span><span class="tag">Tendon repair</span><span class="tag">Anti-inflammatory</span><span class="tag">Neuroprotective</span>
-          </div>
-        </div>
-        <!-- Dosage -->
-        <div class="card">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-            <span style="color:var(--electric);">💉</span>
-            <span style="font-weight:700;color:var(--text);">Dosage Guide</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-            <span style="font-size:13px;color:var(--text-secondary);">Typical Dose</span>
-            <span style="font-size:13px;font-weight:600;color:var(--text);">250-500 mcg</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-            <span style="font-size:13px;color:var(--text-secondary);">Frequency</span>
-            <span style="font-size:13px;font-weight:600;color:var(--text);">1-2x daily</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-            <span style="font-size:13px;color:var(--text-secondary);">Cycle Length</span>
-            <span style="font-size:13px;font-weight:600;color:var(--text);">4-8 weeks</span>
-          </div>
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <span class="tag">SubQ</span><span class="tag">IM</span><span class="tag">Oral</span>
-          </div>
-        </div>
-        <!-- Evidence -->
-        <div class="card">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-            <span style="color:var(--electric);">📊</span>
-            <span style="font-weight:700;color:var(--text);">Evidence Score</span>
-            <span style="flex:1"></span>
-            <span style="font-size:13px;font-weight:600;color:var(--green);">Strong Evidence</span>
-          </div>
-          <div class="evidence-bar"><div class="evidence-fill high" style="width:87%;"></div></div>
-          <p style="color:var(--text-secondary);font-size:12px;margin-top:8px;">100+ research papers. Peer-reviewed studies on wound healing, gut protection, and tissue repair.</p>
-        </div>
-        <!-- Side effects -->
-        <div class="card">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-            <span style="color:var(--amber);">⚠️</span>
-            <span style="font-weight:700;color:var(--text);">Side Effects & Risks</span>
-          </div>
-          <p style="color:var(--text);font-size:14px;line-height:1.6;">Generally well-tolerated. Rare reports of mild nausea or dizziness. No significant adverse effects in studies.</p>
-        </div>
-      </div>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item active"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🔍</div><span>Search</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== MY JOURNEY TAB ==================== -->
-<div class="phone">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">MY JOURNEY</div>
-    <div class="screen-content" style="padding:16px;">
-      <div style="font-size:28px;font-weight:900;color:var(--text);margin-bottom:16px;">My Journey</div>
-      <!-- Date nav -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <span style="color:var(--electric);font-size:18px;cursor:pointer;">‹</span>
-        <div style="text-align:center;">
-          <div style="font-weight:700;color:var(--text);">Today</div>
-          <div style="font-size:12px;color:var(--text-secondary);">April 12, 2026</div>
-        </div>
-        <span style="color:var(--text-muted);font-size:18px;">›</span>
-      </div>
-      <!-- Streak -->
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <span class="streak-fire">🔥</span>
+    <section class="screen" data-screen="home">
+      <div class="between">
         <div>
-          <div style="font-weight:700;color:var(--text);">12 Day Streak</div>
-          <div style="font-size:12px;color:var(--text-secondary);">Keep it going!</div>
+          <div class="eyebrow">Home</div>
+          <h1 id="homeTitle">Your peptide radar is ready.</h1>
         </div>
+        <button class="btn secondary small" data-screen-target="settings">⚙</button>
       </div>
-      <!-- Today's doses -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <div class="section-title" style="margin-bottom:0;">Today's Doses</div>
-        <span style="font-size:13px;font-weight:600;color:var(--electric);">Manage Stack</span>
+      <div class="hero">
+        <h2>Secret Lab: future research</h2>
+        <p>Pipeline signals, credibility labels, and the weird stuff people will search for next.</p>
+        <button class="btn gold small" data-screen-target="lab">Open Lab Radar</button>
       </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">BPC-157</div><div style="font-size:12px;color:var(--text-secondary);">250 mcg SubQ</div></div>
-        <button style="background:var(--green);color:white;border:none;padding:8px 20px;border-radius:100px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;">Take ✓</button>
+      <div class="grid">
+        <button class="card" data-screen-target="bible"><h3>📖 Bible</h3><p>Search the 200+ map</p></button>
+        <button class="card" data-screen-target="discover"><h3>✨ Discover</h3><p>Search by goal</p></button>
       </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">GHK-Cu</div><div style="font-size:12px;color:var(--text-secondary);">1 mg SubQ</div></div>
-        <button style="background:var(--green);color:white;border:none;padding:8px 20px;border-radius:100px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;">Take ✓</button>
+      <div class="section">Trending Now</div>
+      <div id="trendingList" class="stack"></div>
+    </section>
+
+    <section class="screen" data-screen="bible">
+      <div class="between">
+        <div>
+          <div class="eyebrow">Bible</div>
+          <h1>Search the map.</h1>
+        </div>
+        <button class="btn secondary small" data-screen-target="home">Home</button>
       </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;opacity:0.5;">
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);">Semaglutide</div><div style="font-size:12px;color:var(--text-secondary);">0.5 mg SubQ — Weekly</div></div>
-        <span style="color:var(--text-muted);font-size:12px;font-weight:600;">Wed</span>
+      <input id="search" class="search" placeholder="Search peptide, goal, or class">
+      <div class="chips" id="filters"></div>
+      <div class="between">
+        <p><strong id="resultCount">0</strong> visible profiles</p>
+        <span class="pill gold">200+ total</span>
       </div>
-      <!-- Quick links grid -->
-      <div class="section-title" style="margin-top:8px;">Journey</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div style="background:var(--navy-light);border-radius:16px;padding:20px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">📅</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text);">Diary</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:20px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🧍</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text);">Injection Sites</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:20px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">📈</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text);">Metrics</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:20px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🔖</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text);">Bookmarks</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:20px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">📷</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text);">Progress</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:20px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">📋</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text);">Protocols</div>
-        </div>
+      <div id="peptideList" class="stack" style="margin-top:10px;"></div>
+    </section>
+
+    <section class="screen" data-screen="detail">
+      <button class="btn secondary small" data-action="back">← Back</button>
+      <div class="hero" id="detailHero"></div>
+      <div class="grid" id="detailScores"></div>
+      <div class="section">Quick Read</div>
+      <div class="card"><p id="detailBody"></p></div>
+      <div class="section">Safety Frame</div>
+      <div class="card danger-card">
+        <h3>Not medical advice</h3>
+        <p id="detailSafety">Educational research summary only. Confirm any health decision with a qualified clinician.</p>
       </div>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item active"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🔍</div><span>Search</span></div>
+    </section>
+
+    <section class="screen" data-screen="discover">
+      <div class="eyebrow">Discover</div>
+      <h1>Find the right lane.</h1>
+      <p>Pick a goal and evidence preference. Results open into the same detail layout.</p>
+      <div class="section">Evidence Preference</div>
+      <div class="chips" id="evidenceGrid"></div>
+      <button id="findBtn" class="btn" disabled data-screen-target="results">Find peptides</button>
+      <div class="section">Goal</div>
+      <div class="grid" id="goalGrid"></div>
+      <div class="card gold-card" style="margin-top:12px;">
+        <div class="between"><div><h3>Bible Pass preview</h3><p>Free tier shows the first signals. Premium unlocks the full match context.</p></div><span class="score">↗</span></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="results">
+      <button class="btn secondary small" data-screen-target="discover">← Refine</button>
+      <div class="eyebrow">Match Results</div>
+      <h1 id="resultsTitle">Best matches</h1>
+      <div id="resultList" class="stack"></div>
+    </section>
+
+    <section class="screen" data-screen="lab">
+      <div class="eyebrow">Secret Lab</div>
+      <h1>Frontier radar.</h1>
+      <p>Not hype-as-fact. Every signal gets a credibility label.</p>
+      <div class="hero gold-card">
+        <div class="pill gold">Featured</div>
+        <h2>Retatrutide</h2>
+        <p>Late-stage incretin research. High signal, high attention, still source-framed.</p>
+        <button class="btn gold small" data-detail="retatrutide">Explore signal</button>
+      </div>
+      <div class="grid">
+        <button class="card" data-detail="bimagrumab"><h3>Bimagrumab</h3><p>Muscle-preserving metabolic angle</p></button>
+        <button class="card" data-detail="cagrisema"><h3>CagriSema</h3><p>Combo metabolic pipeline</p></button>
+      </div>
+      <div class="section">Weekly Intel</div>
+      <div class="stack">
+        <button class="card list-row" data-detail="elamipretide"><span class="score">SS</span><span><h3>SS-31 / Elamipretide</h3><p>Mitochondrial watchlist, partial verification.</p></span></button>
+        <button class="card list-row" data-screen-target="paywall"><span class="score">🔒</span><span><h3>Unlock source trail</h3><p>Premium adds source links and the full watchlist.</p></span></button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="track">
+      <div class="between">
+        <div>
+          <div class="eyebrow">Track</div>
+          <h1>Only if you need it.</h1>
+        </div>
+        <button class="btn gold small" data-action="openAdd">+ Add</button>
+      </div>
+      <div id="emptyStack" class="card">
+        <h3>No active peptides</h3>
+        <p>Add your first peptide to unlock reminders, dose logging, and diary notes.</p>
+        <button class="btn small" data-action="openAdd" style="margin-top:12px;">Add first peptide</button>
+      </div>
+      <div id="activeStack" class="stack hide"></div>
+      <div class="section">Today</div>
+      <div class="card"><p>Tracking is intentionally secondary. The app should still be valuable if users only want research.</p></div>
+    </section>
+
+    <section class="screen" data-screen="paywall">
+      <button class="btn secondary small" data-action="back">× Close</button>
+      <div class="hero gold-card">
+        <div class="eyebrow">Bible Pass</div>
+        <h1>Unlock everything.</h1>
+        <p>Full 200+ map, Lab source trail, deeper goal matching, and tracking tools.</p>
+      </div>
+      <button class="card gold-card between plan" data-plan="yearly"><span><h3>Yearly</h3><p>Best value</p></span><strong>$39.99/yr</strong></button>
+      <button class="card between plan" data-plan="monthly"><span><h3>Monthly</h3><p>Flexible access</p></span><strong>$6.99/mo</strong></button>
+      <button class="btn gold" data-action="mockPurchase">Start now</button>
+      <button class="btn secondary" data-action="mockRestore" style="margin-top:10px;">Restore purchases</button>
+      <p style="text-align:center;margin-top:10px;">Cancel anytime. Terms apply.</p>
+    </section>
+
+    <section class="screen" data-screen="settings">
+      <button class="btn secondary small" data-screen-target="home">← Home</button>
+      <div class="eyebrow">Settings</div>
+      <h1>Tester tools.</h1>
+      <div class="card between">
+        <span><h3>Premium test access</h3><p>Use this in TestFlight to inspect locked screens.</p></span>
+        <button id="premiumToggle" class="toggle" data-action="togglePremium" aria-label="Premium test access"></button>
+      </div>
+      <div class="card"><h3>Status</h3><p id="premiumStatus">Free preview mode</p></div>
+    </section>
+  </main>
+
+  <nav class="nav hide" id="tabs" aria-label="Main tabs">
+    <button data-screen-target="home"><span>⌂</span>Home</button>
+    <button data-screen-target="bible"><span>📖</span>Bible</button>
+    <button data-screen-target="discover"><span>✨</span>Discover</button>
+    <button data-screen-target="lab"><span>🧪</span>Lab</button>
+    <button data-screen-target="track"><span>✓</span>Track</button>
+  </nav>
+
+  <div class="modal" id="addModal">
+    <div class="sheet">
+      <div class="between"><h2>Add peptide</h2><button class="btn secondary small" data-action="closeAdd">Close</button></div>
+      <div class="stack" style="margin-top:10px;">
+        <input id="stackName" class="search" placeholder="Peptide name" value="BPC-157">
+        <input id="stackDose" class="search" placeholder="Dose" value="250 mcg">
+        <div class="chips">
+          <button class="chip active" data-frequency="Daily">Daily</button>
+          <button class="chip" data-frequency="Weekly">Weekly</button>
+          <button class="chip" data-frequency="Custom">Custom</button>
+        </div>
+        <button class="btn" data-action="saveStack">Save peptide</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ==================== INJECTION DIARY / CALENDAR ==================== -->
-<div class="phone">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">INJECTION DIARY</div>
-    <div class="screen-content" style="padding:16px;">
-      <div style="font-size:28px;font-weight:900;color:var(--text);margin-bottom:16px;">Injection Diary</div>
-      <!-- Calendar heatmap -->
-      <div class="card">
-        <div style="font-weight:700;color:var(--text);margin-bottom:12px;">Adherence — April 2026</div>
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:8px;">
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">S</div>
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">M</div>
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">T</div>
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">W</div>
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">T</div>
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">F</div>
-          <div style="text-align:center;font-size:10px;color:var(--text-muted);">S</div>
-        </div>
-        <div class="heatmap">
-          <div class="heat-cell empty"></div><div class="heat-cell empty"></div><div class="heat-cell empty"></div>
-          <div class="heat-cell green">1</div><div class="heat-cell green">2</div><div class="heat-cell green">3</div><div class="heat-cell amber">4</div>
-          <div class="heat-cell green">5</div><div class="heat-cell green">6</div><div class="heat-cell red">7</div><div class="heat-cell green">8</div>
-          <div class="heat-cell green">9</div><div class="heat-cell green">10</div><div class="heat-cell green">11</div>
-          <div class="heat-cell green">12</div>
-          <div class="heat-cell empty"></div><div class="heat-cell empty"></div><div class="heat-cell empty"></div><div class="heat-cell empty"></div><div class="heat-cell empty"></div><div class="heat-cell empty"></div>
-        </div>
-        <div style="display:flex;gap:16px;margin-top:12px;">
-          <div style="display:flex;align-items:center;gap:4px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--green);"></div><span style="font-size:10px;color:var(--text-muted);">All taken</span></div>
-          <div style="display:flex;align-items:center;gap:4px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--amber);"></div><span style="font-size:10px;color:var(--text-muted);">Partial</span></div>
-          <div style="display:flex;align-items:center;gap:4px;"><div style="width:8px;height:8px;border-radius:50%;background:rgba(255,23,68,0.5);"></div><span style="font-size:10px;color:var(--text-muted);">Missed</span></div>
-        </div>
-      </div>
-      <!-- Recent logs -->
-      <div class="section-title">Recent Logs</div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:10px;height:10px;border-radius:50%;background:var(--green);"></div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:14px;">BPC-157</div><div style="font-size:12px;color:var(--text-secondary);">250 mcg — Left abdomen</div></div>
-        <div style="font-size:12px;color:var(--text-muted);">8:15 AM</div>
-      </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:10px;height:10px;border-radius:50%;background:var(--green);"></div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:14px;">GHK-Cu</div><div style="font-size:12px;color:var(--text-secondary);">1 mg — Right deltoid</div></div>
-        <div style="font-size:12px;color:var(--text-muted);">8:20 AM</div>
-      </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px;">
-        <div style="width:10px;height:10px;border-radius:50%;background:var(--amber);"></div>
-        <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:14px;">BPC-157</div><div style="font-size:12px;color:var(--text-secondary);">250 mcg — Right abdomen</div></div>
-        <div style="font-size:12px;color:var(--text-muted);">Yesterday</div>
-      </div>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item active"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🔍</div><span>Search</span></div>
-    </div>
-  </div>
-</div>
+<script>
+const peptides = [
+  { id: "semaglutide", name: "Semaglutide", category: "Weight Loss", evidence: 96, popularity: 1, status: "FDA", access: "free", pitch: "Approved GLP-1 reference with strong clinical evidence.", safety: "Source-backed dosing belongs in labeling and clinician guidance." },
+  { id: "retatrutide", name: "Retatrutide", category: "Weight Loss", evidence: 78, popularity: 2, status: "Phase 3", access: "premium", pitch: "Triple incretin frontier signal from late-stage metabolic research.", safety: "Pipeline research only. Not an approved consumer protocol." },
+  { id: "tirzepatide", name: "Tirzepatide", category: "Weight Loss", evidence: 95, popularity: 3, status: "FDA", access: "premium", pitch: "Approved GIP/GLP-1 comparator with major obesity data.", safety: "Use official labeling and clinician oversight." },
+  { id: "bpc157", name: "BPC-157", category: "Recovery", evidence: 36, popularity: 4, status: "Early", access: "free", pitch: "High public interest but limited trustworthy human data.", safety: "Educational only. No unsourced dosage guidance should be treated as medical advice." },
+  { id: "tb500", name: "TB-500", category: "Recovery", evidence: 40, popularity: 5, status: "Early", access: "premium", pitch: "Repair and recovery discussion with experimental status.", safety: "Experimental research context only." },
+  { id: "ghkcu", name: "GHK-Cu", category: "Skin & Hair", evidence: 58, popularity: 6, status: "Human+", access: "free", pitch: "Skin, hair, and copper-peptide interest with a broader evidence base.", safety: "Topical and injectable discussions should not be conflated." },
+  { id: "bremelanotide", name: "Bremelanotide", category: "Sexual Health", evidence: 82, popularity: 7, status: "FDA", access: "premium", pitch: "Approved PT-141 profile for a specific clinical indication.", safety: "Do not generalize outside official labeling." },
+  { id: "tesamorelin", name: "Tesamorelin", category: "Metabolic", evidence: 76, popularity: 8, status: "FDA", access: "premium", pitch: "Approved comparator in metabolic and body-composition discussions.", safety: "Clinician-supervised prescription context." },
+  { id: "elamipretide", name: "SS-31 / Elamipretide", category: "Longevity", evidence: 45, popularity: 9, status: "Watch", access: "premium", pitch: "Mitochondrial peptide watchlist with partial verification.", safety: "No source-backed consumer dosing in this preview." },
+  { id: "cagrisema", name: "CagriSema", category: "Weight Loss", evidence: 74, popularity: 10, status: "Phase 3", access: "premium", pitch: "Cagrilintide plus semaglutide combination signal.", safety: "Pipeline/clinical-trial context only." },
+  { id: "bimagrumab", name: "Bimagrumab", category: "Body Composition", evidence: 62, popularity: 11, status: "Human+", access: "premium", pitch: "Muscle-preserving metabolic angle watched by frontier users.", safety: "Not a peptide protocol; classify carefully." },
+  { id: "kisspeptin", name: "Kisspeptin", category: "Hormone", evidence: 48, popularity: 12, status: "Watch", access: "premium", pitch: "Hormone-axis research profile with partial verification.", safety: "Research context only." }
+];
 
-<!-- ==================== SECRET LAB TAB ==================== -->
-<div class="phone">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label" style="background:rgba(255,215,0,0.15);color:var(--gold);">SECRET LAB</div>
-    <div class="screen-content" style="padding:16px;text-align:center;">
-      <div style="margin-top:16px;margin-bottom:24px;">
-        <div class="glow-gold float" style="font-size:60px;margin-bottom:16px;">🧪</div>
-        <div style="font-size:28px;font-weight:900;color:var(--gold);margin-bottom:8px;">Secret Research Lab</div>
-        <p style="color:var(--text-secondary);font-size:13px;line-height:1.5;">Classified peptide intelligence.<br>What's coming next will change everything.</p>
-      </div>
-      <div style="text-align:left;">
-        <div class="card premium" style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:22px;">👁️‍🗨️</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Coming Next</div><div style="font-size:12px;color:var(--text-secondary);">Peptides in development & clinical trials</div></div>
-          <div style="display:flex;align-items:center;gap:4px;"><span style="color:var(--gold);font-weight:700;">8</span><span style="color:var(--text-muted);">🔒</span></div>
-        </div>
-        <div class="card premium" style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:22px;">⬆️</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Next-Gen Upgrades</div><div style="font-size:12px;color:var(--text-secondary);">The successors to today's top peptides</div></div>
-          <div style="display:flex;align-items:center;gap:4px;"><span style="color:var(--gold);font-weight:700;">5</span><span style="color:var(--text-muted);">🔒</span></div>
-        </div>
-        <div class="card premium" style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:22px;">🧬</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Experimental Stacks</div><div style="font-size:12px;color:var(--text-secondary);">Combination research being studied</div></div>
-          <div style="display:flex;align-items:center;gap:4px;"><span style="color:var(--gold);font-weight:700;">12</span><span style="color:var(--text-muted);">🔒</span></div>
-        </div>
-        <div class="card premium" style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:22px;">📰</span>
-          <div style="flex:1"><div style="font-weight:700;color:var(--text);">Weekly Intel Drops</div><div style="font-size:12px;color:var(--text-secondary);">Latest findings & conference highlights</div></div>
-          <div style="display:flex;align-items:center;gap:4px;"><span style="color:var(--gold);font-weight:700;">3</span><span style="color:var(--text-muted);">🔒</span></div>
-        </div>
-      </div>
-      <div style="margin-top:20px;">
-        <p style="color:var(--text-secondary);font-size:13px;margin-bottom:12px;">Unlock full access to the Secret Lab</p>
-        <button class="btn-gold">🔓 Get Bible Pass</button>
-      </div>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item active"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🔍</div><span>Search</span></div>
-    </div>
-  </div>
-</div>
+const goals = ["Weight Loss", "Recovery", "Skin & Hair", "Longevity", "Mood", "Sexual Health", "Cognitive", "Sleep"];
+const evidence = ["Any", "Human+", "FDA"];
+let state = {
+  screen: "onboarding",
+  previous: "home",
+  selectedGoal: "",
+  evidence: "Any",
+  filter: "All",
+  search: "",
+  premium: false,
+  stack: [],
+  selectedPlan: "yearly"
+};
 
-<!-- ==================== GOAL SEARCH TAB ==================== -->
-<div class="phone">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label">GOAL SEARCH</div>
-    <div class="screen-content" style="padding:16px;text-align:center;">
-      <div style="margin-top:16px;margin-bottom:24px;">
-        <div class="screen-title" style="margin-bottom:8px;">I want to...</div>
-        <p style="color:var(--text-secondary);font-size:14px;">Select your goals and we'll find the right peptides</p>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;">
-        <div style="background:rgba(0,180,216,0.7);border-radius:16px;padding:24px 12px;border:2px solid var(--electric);">
-          <div style="font-size:28px;margin-bottom:8px;">✨</div>
-          <div style="font-weight:700;color:white;">Anti-Aging</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:24px 12px;">
-          <div style="font-size:28px;margin-bottom:8px;">🔥</div>
-          <div style="font-weight:700;color:var(--text);">Weight Loss</div>
-        </div>
-        <div style="background:rgba(0,200,83,0.6);border-radius:16px;padding:24px 12px;border:2px solid var(--green);">
-          <div style="font-size:28px;margin-bottom:8px;">💪</div>
-          <div style="font-weight:700;color:white;">Muscle Growth</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:24px 12px;">
-          <div style="font-size:28px;margin-bottom:8px;">🧠</div>
-          <div style="font-weight:700;color:var(--text);">Cognitive</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:24px 12px;">
-          <div style="font-size:28px;margin-bottom:8px;">🩹</div>
-          <div style="font-weight:700;color:var(--text);">Recovery</div>
-        </div>
-        <div style="background:var(--navy-light);border-radius:16px;padding:24px 12px;">
-          <div style="font-size:28px;margin-bottom:8px;">🌙</div>
-          <div style="font-weight:700;color:var(--text);">Sleep</div>
-        </div>
-      </div>
-      <button class="btn-primary" style="margin-top:20px;">🔍 Find Peptides (2 goals)</button>
-    </div>
-    <div class="tab-bar">
-      <div class="tab-item"><div style="font-size:20px;">🏠</div><span>Home</span></div>
-      <div class="tab-item"><div style="font-size:20px;">📖</div><span>Bible</span></div>
-      <div class="tab-item"><div style="font-size:20px;">❤️</div><span>Journey</span></div>
-      <div class="tab-item"><div style="font-size:20px;">🧪</div><span>Lab</span></div>
-      <div class="tab-item active"><div style="font-size:20px;">🔍</div><span>Search</span></div>
-    </div>
-  </div>
-</div>
+function $(selector) { return document.querySelector(selector); }
+function $$(selector) { return Array.from(document.querySelectorAll(selector)); }
 
-<!-- ==================== PAYWALL ==================== -->
-<div class="phone no-tabs">
-  <div class="notch"></div>
-  <div class="phone-inner">
-    <div class="status-bar"></div>
-    <div class="screen-label" style="background:rgba(255,215,0,0.15);color:var(--gold);">PAYWALL</div>
-    <div class="screen-content" style="padding:20px;text-align:center;">
-      <div style="position:absolute;top:60px;right:16px;width:30px;height:30px;border-radius:50%;background:var(--navy-elevated);display:flex;align-items:center;justify-content:center;color:var(--text-muted);cursor:pointer;">✕</div>
-      <div style="margin-top:24px;margin-bottom:24px;">
-        <div style="font-size:50px;margin-bottom:12px;">📖</div>
-        <div style="font-size:28px;font-weight:900;color:var(--gold);margin-bottom:6px;">Bible Pass</div>
-        <p style="color:var(--text-secondary);font-size:14px;">Unlock the complete Peptide Bible</p>
-      </div>
-      <div style="text-align:left;margin-bottom:24px;">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><span style="color:var(--gold);">📖</span><span style="color:var(--text);font-size:14px;">30+ detailed peptide profiles</span></div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><span style="color:var(--gold);">🧪</span><span style="color:var(--text);font-size:14px;">Secret Research Lab access</span></div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><span style="color:var(--gold);">🔍</span><span style="color:var(--text);font-size:14px;">Unlimited goal search</span></div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><span style="color:var(--gold);">❤️</span><span style="color:var(--text);font-size:14px;">Full journey tracking</span></div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><span style="color:var(--gold);">🔔</span><span style="color:var(--text);font-size:14px;">Priority notifications</span></div>
-        <div style="display:flex;align-items:center;gap:12px;"><span style="color:var(--gold);">📰</span><span style="color:var(--text);font-size:14px;">Weekly intel drops</span></div>
-      </div>
-      <div class="plan-card selected">
-        <div><div style="font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;">Yearly <span class="tag green">Save 52%</span></div><div style="font-size:12px;color:var(--text-secondary);">$3.33/mo</div></div>
-        <div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--gold);">$39.99/yr</span><span style="color:var(--gold);">●</span></div>
-      </div>
-      <div class="plan-card">
-        <div><div style="font-weight:700;color:var(--text);">Monthly</div></div>
-        <div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--text-secondary);">$6.99/mo</span><span style="color:var(--text-muted);">○</span></div>
-      </div>
-      <button class="btn-gold" style="margin-top:16px;margin-bottom:12px;">Subscribe Now</button>
-      <p style="color:var(--text-muted);font-size:11px;margin-bottom:8px;">Cancel anytime. Recurring billing. Terms apply.</p>
-      <button style="background:none;border:none;color:var(--text-muted);font-size:13px;font-family:inherit;cursor:pointer;">Restore Purchases</button>
-    </div>
-  </div>
-</div>
+function setScreen(screen) {
+  state.previous = state.screen;
+  state.screen = screen;
+  $$(".screen").forEach(el => el.classList.toggle("active", el.dataset.screen === screen));
+  $("#tabs").classList.toggle("hide", ["onboarding", "detail", "paywall", "settings"].includes(screen));
+  $$("#tabs button").forEach(btn => btn.classList.toggle("active", btn.dataset.screenTarget === screen));
+  render();
+}
 
+function openDetail(id) {
+  state.detail = peptides.find(p => p.id === id) || peptides[0];
+  setScreen("detail");
+}
+
+function renderPeptideRow(p) {
+  const locked = p.access === "premium" && !state.premium;
+  return `
+    <button class="card list-row ${locked ? "gold-card" : ""}" data-detail="${p.id}">
+      <span class="score">${p.evidence}</span>
+      <span style="flex:1">
+        <h3>${p.name}</h3>
+        <p>${p.pitch}</p>
+        <span class="pill blue">${p.status}</span>
+        <span class="pill ${p.access === "free" ? "green" : "gold"}">${locked ? "Bible Pass" : p.category}</span>
+      </span>
+      <strong>${locked ? "🔒" : "›"}</strong>
+    </button>`;
+}
+
+function render() {
+  $("#homeTitle").textContent = state.selectedGoal ? `${state.selectedGoal} radar is ready.` : "Your peptide radar is ready.";
+  $("#trendingList").innerHTML = peptides.slice(0, 4).map(renderPeptideRow).join("");
+
+  $("#filters").innerHTML = ["All", "FDA", "Human+", "Early", "Watch"].map(f => `<button class="chip ${state.filter === f ? "active" : ""}" data-filter="${f}">${f}</button>`).join("");
+  const visible = peptides.filter(p => {
+    const searchOk = !state.search || `${p.name} ${p.category} ${p.pitch}`.toLowerCase().includes(state.search.toLowerCase());
+    const filterOk = state.filter === "All" || p.status === state.filter || (state.filter === "Human+" && ["Human+", "FDA", "Phase 3"].includes(p.status));
+    return searchOk && filterOk;
+  });
+  $("#resultCount").textContent = visible.length;
+  $("#peptideList").innerHTML = visible.map(renderPeptideRow).join("");
+
+  $("#goalGrid").innerHTML = goals.map(g => `<button class="card goal ${state.selectedGoal === g ? "active" : ""}" data-goal="${g}"><div class="icon">${goalIcon(g)}</div><h3>${g}</h3></button>`).join("");
+  $("#evidenceGrid").innerHTML = evidence.map(e => `<button class="chip ${state.evidence === e ? "active" : ""}" data-evidence="${e}">${e}</button>`).join("");
+  $("#findBtn").disabled = !state.selectedGoal;
+  $("#findBtn").textContent = state.selectedGoal ? `Find peptides (${matchResults().length} matches)` : "Choose a goal";
+  $("#resultList").innerHTML = matchResults().map(renderPeptideRow).join("");
+  $("#resultsTitle").textContent = state.selectedGoal ? `${state.selectedGoal} matches` : "Best matches";
+
+  const detail = state.detail || peptides[0];
+  const isLockedDetail = detail.access === "premium" && !state.premium;
+  $("#detailHero").innerHTML = `<div class="eyebrow">${detail.category}</div><h1>${detail.name}</h1><p>${detail.pitch}</p><span class="pill gold">${isLockedDetail ? "Premium preview" : "Unlocked"}</span>${isLockedDetail ? '<button class="btn gold small" data-screen-target="paywall">Unlock source trail</button>' : ""}`;
+  $("#detailScores").innerHTML = `<div class="card"><h3>${detail.evidence}</h3><p>Evidence</p></div><div class="card"><h3>#${detail.popularity}</h3><p>Popularity</p></div><div class="card"><h3>${detail.status}</h3><p>Status</p></div><div class="card"><h3>${detail.access === "free" || state.premium ? "Open" : "Locked"}</h3><p>Access</p></div>`;
+  $("#detailBody").textContent = isLockedDetail ? "This preview shows the headline signal. Bible Pass unlocks the source trail, deeper notes, and full context." : detail.pitch;
+  $("#detailSafety").textContent = detail.safety;
+
+  $("#premiumToggle").classList.toggle("on", state.premium);
+  $("#premiumStatus").textContent = state.premium ? "Premium test access is on" : "Free preview mode";
+  $("#emptyStack").classList.toggle("hide", state.stack.length > 0);
+  $("#activeStack").classList.toggle("hide", state.stack.length === 0);
+  $("#activeStack").innerHTML = state.stack.map(item => `<div class="card between"><span><h3>${item.name}</h3><p>${item.dose} - ${item.frequency}</p></span><button class="btn small secondary" data-action="markTaken">Log</button></div>`).join("");
+  $$(".plan").forEach(plan => plan.classList.toggle("gold-card", plan.dataset.plan === state.selectedPlan));
+}
+
+function goalIcon(goal) {
+  return {"Weight Loss":"🔥","Recovery":"🩹","Skin & Hair":"☺","Longevity":"⏳","Mood":"☀","Sexual Health":"♥","Cognitive":"🧠","Sleep":"☾"}[goal] || "✨";
+}
+
+function matchResults() {
+  let results = peptides.filter(p => p.category === state.selectedGoal || p.pitch.includes(state.selectedGoal) || (state.selectedGoal === "Longevity" && ["Longevity", "Metabolic"].includes(p.category)));
+  if (state.evidence === "FDA") results = results.filter(p => p.status === "FDA");
+  if (state.evidence === "Human+") results = results.filter(p => ["Human+", "FDA", "Phase 3"].includes(p.status));
+  return results.sort((a, b) => b.evidence - a.evidence);
+}
+
+document.addEventListener("click", event => {
+  const target = event.target.closest("button");
+  if (!target) return;
+  if (target.dataset.screenTarget) setScreen(target.dataset.screenTarget);
+  if (target.dataset.detail) openDetail(target.dataset.detail);
+  if (target.dataset.goal) { state.selectedGoal = target.dataset.goal; render(); }
+  if (target.dataset.evidence) { state.evidence = target.dataset.evidence; render(); }
+  if (target.dataset.filter) { state.filter = target.dataset.filter; render(); }
+  if (target.dataset.plan) { state.selectedPlan = target.dataset.plan; render(); }
+  if (target.dataset.action === "back") setScreen(state.previous || "home");
+  if (target.dataset.action === "openAdd") $("#addModal").classList.add("active");
+  if (target.dataset.action === "closeAdd") $("#addModal").classList.remove("active");
+  if (target.dataset.action === "togglePremium") { state.premium = !state.premium; render(); }
+  if (target.dataset.action === "mockPurchase" || target.dataset.action === "mockRestore") { state.premium = true; setScreen("home"); }
+  if (target.dataset.action === "saveStack") {
+    state.stack.push({ name: $("#stackName").value || "BPC-157", dose: $("#stackDose").value || "250 mcg", frequency: document.querySelector("[data-frequency].active")?.dataset.frequency || "Daily" });
+    $("#addModal").classList.remove("active");
+    setScreen("track");
+  }
+  if (target.dataset.action === "markTaken") {
+    target.textContent = "Logged";
+    target.disabled = true;
+  }
+  if (target.dataset.frequency) {
+    $$("[data-frequency]").forEach(btn => btn.classList.remove("active"));
+    target.classList.add("active");
+  }
+});
+
+$("#search").addEventListener("input", event => { state.search = event.target.value; render(); });
+render();
+</script>
 </body>
 </html>

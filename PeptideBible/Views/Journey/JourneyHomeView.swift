@@ -20,6 +20,7 @@ struct JourneyHomeView: View {
     @State private var vm = JourneyViewModel()
     @State private var selectedTool: JourneyToolDestination?
     @State private var showAddToStack = false
+    @State private var showQuickLog = false
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,21 @@ struct JourneyHomeView: View {
             }
         }
         .onAppear { vm.loadTodaysData(modelContext: modelContext) }
+        .sheet(isPresented: $showQuickLog) {
+            QuickLogSheet(activePeptides: activePeptides) { active, site, notes in
+                vm.logDose(
+                    peptideID: active.peptideID,
+                    peptideName: active.peptideName,
+                    dose: active.dosage,
+                    route: active.route,
+                    site: site,
+                    notes: notes,
+                    modelContext: modelContext
+                )
+                showQuickLog = false
+            }
+            .presentationDetents([.medium])
+        }
     }
 
     // MARK: - Scrollable content
@@ -93,7 +109,7 @@ struct JourneyHomeView: View {
     }
 
     private var activePeptideName: String {
-        activePeptides.first?.peptideName ?? "No active protocol"
+        activePeptides.first?.peptideName ?? "Start your tracker"
     }
 
     private var weekLabel: String {
@@ -295,15 +311,45 @@ struct JourneyHomeView: View {
         .padding(.top, 14)
     }
 
+    @ViewBuilder
     private var emptyDosesCard: some View {
-        HStack {
-            Text("No doses scheduled today")
-                .font(PBType.body)
-                .foregroundColor(PB.Text.secondary)
+        if activePeptides.isEmpty {
+            Button { selectedTool = .myStack } label: {
+                emptyDosesCardContent
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add your first peptide")
+        } else {
+            emptyDosesCardContent
+        }
+    }
+
+    private var emptyDosesCardContent: some View {
+        HStack(spacing: 12) {
+            Image(systemName: activePeptides.isEmpty ? "plus.circle" : "checkmark.circle")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(PB.Accent.a300)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(PB.Accent.bg))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(activePeptides.isEmpty ? "Add your first peptide" : "No logs today")
+                    .font(PBType.sans(14, weight: .semibold))
+                    .foregroundColor(PB.Text.primary)
+                Text(activePeptides.isEmpty ? "Build your tracker in one tap." : "Tap + when you take a dose.")
+                    .font(PBType.sans(12))
+                    .foregroundColor(PB.Text.tertiary)
+                    .lineLimit(1)
+            }
             Spacer()
-            Button("Add to stack") { selectedTool = .myStack }
-                .buttonStyle(PBSolidButtonStyle(tone: .accent))
-                .fixedSize()
+            if activePeptides.isEmpty {
+                Text("ADD")
+                    .font(PBType.mono(10, weight: .semibold))
+                    .tracking(1.0)
+                    .foregroundColor(PB.Surface.bg0)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(PB.Accent.a500))
+            }
         }
         .padding(12)
         .background(
@@ -406,18 +452,24 @@ struct JourneyHomeView: View {
 
     // MARK: - FAB
 
+    @ViewBuilder
     private var fab: some View {
-        Button { selectedTool = .diary } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 20, weight: .heavy))
-                .foregroundColor(PB.Surface.bg0)
-                .frame(width: 46, height: 46)
-                .background(Circle().fill(PB.Accent.a500))
-                .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+        if !activePeptides.isEmpty {
+            Button {
+                showQuickLog = true
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 18, weight: .heavy))
+                    .foregroundColor(PB.Surface.bg0)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(PB.Accent.a500))
+                    .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Log dose")
+            .padding(.trailing, 18)
+            .padding(.bottom, 92)
         }
-        .buttonStyle(.plain)
-        .padding(.trailing, 18)
-        .padding(.bottom, 92)
     }
 }
 
@@ -430,4 +482,84 @@ enum JourneyToolDestination: Hashable, Identifiable {
     case metrics
 
     var id: Self { self }
+}
+
+private struct QuickLogSheet: View {
+    let activePeptides: [ActivePeptide]
+    let onSave: (ActivePeptide, String?, String?) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedID: PersistentIdentifier?
+    @State private var site = ""
+    @State private var notes = ""
+
+    private var selectedPeptide: ActivePeptide? {
+        if let selectedID,
+           let match = activePeptides.first(where: { $0.persistentModelID == selectedID }) {
+            return match
+        }
+        return activePeptides.first
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: PB.Space.s4) {
+                Text("Log today")
+                    .font(PBType.sans(26, weight: .semibold))
+                    .foregroundColor(PB.Text.primary)
+                Text("A personal tracker entry, not medical guidance.")
+                    .font(PBType.bodySmall)
+                    .foregroundColor(PB.Text.secondary)
+
+                if activePeptides.count > 1 {
+                    Picker("Peptide", selection: selectedBinding) {
+                        ForEach(activePeptides) { peptide in
+                            Text(peptide.peptideName).tag(Optional(peptide.persistentModelID))
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(PB.Accent.a300)
+                } else if let selectedPeptide {
+                    Text(selectedPeptide.peptideName)
+                        .font(PBType.title3)
+                        .foregroundColor(PB.Text.primary)
+                }
+
+                TextField("Site or context (optional)", text: $site)
+                    .textFieldStyle(.roundedBorder)
+
+                TextField("Note (optional)", text: $notes)
+                    .textFieldStyle(.roundedBorder)
+
+                Spacer()
+
+                Button {
+                    guard let selectedPeptide else { return }
+                    onSave(
+                        selectedPeptide,
+                        site.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : site,
+                        notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : notes
+                    )
+                } label: {
+                    Text("Save log")
+                }
+                .buttonStyle(PBSolidButtonStyle(tone: .accent))
+            }
+            .padding(PB.Space.s4)
+            .background(PB.Surface.bg1.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Cancel") { dismiss() }
+                        .foregroundColor(PB.Text.secondary)
+                }
+            }
+        }
+    }
+
+    private var selectedBinding: Binding<PersistentIdentifier?> {
+        Binding(
+            get: { selectedID ?? activePeptides.first?.persistentModelID },
+            set: { selectedID = $0 }
+        )
+    }
 }

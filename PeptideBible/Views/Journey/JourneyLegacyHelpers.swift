@@ -9,21 +9,21 @@ struct EmptyStackCard: View {
     var onAction: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: PBSpacing.md) {
+        VStack(spacing: PB.Space.s3) {
             Image(systemName: "square.stack.3d.up.fill")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(PBColors.journeyEmerald)
-                .padding(18)
-                .background(PBColors.journeyEmerald.opacity(0.14))
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundColor(PB.Accent.a300)
+                .padding(16)
+                .background(PB.Accent.bg)
                 .clipShape(Circle())
 
             Text(JourneyScreenCopy.emptyStateTitle)
-                .font(PBFont.labelLarge)
-                .foregroundStyle(PBColors.textPrimary)
+                .font(PBType.sans(20, weight: .semibold))
+                .foregroundColor(PB.Text.primary)
 
             Text(JourneyScreenCopy.emptyStateDetail)
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.textSecondary)
+                .font(PBType.bodySmall)
+                .foregroundColor(PB.Text.secondary)
                 .multilineTextAlignment(.center)
 
             if let actionTitle, let onAction {
@@ -32,18 +32,22 @@ struct EmptyStackCard: View {
                         Image(systemName: "plus.circle.fill")
                         Text(actionTitle)
                         Spacer()
-                        Image(systemName: "arrow.right.circle.fill")
+                        Image(systemName: "arrow.right")
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.journeyGradient, glow: .emeraldGlow))
-                .padding(.top, PBSpacing.xs)
+                .buttonStyle(PBSolidButtonStyle(tone: .accent))
+                .padding(.top, PB.Space.s1)
             }
         }
         .contentShape(RoundedRectangle(cornerRadius: PBRadius.xl))
         .onTapGesture { onAction?() }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, PBSpacing.xl)
-        .pbCard(accent: PBColors.journeyEmerald)
+        .padding(PB.Space.s5)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.lg)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Accent.a500.opacity(0.24), lineWidth: 1))
+        )
     }
 }

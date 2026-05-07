@@ -4,10 +4,10 @@ import Foundation
 // Bundled seed dataset for the encyclopedia. Only source-backed fields should ship as visible content.
 
 enum PeptideCatalog {
-    static let shippedCount = featuredFree.count + premiumRealProfiles.count
+    static var shippedCount: Int { build().count }
 
     static func build() -> [Peptide] {
-        featuredFree + premiumRealProfiles
+        featuredFree + premiumRealProfiles + watchlistProfiles
     }
 
     // MARK: - Free Tier
@@ -147,7 +147,7 @@ enum PeptideCatalog {
             isFree: true,
             imageURL: nil,
             benefits: ["Approved weight-management use", "Approved type 2 diabetes use", "Strong clinical trial base"],
-            administrationRoutes: [.subcutaneous],
+            administrationRoutes: [],
             evidenceBand: .approvedHumanUse,
             developmentStage: .approved,
             verificationStatus: .verified,
@@ -250,6 +250,58 @@ enum PeptideCatalog {
         premium("LL-37", .immune, pitch: "Host-defense peptide with broad interest and a still-evolving clinical picture", evidence: 42, rank: 34, trend: .stable, benefits: ["Antimicrobial interest", "Wound-healing research", "Experimental use"]),
     ]
 
+    // Searchable breadth layer. These records are deliberately marked as
+    // draft/watchlist entries: no dose, no route, no safety claims, and no
+    // evidence score is shown in the UI until a source packet is reviewed.
+    private static let watchlistNames: [String] = [
+        "Retatrutide", "Survodutide", "Petrelintide", "Eloralintide", "Cagrilintide",
+        "CagriSema", "MariTide", "Pemvidutide", "Mazdutide", "Cotadutide",
+        "Danuglipron", "Orforglipron", "VK2735", "Brenipatide", "Pramlintide",
+        "Avexitide", "Glepaglutide", "Teduglutide", "Apraglutide", "Dasiglucagon",
+        "Glucagon", "Oxyntomodulin", "Exenatide", "Dulaglutide", "Exenatide ER",
+        "Insulin lispro", "Insulin aspart", "Insulin glulisine", "Insulin degludec", "Insulin glargine",
+        "Insulin detemir", "Pramlintide acetate", "Glucagon-like peptide 1", "GLP-2", "GIP",
+        "Amylin", "Leptin", "Metreleptin", "Setmelanotide", "Melanotan I",
+        "Afamelanotide", "Melanotan II", "Bremelanotide", "PT-141", "MT-II",
+        "Tesamorelin", "Sermorelin", "CJC-1295 DAC", "CJC-1295 no DAC", "Ipamorelin",
+        "GHRP-2", "GHRP-6", "Hexarelin", "Macimorelin", "Gonadorelin",
+        "Triptorelin", "Leuprolide", "Goserelin", "Histrelin", "Nafarelin",
+        "Buserelin", "Deslorelin", "Degarelix", "Ganirelix", "Cetrorelix",
+        "Relugolix", "Elagolix", "Abarelix", "Kisspeptin-10", "Kisspeptin-54",
+        "Oxytocin", "Carbetocin", "Vasopressin", "Desmopressin", "Terlipressin",
+        "Selepressin", "Lypressin", "Atosiban", "Conivaptan", "Tolvaptan",
+        "Somatostatin", "Octreotide", "Lanreotide", "Pasireotide", "Vapreotide",
+        "Calcitonin salmon", "Calcitonin human", "Teriparatide", "Abaloparatide", "Parathyroid hormone",
+        "Etelcalcetide", "Cinacalcet", "Nesiritide", "Carperitide", "Ularitide",
+        "Cenderitide", "Angiotensin II", "Angiotensin 1-7", "Bradykinin", "Icatibant",
+        "Ecallantide", "Aprotinin", "Bivalirudin", "Hirudin", "Lepirudin",
+        "Desirudin", "Cangrelor", "Eptifibatide", "Tirofiban", "Ziconotide",
+        "Leuprorelin", "Enfuvirtide", "T20", "Liraglutide", "Tirzepatide",
+        "Semaglutide oral", "Semaglutide Cagri combo", "Albiglutide", "Lixisenatide", "Efpeglenatide",
+        "BPC-157 acetate", "TB-500 fragment", "Thymosin beta-4", "Thymosin alpha-1", "Thymulin",
+        "KPV", "LL-37 fragment", "Thymogen", "Tuftsin", "Selank",
+        "Semax", "NA-Semax", "NA-Selank", "DSIP", "Delta sleep-inducing peptide",
+        "Epitalon", "Epithalamin", "MOTS-c", "Humanin", "SHLP2",
+        "SS-31", "Elamipretide", "FOXO4-DRI", "GHK", "GHK-Cu",
+        "Matrixyl", "Palmitoyl pentapeptide-4", "Palmitoyl tripeptide-1", "Palmitoyl tetrapeptide-7", "Copper peptide",
+        "AOD-9604", "Fragment 176-191", "HGH fragment", "Myo-inositol peptide", "Adipotide",
+        "Dihexa", "PE-22-28", "Pinealon", "Cerebrolysin", "Noopept",
+        "NAP peptide", "Davunetide", "Selank amidate", "Semax amidate", "P21",
+        "Dermorphin", "Deltorphin", "Endorphin", "Enkephalin", "Substance P",
+        "Neuropeptide Y", "VIP", "PACAP", "CGRP", "Galanin",
+        "Follistatin 344", "Follistatin 315", "ACE-031", "Myostatin propeptide", "MGF",
+        "IGF-1 LR3", "IGF-1 DES", "Mechano growth factor", "PEG-MGF", "CJC/Ipamorelin stack",
+        "LL-37 topical", "Pentosan polysulfate", "Epitalon blend", "Kisspeptin analog", "Amylin analog"
+    ]
+
+    private static var watchlistProfiles: [Peptide] {
+        let existingSlugs = Set((featuredFree + premiumRealProfiles).map(\.slug))
+        return watchlistNames.enumerated().compactMap { index, name in
+            guard !existingSlugs.contains(slug(for: name)) else { return nil }
+            return watchlistProfile(name: name, index: index)
+        }
+    }
+
     private static func premiumBremelanotide() -> Peptide {
         let label = source(
             .dailyMed,
@@ -290,7 +342,7 @@ enum PeptideCatalog {
             isFree: false,
             imageURL: nil,
             benefits: ["Approved-brand context", "Phase 3 evidence", "Mechanism comparison"],
-            administrationRoutes: [.subcutaneous],
+            administrationRoutes: [],
             evidenceBand: .approvedHumanUse,
             developmentStage: .approved,
             verificationStatus: .verified,
@@ -629,7 +681,7 @@ enum PeptideCatalog {
             isFree: false,
             imageURL: nil,
             benefits: benefits,
-            administrationRoutes: [.subcutaneous],
+            administrationRoutes: [],
             evidenceBand: .unclear,
             developmentStage: .unclear,
             verificationStatus: .draft,
@@ -638,6 +690,95 @@ enum PeptideCatalog {
             createdAt: seededAt,
             updatedAt: seededAt
         )
+    }
+
+    private static func watchlistProfile(name: String, index: Int) -> Peptide {
+        let rank = featuredFree.count + premiumRealProfiles.count + index + 1
+        return Peptide(
+            id: watchlistID(index),
+            name: name,
+            slug: slug(for: name),
+            category: watchlistCategory(for: name),
+            overview: "\(name) is listed as a discovery watchlist entry. A reviewed source packet has not been attached yet, so the app does not show dosing, route, or safety guidance for this record.",
+            elevatorPitch: "Watchlist entry pending source verification",
+            evidenceScore: 0,
+            popularityRank: rank,
+            trendDirection: .stable,
+            history: nil,
+            sideEffects: nil,
+            isSecret: true,
+            isFree: false,
+            imageURL: nil,
+            benefits: ["Verification pending"],
+            administrationRoutes: [],
+            evidenceBand: .unclear,
+            developmentStage: .unclear,
+            verificationStatus: .draft,
+            sourcePacket: [],
+            lastVerifiedAt: nil,
+            popularitySignal: "Watchlist entry only. Ranking is not a social-trend claim until source and trend ingestion are live.",
+            createdAt: seededAt,
+            updatedAt: seededAt
+        )
+    }
+
+    private static func slug(for name: String) -> String {
+        name
+            .lowercased()
+            .replacingOccurrences(of: " + ", with: "-", options: .regularExpression)
+            .replacingOccurrences(of: " ", with: "-")
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: "(", with: "")
+            .replacingOccurrences(of: ")", with: "")
+            .replacingOccurrences(of: ",", with: "")
+    }
+
+    private static func watchlistID(_ index: Int) -> UUID {
+        UUID(uuidString: String(format: "90000000-0000-0000-0000-%012d", index + 1))!
+    }
+
+    private static func watchlistCategory(for name: String) -> PeptideCategory {
+        let lower = name.lowercased()
+        if lower.contains("glp") || lower.contains("amylin") || lower.contains("glucagon") ||
+            lower.contains("insulin") || lower.contains("semaglutide") || lower.contains("tirzepatide") ||
+            lower.contains("retatrutide") || lower.contains("cagri") || lower.contains("petrelintide") ||
+            lower.contains("mazdutide") || lower.contains("pemvidutide") || lower.contains("survodutide") ||
+            lower.contains("vk2735") || lower.contains("liraglutide") {
+            return .weightLoss
+        }
+        if lower.contains("ghrp") || lower.contains("cjc") || lower.contains("ipamorelin") ||
+            lower.contains("hexarelin") || lower.contains("igf") || lower.contains("follistatin") ||
+            lower.contains("myostatin") || lower.contains("mgf") || lower.contains("tesamorelin") ||
+            lower.contains("sermorelin") {
+            return .muscleGrowth
+        }
+        if lower.contains("selank") || lower.contains("semax") || lower.contains("dihexa") ||
+            lower.contains("cerebrolysin") || lower.contains("noopept") || lower.contains("davunetide") ||
+            lower.contains("nap") || lower.contains("p21") || lower.contains("vip") ||
+            lower.contains("pacap") || lower.contains("galanin") {
+            return .cognitive
+        }
+        if lower.contains("dsip") || lower.contains("sleep") {
+            return .sleep
+        }
+        if lower.contains("kisspeptin") || lower.contains("bremelanotide") || lower.contains("pt-141") ||
+            lower.contains("gonadorelin") || lower.contains("leup") || lower.contains("triptorelin") ||
+            lower.contains("goserelin") || lower.contains("histrelin") {
+            return .sexualHealth
+        }
+        if lower.contains("ghk") || lower.contains("matrixyl") || lower.contains("palmitoyl") ||
+            lower.contains("copper") || lower.contains("melanotan") || lower.contains("afamelanotide") {
+            return .skinHair
+        }
+        if lower.contains("thym") || lower.contains("ll-37") || lower.contains("kpv") ||
+            lower.contains("tuftsin") || lower.contains("enfuvirtide") {
+            return .immune
+        }
+        if lower.contains("epital") || lower.contains("mots") || lower.contains("humanin") ||
+            lower.contains("elamipretide") || lower.contains("ss-31") || lower.contains("foxo") {
+            return .longevity
+        }
+        return .experimental
     }
 
     private static let seededAt = dateTime("2026-04-21T09:00:00Z")

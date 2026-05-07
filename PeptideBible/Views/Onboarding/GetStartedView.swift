@@ -24,50 +24,20 @@ struct GetStartedView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PBOnboardingChrome(step: 11, total: 11, label: "Ready", onBack: onBack)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 22, weight: .heavy))
-                        .foregroundColor(PB.Semantic.ok)
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(PB.Semantic.okBg)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(PB.Semantic.ok.opacity(0.30), lineWidth: 1)
-                                )
-                        )
-                        .padding(.bottom, 8)
-
-                    Text("Your starter library\nis ready.")
-                        .font(PBType.sans(30, weight: .semibold))
-                        .tracking(-0.6)
-                        .foregroundColor(PB.Text.primary)
-                        .lineSpacing(1)
-                    Text("Three free profiles to start. Unlock the full 534 library anytime from home.")
-                        .font(PBType.sans(14.5))
-                        .foregroundColor(PB.Text.secondary)
-                        .lineSpacing(2)
-
-                    VStack(spacing: 10) {
-                        ForEach(starters) { starter in
-                            starterRow(starter)
-                        }
+            OnboardingStep(
+                step: 11,
+                label: "Ready",
+                title: "Your starter library is ready.",
+                onBack: onBack
+            ) {
+                VStack(spacing: PB.Space.s3) {
+                    ForEach(starters) { starter in
+                        starterRow(starter)
                     }
-                    .padding(.top, 22)
-
-                    firstStepsCard.padding(.top, 14)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 150)
             }
-            .scrollIndicators(.hidden)
             PBOnboardingCTABar(
-                primary: "Enter Peptide Bible",
-                tertiary: "Bible Pass unlocks all 534 peptides · from home",
+                primary: "Enter the Bible",
                 onPrimary: onNext
             )
         }
@@ -89,14 +59,17 @@ struct GetStartedView: View {
                 )
             VStack(alignment: .leading, spacing: 2) {
                 Text(starter.name)
-                    .font(PBType.sans(14.5, weight: .semibold))
+                    .font(PBType.title3)
                     .foregroundColor(PB.Text.primary)
-                Text(starter.sub).pbMicro()
+                Text(starter.sub)
+                    .font(PBType.bodySmall)
+                    .foregroundColor(PB.Text.secondary)
+                    .lineLimit(1)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
                 Text("\(starter.score)")
-                    .font(PBType.mono(13, weight: .semibold))
+                    .font(PBType.mono(17, weight: .semibold))
                     .foregroundColor(PB.Semantic.ok)
                 Text("EV").pbMicro()
             }
@@ -111,32 +84,6 @@ struct GetStartedView: View {
                         .stroke(PB.Hairline.regular, lineWidth: 1)
                 )
         )
-    }
-
-    private var firstStepsCard: some View {
-        PBCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("WHAT TO DO FIRST").pbMicro(color: PB.Accent.a300).tracking(1.2)
-                VStack(alignment: .leading, spacing: 6) {
-                    checklistRow(index: 1, text: "Open one of the unlocked profiles above")
-                    checklistRow(index: 2, text: "Save anything you want to revisit")
-                    checklistRow(index: 3, text: "Jump into Journey when you're ready to track")
-                }
-            }
-        }
-    }
-
-    private func checklistRow(index: Int, text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(index).")
-                .font(PBType.mono(12, weight: .semibold))
-                .foregroundColor(PB.Accent.a300)
-                .frame(width: 18, alignment: .leading)
-            Text(text)
-                .font(PBType.sans(13))
-                .foregroundColor(PB.Text.secondary)
-                .lineSpacing(2)
-        }
     }
 }
 

@@ -1,46 +1,39 @@
 import SwiftUI
 
 // MARK: - PB Typography
-// Sans body: Inter (not yet bundled — falls back to SF Pro).
-// Mono: JetBrains Mono (not yet bundled — falls back to SF Mono).
-// Both register via `.custom(..., fallback:)`, so the legacy system fonts
-// take over until the TTF files are added to the bundle.
+// Use reliable system fonts until custom font files are bundled. This avoids
+// noisy runtime font-descriptor warnings while keeping the larger release scale.
 
 enum PBType {
 
     // MARK: Families
 
-    private static let sans = "Inter"
-    private static let mono = "JetBrains Mono"
-
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom(sans, size: size, relativeTo: .body)
-            .weight(weight)
+        .system(size: size, weight: weight, design: .rounded)
     }
 
     static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom(mono, size: size, relativeTo: .caption)
-            .weight(weight)
+        .system(size: size, weight: weight, design: .monospaced)
             .monospacedDigit()
     }
 
     // MARK: Sans scale
 
-    static let display   = sans(32, weight: .semibold)   // hero titles
-    static let title1    = sans(24, weight: .semibold)
-    static let title2    = sans(20, weight: .semibold)
-    static let title3    = sans(17, weight: .semibold)
-    static let body      = sans(15, weight: .regular)
-    static let bodySmall = sans(13, weight: .regular)
-    static let label     = sans(13, weight: .medium)
+    static let display   = sans(38, weight: .semibold)   // hero titles
+    static let title1    = sans(30, weight: .semibold)
+    static let title2    = sans(24, weight: .semibold)
+    static let title3    = sans(19, weight: .semibold)
+    static let body      = sans(17, weight: .regular)
+    static let bodySmall = sans(15, weight: .regular)
+    static let label     = sans(15, weight: .medium)
 
     // MARK: Mono scale — tabular numerics, eyebrows, micro labels
 
-    static let eyebrow = mono(10, weight: .medium)      // UPPERCASE .18em tracking
-    static let micro   = mono(10, weight: .medium)
-    static let number  = mono(22, weight: .semibold)    // stat numeric
-    static let numberSmall = mono(15, weight: .medium)  // inline tabular
-    static let numberLarge = mono(40, weight: .semibold) // hero stat
+    static let eyebrow = mono(11, weight: .medium)      // UPPERCASE .18em tracking
+    static let micro   = mono(11, weight: .medium)
+    static let number  = mono(26, weight: .semibold)    // stat numeric
+    static let numberSmall = mono(17, weight: .medium)  // inline tabular
+    static let numberLarge = mono(46, weight: .semibold) // hero stat
 
     // MARK: Dynamic Type strategy
     //

@@ -427,9 +427,9 @@ struct PaywallView: View {
             if let error = errorMessage {
                 Text(error).pbMicro(color: PB.Semantic.err).multilineTextAlignment(.center)
             }
-            Button { Task { await purchaseSelectedPlan() } } label: {
+            Button { Task { await handlePrimaryCTA() } } label: {
                 HStack {
-                    if isPurchasing {
+                    if isPurchasing || (subscriptionService.product(for: selectedPlan) == nil && isRestoring) {
                         ProgressView().tint(PB.Surface.bg0)
                     } else {
                         Text(ctaTitle)
@@ -467,6 +467,27 @@ struct PaywallView: View {
 
     // MARK: - Actions
 
+    private func handlePrimaryCTA() async {
+        guard subscriptionService.product(for: selectedPlan) != nil else {
+            await retryLoadProducts()
+            return
+        }
+
+        await purchaseSelectedPlan()
+    }
+
+    private func retryLoadProducts() async {
+        isRestoring = true
+        errorMessage = nil
+        defer { isRestoring = false }
+
+        await subscriptionService.loadProducts()
+
+        if subscriptionService.product(for: selectedPlan) == nil {
+            errorMessage = "App Store pricing is still unavailable for this product ID. Check App Store Connect and sandbox availability."
+        }
+    }
+
     private func purchaseSelectedPlan() async {
         guard let product = subscriptionService.product(for: selectedPlan) else {
             errorMessage = "This plan is not available right now. Please try again in a moment."
@@ -479,7 +500,7 @@ struct PaywallView: View {
             let didPurchase = try await subscriptionService.purchase(product)
             if didPurchase { dismiss() }
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = PaywallPurchaseErrorMessage.make(from: error.localizedDescription)
         }
     }
 

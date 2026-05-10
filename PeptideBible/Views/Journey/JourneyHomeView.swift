@@ -19,6 +19,7 @@ struct JourneyHomeView: View {
 
     @State private var vm = JourneyViewModel()
     @State private var selectedTool: JourneyToolDestination?
+    @State private var selectedActiveID: PersistentIdentifier?
     @State private var showAddToStack = false
     @State private var showQuickLog = false
 
@@ -41,7 +42,10 @@ struct JourneyHomeView: View {
         }
         .onAppear { vm.loadTodaysData(modelContext: modelContext) }
         .sheet(isPresented: $showQuickLog) {
-            QuickLogSheet(activePeptides: activePeptides) { active, site, notes in
+            QuickLogSheet(
+                activePeptides: activePeptides,
+                initialSelection: selectedActivePeptide?.persistentModelID
+            ) { active, site, notes in
                 vm.logDose(
                     peptideID: active.peptideID,
                     peptideName: active.peptideName,
@@ -55,6 +59,13 @@ struct JourneyHomeView: View {
             }
             .presentationDetents([.medium])
         }
+        .onChange(of: activePeptides.map(\.persistentModelID)) { _, ids in
+            if let selectedActiveID, !ids.contains(selectedActiveID) {
+                self.selectedActiveID = ids.first
+            } else if selectedActiveID == nil {
+                self.selectedActiveID = ids.first
+            }
+        }
     }
 
     // MARK: - Scrollable content
@@ -63,6 +74,7 @@ struct JourneyHomeView: View {
         ScrollView {
             VStack(spacing: 0) {
                 topBar
+                stackSelector
                 kpiStrip
                 protocolBar
                 weekStrip
@@ -109,13 +121,85 @@ struct JourneyHomeView: View {
     }
 
     private var activePeptideName: String {
-        activePeptides.first?.peptideName ?? "Start your tracker"
+        selectedActivePeptide?.peptideName ?? "Start your tracker"
     }
 
     private var weekLabel: String {
-        guard let active = activePeptides.first else { return "—" }
+        guard let active = selectedActivePeptide else { return "—" }
         let week = Calendar.current.dateComponents([.weekOfYear], from: active.startDate, to: .now).weekOfYear ?? 0
         return "W\(max(1, week + 1))"
+    }
+
+    private var selectedActivePeptide: ActivePeptide? {
+        if let selectedActiveID,
+           let match = activePeptides.first(where: { $0.persistentModelID == selectedActiveID }) {
+            return match
+        }
+        return activePeptides.first
+    }
+
+    private var selectedPeptideID: String? {
+        selectedActivePeptide?.peptideID
+    }
+
+    private var selectedRecentLogs: [DoseLog] {
+        JourneyLogFilters.logs(for: selectedPeptideID, in: recentLogs)
+    }
+
+    private var selectedTodaysDoses: [DoseLog] {
+        JourneyLogFilters.logs(for: selectedPeptideID, in: vm.todaysDoses)
+    }
+
+    @ViewBuilder
+    private var stackSelector: some View {
+        if activePeptides.count > 1 {
+            Menu {
+                ForEach(activePeptides) { peptide in
+                    Button {
+                        selectedActiveID = peptide.persistentModelID
+                    } label: {
+                        if selectedActivePeptide?.persistentModelID == peptide.persistentModelID {
+                            Label(peptide.peptideName, systemImage: "checkmark")
+                        } else {
+                            Text(peptide.peptideName)
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(PB.Accent.a300)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("TRACKING")
+                            .font(PBType.mono(9, weight: .semibold))
+                            .tracking(1.1)
+                            .foregroundColor(PB.Text.tertiary)
+                        Text(activePeptideName)
+                            .font(PBType.label)
+                            .foregroundColor(PB.Text.primary)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                    Text("Switch")
+                        .font(PBType.mono(10, weight: .semibold))
+                        .tracking(0.9)
+                        .foregroundColor(PB.Surface.bg0)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(PB.Accent.a500))
+                }
+                .padding(10)
+                .background(
+                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                        .fill(PB.Surface.bg3)
+                        .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+                )
+                .padding(.horizontal, PB.Space.s4)
+                .padding(.bottom, 4)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     // MARK: - 4 KPI strip
@@ -135,25 +219,25 @@ struct JourneyHomeView: View {
     }
 
     private var currentDayNumber: Int {
-        guard let active = activePeptides.first else { return 0 }
+        guard let active = selectedActivePeptide else { return 0 }
         return (Calendar.current.dateComponents([.day], from: active.startDate, to: .now).day ?? 0) + 1
     }
 
     private var adherencePct: Int {
-        let total = vm.todaysDoses.count
+        let total = selectedTodaysDoses.count
         guard total > 0 else { return 0 }
-        let taken = vm.todaysDoses.filter(\.wasTaken).count
+        let taken = selectedTodaysDoses.filter(\.wasTaken).count
         return Int(round(Double(taken) / Double(total) * 100))
     }
 
     private var doseAmount: String {
-        guard let d = activePeptides.first?.dosage, !d.isEmpty else { return "—" }
+        guard let d = selectedActivePeptide?.dosage, !d.isEmpty else { return "—" }
         // Extract numeric part if possible, else show whole string.
         return d.split(separator: " ").first.map(String.init) ?? d
     }
 
     private var doseUnit: String {
-        guard let d = activePeptides.first?.dosage else { return "" }
+        guard let d = selectedActivePeptide?.dosage else { return "" }
         let parts = d.split(separator: " ")
         return parts.count > 1 ? String(parts[1]) : ""
     }
@@ -195,7 +279,7 @@ struct JourneyHomeView: View {
     }
 
     private var currentProtocolWeek: Int {
-        guard let active = activePeptides.first else { return 0 }
+        guard let active = selectedActivePeptide else { return 0 }
         return Calendar.current.dateComponents([.weekOfYear], from: active.startDate, to: .now).weekOfYear ?? 0
     }
 
@@ -238,7 +322,7 @@ struct JourneyHomeView: View {
         let cal = Calendar.current
         let isToday = cal.isDateInToday(date)
         let isPast = date < cal.startOfDay(for: .now)
-        let hasDose = recentLogs.contains { cal.isDate($0.timestamp, inSameDayAs: date) && $0.wasTaken }
+        let hasDose = selectedRecentLogs.contains { cal.isDate($0.timestamp, inSameDayAs: date) && $0.wasTaken }
         let state: DayState = isToday ? .today : (isPast && hasDose ? .done : (isPast ? .missed : .planned))
         let labels = ["M", "T", "W", "T", "F", "S", "S"]
         return VStack(spacing: 1) {
@@ -292,12 +376,12 @@ struct JourneyHomeView: View {
             Text("— DOSES").pbMicro()
                 .padding(.horizontal, PB.Space.s4)
 
-            if vm.todaysDoses.isEmpty {
+            if selectedTodaysDoses.isEmpty {
                 emptyDosesCard
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(vm.todaysDoses.enumerated()), id: \.element.persistentModelID) { idx, dose in
-                        doseRow(dose: dose, isLast: idx == vm.todaysDoses.count - 1)
+                    ForEach(Array(selectedTodaysDoses.enumerated()), id: \.element.persistentModelID) { idx, dose in
+                        doseRow(dose: dose, isLast: idx == selectedTodaysDoses.count - 1)
                     }
                 }
                 .background(
@@ -408,8 +492,12 @@ struct JourneyHomeView: View {
                 .padding(.horizontal, PB.Space.s4)
 
             VStack(spacing: 0) {
-                ForEach(Array(recentLogs.prefix(6).enumerated()), id: \.element.persistentModelID) { idx, log in
-                    logRow(log: log, isLast: idx == min(5, recentLogs.count - 1))
+                if selectedRecentLogs.isEmpty {
+                    emptyRecentLogRow
+                } else {
+                    ForEach(Array(selectedRecentLogs.prefix(6).enumerated()), id: \.element.persistentModelID) { idx, log in
+                        logRow(log: log, isLast: idx == min(5, selectedRecentLogs.count - 1))
+                    }
                 }
             }
             .background(
@@ -428,10 +516,11 @@ struct JourneyHomeView: View {
                 .font(PBType.mono(10))
                 .foregroundColor(PB.Text.tertiary)
                 .frame(width: 60, alignment: .leading)
-            Text("Dose")
+            Text(log.peptideName.isEmpty ? "Dose" : log.peptideName)
                 .font(PBType.mono(10, weight: .semibold))
                 .foregroundColor(PB.Text.primary)
-                .frame(width: 52, alignment: .leading)
+                .frame(width: 86, alignment: .leading)
+                .lineLimit(1)
             Text("\(log.doseAmount.isEmpty ? "—" : log.doseAmount) \(log.route)\(log.injectionSite.map { " · \($0)" } ?? "")")
                 .font(PBType.sans(11.5))
                 .foregroundColor(PB.Text.secondary)
@@ -446,8 +535,23 @@ struct JourneyHomeView: View {
     }
 
     private func weekDayLabel(_ date: Date) -> String {
-        let week = (Calendar.current.dateComponents([.weekOfYear], from: activePeptides.first?.startDate ?? date, to: date).weekOfYear ?? 0) + 1
+        let week = (Calendar.current.dateComponents([.weekOfYear], from: selectedActivePeptide?.startDate ?? date, to: date).weekOfYear ?? 0) + 1
         return "W\(max(1, week)) · \(date.formatted(.dateTime.weekday(.abbreviated)))"
+    }
+
+    private var emptyRecentLogRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(PB.Text.tertiary)
+            Text("No logs for \(activePeptideName) yet")
+                .font(PBType.sans(12))
+                .foregroundColor(PB.Text.secondary)
+                .lineLimit(1)
+            Spacer()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
     }
 
     // MARK: - FAB
@@ -486,6 +590,7 @@ enum JourneyToolDestination: Hashable, Identifiable {
 
 private struct QuickLogSheet: View {
     let activePeptides: [ActivePeptide]
+    let initialSelection: PersistentIdentifier?
     let onSave: (ActivePeptide, String?, String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -547,6 +652,9 @@ private struct QuickLogSheet: View {
             }
             .padding(PB.Space.s4)
             .background(PB.Surface.bg1.ignoresSafeArea())
+            .onAppear {
+                selectedID = initialSelection ?? activePeptides.first?.persistentModelID
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Cancel") { dismiss() }

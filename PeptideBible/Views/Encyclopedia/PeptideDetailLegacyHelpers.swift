@@ -152,7 +152,8 @@ struct AddToStackSheet: View {
     let onSave: (ActivePeptide) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var dosage: String = ""
+    @State private var doseAmount: String = ""
+    @State private var doseUnit: String = StackEntryCatalog.doseUnits[0]
     @State private var frequency: String = "daily"
     @State private var route: String = "SubQ"
     @State private var reminderTime = Date()
@@ -161,8 +162,8 @@ struct AddToStackSheet: View {
         peptide.dosage?.typicalDose ?? ""
     }
 
-    private var trimmedDosage: String {
-        dosage.trimmingCharacters(in: .whitespacesAndNewlines)
+    private var doseInput: StackDoseInput {
+        StackDoseInput(amount: doseAmount, unit: doseUnit)
     }
 
     var body: some View {
@@ -184,17 +185,47 @@ struct AddToStackSheet: View {
                     VStack(alignment: .leading, spacing: PB.Space.s2) {
                         Text("Dose").font(PBType.title2).foregroundColor(PB.Text.primary)
 
-                        TextField(referenceDose.isEmpty ? "e.g. 250 mcg" : referenceDose, text: $dosage)
-                            .font(PBType.sans(18, weight: .semibold))
-                            .foregroundColor(PB.Text.primary)
-                            .padding(.horizontal, PB.Space.s3)
-                            .frame(height: 50)
-                            .background(
-                                RoundedRectangle(cornerRadius: PB.Radius.md)
-                                    .fill(PB.Surface.bg4)
-                                    .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
-                            )
+                        HStack(spacing: PB.Space.s2) {
+                            TextField("Amount", text: $doseAmount)
+                                .keyboardType(.decimalPad)
+                                .font(PBType.sans(22, weight: .semibold))
+                                .foregroundColor(PB.Text.primary)
+                                .padding(.horizontal, PB.Space.s3)
+                                .frame(height: 54)
+                                .background(
+                                    RoundedRectangle(cornerRadius: PB.Radius.md)
+                                        .fill(PB.Surface.bg4)
+                                        .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
+                                )
 
+                            Menu {
+                                ForEach(StackEntryCatalog.doseUnits, id: \.self) { unit in
+                                    Button(unit) { doseUnit = unit }
+                                }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Text(doseUnit)
+                                        .font(PBType.sans(16, weight: .bold))
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.system(size: 10, weight: .bold))
+                                }
+                                .foregroundColor(PB.Surface.bg0)
+                                .frame(width: 92, height: 54)
+                                .background(RoundedRectangle(cornerRadius: PB.Radius.md).fill(PB.Accent.a500))
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if let validationError = doseInput.validationError {
+                            Label(validationError, systemImage: "exclamationmark.triangle.fill")
+                                .font(PBType.bodySmall)
+                                .foregroundColor(PB.Semantic.warn)
+                        } else if !referenceDose.isEmpty {
+                            Text("Reference: \(referenceDose)")
+                                .font(PBType.bodySmall)
+                                .foregroundColor(PB.Text.tertiary)
+                                .lineLimit(2)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(PB.Space.s4)
@@ -262,7 +293,7 @@ struct AddToStackSheet: View {
                         let active = ActivePeptide(
                             peptideID: peptide.id.uuidString,
                             peptideName: peptide.name,
-                            dosage: trimmedDosage,
+                            dosage: doseInput.formattedDose,
                             frequency: frequency,
                             route: route,
                             startDate: .now,
@@ -279,8 +310,8 @@ struct AddToStackSheet: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PBSolidButtonStyle(tone: .accent))
-                    .disabled(trimmedDosage.isEmpty)
-                    .opacity(trimmedDosage.isEmpty ? 0.55 : 1)
+                    .disabled(!doseInput.isReadyToSave)
+                    .opacity(doseInput.isReadyToSave ? 1 : 0.55)
                 }
                 .padding(PB.Space.s4)
             }

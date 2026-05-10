@@ -20,6 +20,37 @@ struct SecretLabView: View {
         watchlist.sorted { $0.evidenceScore > $1.evidenceScore }
     }
 
+    private var hotSignals: [Peptide] {
+        PeptideSortMode.mostDiscussed.sort(watchlist).filter { $0.trendDirection == .up || $0.pbHypeScore >= 70 }
+    }
+
+    private var pipeline: [Peptide] {
+        watchlist.filter {
+            $0.developmentStage == .phase3 ||
+                $0.developmentStage == .phase2 ||
+                $0.developmentStage == .phase1
+        }
+        .sorted {
+            if $0.developmentStage.rank != $1.developmentStage.rank { return $0.developmentStage.rank > $1.developmentStage.rank }
+            return $0.evidenceScore > $1.evidenceScore
+        }
+    }
+
+    private var highHypeLowEvidence: [Peptide] {
+        watchlist
+            .filter { $0.pbHypeScore >= 55 && $0.evidenceScore < 60 }
+            .sorted { lhs, rhs in
+                if lhs.pbHypeScore != rhs.pbHypeScore { return lhs.pbHypeScore > rhs.pbHypeScore }
+                return lhs.evidenceScore < rhs.evidenceScore
+            }
+    }
+
+    private var mythicalSignals: [Peptide] {
+        watchlist
+            .filter { $0.verificationStatus == .draft || $0.evidenceBand == .unclear }
+            .sorted { $0.pbHypeScore > $1.pbHypeScore }
+    }
+
     private var newestEmerging: [Article] {
         articles.sorted { $0.publishedAt > $1.publishedAt }
     }
@@ -63,8 +94,16 @@ struct SecretLabView: View {
                     VStack(alignment: .leading, spacing: PB.Space.s5) {
                         header
                         filterRow
-                        radarGrid(title: filter.title, peptides: Array(filteredPeptides.prefix(4)), accent: PB.Gold.g500)
-                        radarGrid(title: secondaryRadarTitle, peptides: Array(secondaryRadarPeptides.prefix(4)), accent: PB.Semantic.ok)
+                        radarBoard(
+                            title: filter.title,
+                            subtitle: filter.subtitle,
+                            peptides: Array(filteredPeptides.prefix(4)),
+                            accent: PB.Gold.g500
+                        )
+                        radarBoard(title: "Hot Signals", subtitle: "High attention right now.", peptides: Array(hotSignals.prefix(4)), accent: PB.Gold.g500)
+                        radarBoard(title: "Clinical Pipeline", subtitle: "Human-stage frontier cards.", peptides: Array(pipeline.prefix(4)), accent: PB.Accent.a300)
+                        radarBoard(title: "High Hype / Low Evidence", subtitle: "Fun, but check the credibility.", peptides: Array(highHypeLowEvidence.prefix(4)), accent: PB.Semantic.warn)
+                        radarBoard(title: secondaryRadarTitle, subtitle: "A stable comparison lane.", peptides: Array(secondaryRadarPeptides.prefix(4)), accent: PB.Semantic.ok)
                         emergingBriefs
                         premiumCTA
                         Color.clear.frame(height: 150)
@@ -146,12 +185,26 @@ struct SecretLabView: View {
         }
     }
 
-    private func radarGrid(title: String, peptides: [Peptide], accent: Color) -> some View {
+    private func radarBoard(title: String, subtitle: String, peptides: [Peptide], accent: Color) -> some View {
         VStack(alignment: .leading, spacing: PB.Space.s3) {
-            SectionHeader(title: title)
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(PBType.title2)
+                        .tracking(-0.4)
+                        .foregroundColor(PB.Text.primary)
+                    Text(subtitle)
+                        .font(PBType.bodySmall)
+                        .foregroundColor(PB.Text.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Text("\(peptides.count)")
+                    .pbMicro(color: accent)
+            }
             LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: PB.Space.s3) {
                 ForEach(peptides) { peptide in
-                    PeptideSignalCard(peptide: peptide) {
+                    PeptideSignalCard(peptide: peptide, signal: signalLabel(for: peptide)) {
                         path.append(.peptide(peptide))
                     }
                 }
@@ -256,6 +309,14 @@ struct SecretLabView: View {
         if peptide.evidenceScore >= 75 { return "Ev \(peptide.evidenceScore)" }
         return "#\(peptide.popularityRank)"
     }
+
+    private func signalLabel(for peptide: Peptide) -> String {
+        if peptide.verificationStatus == .draft { return "MYTH" }
+        if peptide.developmentStage == .phase3 { return "P3" }
+        if peptide.evidenceScore >= 80 { return "STRONG" }
+        if peptide.pbHypeScore >= 70 { return "HOT" }
+        return signalText(peptide)
+    }
 }
 
 private enum LabFilter: CaseIterable {
@@ -272,6 +333,15 @@ private enum LabFilter: CaseIterable {
         case .category: "Category"
         }
     }
+
+    var subtitle: String {
+        switch self {
+        case .mostDiscussed: "Ranked by attention and popularity."
+        case .highestEvidence: "Best-supported frontier cards."
+        case .newest: "Latest visible research briefs."
+        case .category: "Grouped by peptide domain."
+        }
+    }
 }
 
 private enum LabRoute: Hashable {
@@ -284,6 +354,20 @@ private extension FrontierTier {
         case .verifiedFrontier: "Verified"
         case .speculativeFrontier: "Speculative"
         case .mythical: "Mythical"
+        }
+    }
+}
+
+private extension DevelopmentStage {
+    var rank: Int {
+        switch self {
+        case .approved: 6
+        case .phase3: 5
+        case .phase2: 4
+        case .phase1: 3
+        case .preclinical: 2
+        case .experimental: 1
+        case .unclear: 0
         }
     }
 }

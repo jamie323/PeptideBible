@@ -217,6 +217,17 @@ enum AdministrationRoute: String, Codable, CaseIterable {
     case nasal = "Nasal"
     case topical = "Topical"
     case intravenous = "IV"
+
+    var displayName: String {
+        switch self {
+        case .subcutaneous: "Subcutaneous"
+        case .intramuscular: "Intramuscular"
+        case .oral: "Oral"
+        case .nasal: "Nasal"
+        case .topical: "Topical"
+        case .intravenous: "Intravenous"
+        }
+    }
 }
 
 struct DosageInfo: Codable, Hashable {
@@ -297,5 +308,258 @@ enum EvidenceStrength: String, Codable, Comparable {
     enum CodingKeys: String, CodingKey {
         case weak, moderate, strong
         case veryStrong = "very_strong"
+    }
+}
+
+// MARK: - Discovery Intelligence
+
+enum PeptideEvidenceFacet: String, CaseIterable, Hashable {
+    case all
+    case approved
+    case human
+    case early
+    case watchlist
+    case sourceBacked
+    case caution
+
+    var label: String {
+        switch self {
+        case .all: "All"
+        case .approved: "FDA"
+        case .human: "Human"
+        case .early: "Early"
+        case .watchlist: "Watch"
+        case .sourceBacked: "Sources"
+        case .caution: "Risk"
+        }
+    }
+
+    func matches(_ peptide: Peptide) -> Bool {
+        switch self {
+        case .all:
+            true
+        case .approved:
+            peptide.evidenceBand == .approvedHumanUse
+        case .human:
+            peptide.evidenceBand == .lateStageClinical ||
+                peptide.evidenceBand == .midStageClinical ||
+                peptide.evidenceBand == .earlyStageClinical
+        case .early:
+            peptide.evidenceBand == .preclinical
+        case .watchlist:
+            peptide.verificationStatus == .draft || peptide.evidenceBand == .unclear
+        case .sourceBacked:
+            !peptide.sourcePacket.isEmpty
+        case .caution:
+            peptide.verificationStatus == .blocked
+        }
+    }
+}
+
+enum PeptideSortMode: String, CaseIterable, Hashable {
+    case mostDiscussed
+    case strongestEvidence
+    case frontier
+    case approved
+    case newest
+    case rareCards
+
+    var label: String {
+        switch self {
+        case .mostDiscussed: "Most Talked"
+        case .strongestEvidence: "Evidence"
+        case .frontier: "Frontier"
+        case .approved: "Approved"
+        case .newest: "Newest"
+        case .rareCards: "Rare Cards"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .mostDiscussed: "HYPE"
+        case .strongestEvidence: "EV"
+        case .frontier: "LAB"
+        case .approved: "FDA"
+        case .newest: "NEW"
+        case .rareCards: "RARE"
+        }
+    }
+
+    func sort(_ peptides: [Peptide]) -> [Peptide] {
+        switch self {
+        case .mostDiscussed:
+            peptides.sorted { lhs, rhs in
+                if lhs.popularityRank != rhs.popularityRank { return lhs.popularityRank < rhs.popularityRank }
+                return lhs.evidenceScore > rhs.evidenceScore
+            }
+        case .strongestEvidence:
+            peptides.sorted { lhs, rhs in
+                if lhs.evidenceScore != rhs.evidenceScore { return lhs.evidenceScore > rhs.evidenceScore }
+                return lhs.sourcePacket.count > rhs.sourcePacket.count
+            }
+        case .frontier:
+            peptides.sorted { lhs, rhs in
+                let lhsScore = frontierScore(lhs)
+                let rhsScore = frontierScore(rhs)
+                if lhsScore != rhsScore { return lhsScore > rhsScore }
+                return lhs.popularityRank < rhs.popularityRank
+            }
+        case .approved:
+            peptides.sorted { lhs, rhs in
+                if lhs.evidenceBand == .approvedHumanUse && rhs.evidenceBand != .approvedHumanUse { return true }
+                if lhs.evidenceBand != .approvedHumanUse && rhs.evidenceBand == .approvedHumanUse { return false }
+                return lhs.evidenceScore > rhs.evidenceScore
+            }
+        case .newest:
+            peptides.sorted { $0.updatedAt > $1.updatedAt }
+        case .rareCards:
+            peptides.sorted { lhs, rhs in
+                if lhs.pbRarity.rank != rhs.pbRarity.rank { return lhs.pbRarity.rank > rhs.pbRarity.rank }
+                return lhs.evidenceScore > rhs.evidenceScore
+            }
+        }
+    }
+
+    private func frontierScore(_ peptide: Peptide) -> Int {
+        var score = 0
+        if peptide.isSecret { score += 45 }
+        if peptide.verificationStatus == .draft { score += 35 }
+        if peptide.category == .experimental { score += 25 }
+        if peptide.developmentStage == .phase3 { score += 20 }
+        if peptide.trendDirection == .up { score += 10 }
+        score += peptide.pbHypeScore / 5
+        return score
+    }
+}
+
+struct PeptideDiscoveryEngine {
+    static func apply(
+        peptides: [Peptide],
+        searchText: String = "",
+        category: PeptideCategory? = nil,
+        evidenceFacet: PeptideEvidenceFacet = .all,
+        route: AdministrationRoute? = nil,
+        sourceBackedOnly: Bool = false,
+        sortMode: PeptideSortMode = .mostDiscussed
+    ) -> [Peptide] {
+        var result = peptides
+
+        if let category {
+            result = result.filter { $0.category == category }
+        }
+
+        if evidenceFacet != .all {
+            result = result.filter { evidenceFacet.matches($0) }
+        }
+
+        if let route {
+            result = result.filter { $0.administrationRoutes.contains(route) }
+        }
+
+        if sourceBackedOnly {
+            result = result.filter { !$0.sourcePacket.isEmpty }
+        }
+
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !query.isEmpty {
+            result = result.filter { matches(query: query, peptide: $0) }
+        }
+
+        return sortMode.sort(result)
+    }
+
+    static func matches(query: String, peptide: Peptide) -> Bool {
+        let terms = query
+            .lowercased()
+            .split(separator: " ")
+            .map(String.init)
+
+        guard !terms.isEmpty else { return true }
+
+        let haystack = [
+            peptide.name,
+            peptide.slug,
+            peptide.category.rawValue,
+            peptide.overview,
+            peptide.elevatorPitch,
+            peptide.popularitySignal,
+            peptide.administrationRoutes.map(\.rawValue).joined(separator: " "),
+            peptide.benefits.joined(separator: " "),
+            peptide.sourcePacket.map { "\($0.title) \($0.publisher)" }.joined(separator: " ")
+        ]
+        .joined(separator: " ")
+        .lowercased()
+
+        return terms.allSatisfy { haystack.contains($0) }
+    }
+
+    static func facetCount(
+        _ facet: PeptideEvidenceFacet,
+        peptides: [Peptide],
+        searchText: String = "",
+        category: PeptideCategory? = nil,
+        route: AdministrationRoute? = nil,
+        sourceBackedOnly: Bool = false
+    ) -> Int {
+        apply(
+            peptides: peptides,
+            searchText: searchText,
+            category: category,
+            evidenceFacet: facet,
+            route: route,
+            sourceBackedOnly: sourceBackedOnly,
+            sortMode: .mostDiscussed
+        )
+        .count
+    }
+
+    static func matchReasons(for peptide: Peptide, goals: [String] = []) -> [String] {
+        var reasons: [String] = []
+
+        if !goals.isEmpty {
+            let categories = GoalSearchViewModel.matchingCategories(for: Set(goals))
+            if categories.contains(peptide.category) {
+                reasons.append(peptide.category.rawValue)
+            }
+        }
+
+        switch peptide.evidenceBand {
+        case .approvedHumanUse:
+            reasons.append("FDA / approved")
+        case .lateStageClinical, .midStageClinical, .earlyStageClinical:
+            reasons.append("Human data")
+        case .preclinical:
+            reasons.append("Early research")
+        case .unclear:
+            reasons.append("Watchlist")
+        }
+
+        if peptide.sourcePacket.count >= 2 {
+            reasons.append("\(peptide.sourcePacket.count) sources")
+        }
+
+        if peptide.trendDirection == .up {
+            reasons.append("Trending up")
+        }
+
+        if peptide.isSecret || peptide.verificationStatus == .draft {
+            reasons.append("Frontier")
+        }
+
+        return Array(reasons.prefix(4))
+    }
+}
+
+private extension PBRarity {
+    var rank: Int {
+        switch self {
+        case .common: 1
+        case .uncommon: 2
+        case .rare: 3
+        case .legendary: 4
+        case .watch: 2
+        case .caution: 0
+        }
     }
 }

@@ -113,3 +113,10 @@ enum JourneyStore {
         return try? modelContext.fetch(descriptor).first
     }
 }
+
+enum JourneyLogFilters {
+    static func logs(for peptideID: String?, in logs: [DoseLog]) -> [DoseLog] {
+        guard let peptideID, !peptideID.isEmpty else { return logs }
+        return logs.filter { $0.peptideID == peptideID }
+    }
+}

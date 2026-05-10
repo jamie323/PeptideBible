@@ -42,6 +42,29 @@ final class JourneyStoreTests: XCTestCase {
         XCTAssertEqual(logs[0].timestamp, evening)
     }
 
+    func testLogFiltersKeepSelectedPeptideHistorySeparate() {
+        let tirzepatide = DoseLog(
+            peptideID: "tirzepatide",
+            peptideName: "Tirzepatide",
+            timestamp: makeDate(year: 2026, month: 4, day: 19, hour: 9, minute: 0),
+            doseAmount: "2.5 mg",
+            route: "SubQ",
+            wasTaken: true
+        )
+        let bpc = DoseLog(
+            peptideID: "bpc-157",
+            peptideName: "BPC-157",
+            timestamp: makeDate(year: 2026, month: 4, day: 19, hour: 10, minute: 0),
+            doseAmount: "250 mcg",
+            route: "SubQ",
+            wasTaken: true
+        )
+
+        let filtered = JourneyLogFilters.logs(for: "tirzepatide", in: [tirzepatide, bpc])
+
+        XCTAssertEqual(filtered.map(\.peptideName), ["Tirzepatide"])
+    }
+
     func testUpsertMetricUpdatesExistingSameDayMetric() throws {
         let context = try makeModelContext()
         var calendar = Calendar(identifier: .gregorian)

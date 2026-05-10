@@ -10,6 +10,7 @@ struct GoalSearchView: View {
     @State private var vm = GoalSearchViewModel()
     @State private var peptides: [Peptide] = []
     @State private var path: [DiscoveryRoute] = []
+    @State private var sortMode: PeptideSortMode = .mostDiscussed
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -46,6 +47,7 @@ struct GoalSearchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
+                modeRail
                 goalGrid
                 evidenceWizard
                     .padding(.top, 18)
@@ -182,10 +184,12 @@ struct GoalSearchView: View {
     // MARK: - Matches preview
 
     private var allMatches: [Peptide] {
-        GoalSearchViewModel.matches(
-            for: vm.selectedGoals,
-            in: peptides,
-            evidencePreference: vm.evidencePreference
+        sortMode.sort(
+            GoalSearchViewModel.matches(
+                for: vm.selectedGoals,
+                in: peptides,
+                evidencePreference: vm.evidencePreference
+            )
         )
     }
 
@@ -212,6 +216,34 @@ struct GoalSearchView: View {
         .padding(.top, 22)
     }
 
+    private var modeRail: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(PeptideSortMode.allCases, id: \.self) { mode in
+                    Button { sortMode = mode } label: {
+                        HStack(spacing: 5) {
+                            Text(mode.shortLabel)
+                                .font(PBType.mono(10, weight: .heavy))
+                                .tracking(0.8)
+                            Text(mode.label)
+                                .font(PBType.label)
+                        }
+                        .foregroundColor(sortMode == mode ? PB.Surface.bg0 : PB.Text.secondary)
+                        .padding(.horizontal, 10)
+                        .frame(height: 34)
+                        .background(
+                            Capsule()
+                                .fill(sortMode == mode ? PB.Gold.g500 : PB.Surface.bg3)
+                                .overlay(Capsule().stroke(sortMode == mode ? Color.clear : PB.Hairline.regular, lineWidth: 1))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.bottom, PB.Space.s3)
+    }
+
     private func matchRow(peptide: Peptide) -> some View {
         HStack(spacing: 12) {
             Text("\(peptide.evidenceScore)")
@@ -223,6 +255,17 @@ struct GoalSearchView: View {
                     .font(PBType.sans(13.5, weight: .semibold))
                     .foregroundColor(PB.Text.primary)
                 Text(peptide.category.rawValue).pbMicro()
+                FlowRow(spacing: 4) {
+                    ForEach(PeptideDiscoveryEngine.matchReasons(for: peptide, goals: Array(vm.selectedGoals).sorted()).prefix(3), id: \.self) { reason in
+                        Text(reason)
+                            .font(PBType.mono(8, weight: .semibold))
+                            .tracking(0.6)
+                            .foregroundColor(PB.Accent.a300)
+                            .padding(.horizontal, 5)
+                            .frame(height: 18)
+                            .background(Capsule().fill(PB.Accent.bg))
+                    }
+                }
             }
             Spacer()
             Text(statusLabel(for: peptide))

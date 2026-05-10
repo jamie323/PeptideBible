@@ -597,6 +597,7 @@ struct PeptideOrb: View {
 
 struct PeptideSignalCard: View {
     let peptide: Peptide
+    var signal: String? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {
@@ -615,9 +616,9 @@ struct PeptideSignalCard: View {
             HStack(alignment: .center) {
                 PBRarityBadge(rarity: peptide.pbRarity)
                 Spacer()
-                Text(peptide.pbDexNumber)
+                Text(signal ?? peptide.pbDexNumber)
                     .font(PBType.mono(11, weight: .semibold))
-                    .foregroundColor(PB.Text.tertiary)
+                    .foregroundColor(signal == nil ? PB.Text.tertiary : peptide.pbRarity.color)
             }
 
             HStack(alignment: .center, spacing: PB.Space.s3) {

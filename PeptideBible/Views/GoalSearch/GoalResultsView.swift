@@ -6,29 +6,33 @@ struct GoalResultsView: View {
     let peptides: [Peptide]
     let onSelect: (Peptide) -> Void
 
+    @State private var sortMode: PeptideSortMode = .mostDiscussed
+    @State private var evidenceFacet: PeptideEvidenceFacet = .all
+    @State private var comparisonTray: [Peptide] = []
+
     private var sortedPeptides: [Peptide] {
-        peptides.sorted { lhs, rhs in
-            if lhs.verificationStatus == .draft && rhs.verificationStatus != .draft { return false }
-            if lhs.verificationStatus != .draft && rhs.verificationStatus == .draft { return true }
-            return lhs.evidenceScore > rhs.evidenceScore
-        }
+        PeptideDiscoveryEngine.apply(
+            peptides: peptides,
+            evidenceFacet: evidenceFacet,
+            sortMode: sortMode
+        )
     }
 
     private var sections: [ResultSection] {
         [
             ResultSection(
                 title: "Best Evidence",
-                subtitle: nil,
+                subtitle: "Source-backed picks first.",
                 peptides: sortedPeptides.filter { $0.verificationStatus != .draft && $0.verificationStatus != .blocked }
             ),
             ResultSection(
                 title: "Frontier Watchlist",
-                subtitle: nil,
+                subtitle: "Emerging signals. Lower certainty.",
                 peptides: sortedPeptides.filter { $0.verificationStatus == .draft }
             ),
             ResultSection(
                 title: "Caution",
-                subtitle: nil,
+                subtitle: "Review risk notes before exploring.",
                 peptides: sortedPeptides.filter { $0.verificationStatus == .blocked }
             ),
         ].filter { !$0.peptides.isEmpty }
@@ -38,6 +42,8 @@ struct GoalResultsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: PB.Space.s3) {
                 header
+                intelligenceControls
+                if !comparisonTray.isEmpty { compareTray }
 
                 if sortedPeptides.isEmpty {
                     emptyState
@@ -53,6 +59,85 @@ struct GoalResultsView: View {
         .background(PB.Surface.bg1.ignoresSafeArea())
         .navigationTitle("Discover")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: PB.Space.s2) {
+            Text("— DISCOVERY RESULTS").pbMicro(color: PB.Accent.a300)
+            Text("\(sortedPeptides.count) smart matches")
+                .font(PBType.title1)
+                .foregroundColor(PB.Text.primary)
+            HStack(spacing: 6) {
+                ForEach(selectedGoals, id: \.self) { goal in
+                    compactPill(goal)
+                }
+                compactPill(evidencePreference.shortLabel, color: PB.Accent.a300)
+            }
+        }
+    }
+
+    private var intelligenceControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(PeptideSortMode.allCases, id: \.self) { mode in
+                        controlChip(
+                            title: mode.label,
+                            micro: mode.shortLabel,
+                            isOn: sortMode == mode,
+                            activeColor: PB.Gold.g500
+                        ) {
+                            sortMode = mode
+                        }
+                    }
+                }
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 5) {
+                    ForEach(PeptideEvidenceFacet.allCases, id: \.self) { facet in
+                        controlChip(
+                            title: facet.label,
+                            micro: "\(facetCount(facet))",
+                            isOn: evidenceFacet == facet,
+                            activeColor: PB.Accent.a300
+                        ) {
+                            evidenceFacet = facet
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, PB.Space.s2)
+    }
+
+    private var compareTray: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Compare deck").pbMicro(color: PB.Gold.g500)
+                Spacer()
+                Button("Clear") { comparisonTray.removeAll() }
+                    .font(PBType.label)
+                    .foregroundColor(PB.Text.tertiary)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(comparisonTray) { peptide in
+                        compareChip(peptide)
+                    }
+                }
+            }
+            HStack(spacing: 6) {
+                compareMetric("TOP EV", value: comparisonTray.map(\.evidenceScore).max().map(String.init) ?? "—", color: PB.Semantic.ok)
+                compareMetric("TOP HYPE", value: comparisonTray.sorted { $0.popularityRank < $1.popularityRank }.first?.name ?? "—", color: PB.Gold.g500)
+            }
+        }
+        .padding(PB.Space.s3)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.lg)
+                .fill(PB.Gold.g500.opacity(0.08))
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Gold.g500.opacity(0.24), lineWidth: 1))
+        )
     }
 
     private func resultSection(_ section: ResultSection) -> some View {
@@ -72,39 +157,20 @@ struct GoalResultsView: View {
 
             VStack(spacing: 7) {
                 ForEach(section.peptides) { peptide in
-                    Button {
+                    GoalResultRow(
+                        peptide: peptide,
+                        matchReasons: PeptideDiscoveryEngine.matchReasons(for: peptide, goals: selectedGoals),
+                        isComparing: comparisonTray.contains(peptide),
+                        onCompare: { toggleCompare(peptide) }
+                    )
+                    .contentShape(Rectangle())
+                    .onTapGesture {
                         onSelect(peptide)
-                    } label: {
-                        GoalResultRow(peptide: peptide)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
         .padding(.top, PB.Space.s2)
-    }
-
-    private struct ResultSection: Identifiable {
-        let title: String
-        let subtitle: String?
-        let peptides: [Peptide]
-
-        var id: String { title }
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: PB.Space.s2) {
-            Text("— DISCOVERY RESULTS").pbMicro(color: PB.Accent.a300)
-            Text("\(sortedPeptides.count) matches")
-                .font(PBType.title1)
-                .foregroundColor(PB.Text.primary)
-            HStack(spacing: 6) {
-                ForEach(selectedGoals, id: \.self) { goal in
-                    compactPill(goal)
-                }
-                compactPill(evidencePreference.shortLabel, color: PB.Accent.a300)
-            }
-        }
     }
 
     private func compactPill(_ text: String, color: Color = PB.Text.secondary) -> some View {
@@ -118,6 +184,78 @@ struct GoalResultsView: View {
                     .fill(PB.Surface.bg3)
                     .overlay(Capsule().stroke(PB.Hairline.regular, lineWidth: 1))
             )
+    }
+
+    private func controlChip(title: String, micro: String, isOn: Bool, activeColor: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Text(micro)
+                    .font(PBType.mono(10, weight: .heavy))
+                    .tracking(0.7)
+                Text(title)
+                    .font(PBType.label)
+            }
+            .foregroundColor(isOn ? PB.Surface.bg0 : PB.Text.secondary)
+            .padding(.horizontal, 10)
+            .frame(height: 34)
+            .background(
+                Capsule()
+                    .fill(isOn ? activeColor : PB.Surface.bg3)
+                    .overlay(Capsule().stroke(isOn ? Color.clear : PB.Hairline.regular, lineWidth: 1))
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func compareChip(_ peptide: Peptide) -> some View {
+        Button { toggleCompare(peptide) } label: {
+            HStack(spacing: 6) {
+                PeptideOrb(peptide: peptide, size: 28)
+                Text(peptide.name)
+                    .font(PBType.label)
+                    .foregroundColor(PB.Text.primary)
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .heavy))
+                    .foregroundColor(PB.Text.tertiary)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 38)
+            .background(Capsule().fill(PB.Surface.bg3))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func compareMetric(_ label: String, value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).pbMicro(color: color)
+            Text(value)
+                .font(PBType.label)
+                .foregroundColor(PB.Text.primary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.sm)
+                .fill(PB.Surface.bg3)
+                .overlay(RoundedRectangle(cornerRadius: PB.Radius.sm).stroke(PB.Hairline.regular, lineWidth: 1))
+        )
+    }
+
+    private func facetCount(_ facet: PeptideEvidenceFacet) -> Int {
+        PeptideDiscoveryEngine.facetCount(facet, peptides: peptides)
+    }
+
+    private func toggleCompare(_ peptide: Peptide) {
+        if let index = comparisonTray.firstIndex(of: peptide) {
+            comparisonTray.remove(at: index)
+        } else if comparisonTray.count < 4 {
+            comparisonTray.append(peptide)
+        } else {
+            comparisonTray.removeFirst()
+            comparisonTray.append(peptide)
+        }
     }
 
     private var emptyState: some View {
@@ -136,10 +274,21 @@ struct GoalResultsView: View {
                 .overlay(RoundedRectangle(cornerRadius: PB.Radius.md).stroke(PB.Hairline.regular, lineWidth: 1))
         )
     }
+
+    private struct ResultSection: Identifiable {
+        let title: String
+        let subtitle: String?
+        let peptides: [Peptide]
+
+        var id: String { title }
+    }
 }
 
 private struct GoalResultRow: View {
     let peptide: Peptide
+    let matchReasons: [String]
+    let isComparing: Bool
+    let onCompare: () -> Void
 
     private var scoreText: String {
         peptide.verificationStatus == .draft ? "?" : "\(peptide.evidenceScore)"
@@ -191,13 +340,30 @@ private struct GoalResultRow: View {
                     resultPill(approval, color: approvalColor)
                     resultPill("#\(peptide.popularityRank)", color: PB.Text.tertiary)
                 }
+
+                if !matchReasons.isEmpty {
+                    FlowRow(spacing: 5) {
+                        ForEach(matchReasons, id: \.self) { reason in
+                            Text(reason)
+                                .font(PBType.mono(9, weight: .semibold))
+                                .tracking(0.7)
+                                .foregroundColor(PB.Accent.a300)
+                                .padding(.horizontal, 6)
+                                .frame(height: 20)
+                                .background(Capsule().fill(PB.Accent.bg))
+                        }
+                    }
+                }
             }
 
             Spacer(minLength: 8)
 
-            Image(systemName: "arrow.right")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(PB.Text.tertiary)
+            Button(action: onCompare) {
+                Image(systemName: isComparing ? "checkmark.square.fill" : "plus.square")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(isComparing ? PB.Gold.g500 : PB.Text.tertiary)
+            }
+            .buttonStyle(.plain)
         }
         .padding(12)
         .background(

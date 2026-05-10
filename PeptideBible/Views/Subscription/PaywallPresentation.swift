@@ -64,3 +64,19 @@ struct PaywallCTAState: Equatable {
         }
     }
 }
+
+enum PaywallPurchaseErrorMessage {
+    static func make(from message: String) -> String {
+        let normalized = message.lowercased()
+
+        if normalized.contains("not available") || normalized.contains("unavailable") {
+            return "This plan is not available in the App Store sandbox yet. Check the product in App Store Connect, then tap Retry App Store Pricing."
+        }
+
+        if normalized.contains("network") || normalized.contains("internet") {
+            return "The App Store could not be reached. Check your connection and try again."
+        }
+
+        return message.isEmpty ? "Purchase failed. Please try again." : message
+    }
+}

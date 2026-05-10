@@ -80,4 +80,13 @@ final class PaywallCTAStateTests: XCTestCase {
         XCTAssertEqual(state.detail, "Checking your previous purchases.")
         XCTAssertTrue(state.isDisabled)
     }
+
+    func testUnavailablePurchaseErrorUsesActionableSandboxCopy() {
+        let message = PaywallPurchaseErrorMessage.make(from: "This item is not available.")
+
+        XCTAssertEqual(
+            message,
+            "This plan is not available in the App Store sandbox yet. Check the product in App Store Connect, then tap Retry App Store Pricing."
+        )
+    }
 }

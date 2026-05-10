@@ -246,15 +246,16 @@ struct PeptideDetailView: View {
                     Text(cardTagline)
                         .font(PBType.bodySmall)
                         .foregroundColor(PB.Text.secondary)
-                        .lineLimit(2)
+                        .lineLimit(4)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             HStack(spacing: 7) {
-                cardStat("EV", value: peptide.verificationStatus == .draft ? "?" : "\(peptide.evidenceScore)", color: peptide.pbRarity.color)
-                cardStat("HY", value: "\(peptide.pbHypeScore)", color: PB.Gold.g500)
-                cardStat("SR", value: "\(peptide.sourcePacket.count)", color: PB.Accent.a300)
+                cardStat("Evidence", value: peptide.verificationStatus == .draft ? "?" : "\(peptide.evidenceScore)", color: peptide.pbRarity.color)
+                cardStat("Attention", value: "\(peptide.pbHypeScore)", color: PB.Gold.g500)
+                cardStat("Sources", value: "\(peptide.sourcePacket.count)", color: PB.Accent.a300)
             }
 
             DetailFlowLayout(spacing: 7) {
@@ -348,7 +349,7 @@ struct PeptideDetailView: View {
     private func compactBenefit(_ text: String) -> String {
         let lower = text.lowercased()
         if lower.contains("weight") || lower.contains("fat") { return "Weight" }
-        if lower.contains("diabetes") { return "T2D" }
+        if lower.contains("diabetes") { return "Type 2 diabetes" }
         if lower.contains("clinical") || lower.contains("trial") { return "Trials" }
         if lower.contains("repair") { return "Repair" }
         if lower.contains("recovery") { return "Recovery" }
@@ -380,8 +381,10 @@ struct PeptideDetailView: View {
     private func cardStat(_ label: String, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(PBType.mono(9, weight: .heavy))
+                .font(PBType.sans(10, weight: .heavy))
                 .foregroundColor(PB.Text.tertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             Text(value)
                 .font(PBType.mono(20, weight: .heavy))
                 .foregroundColor(PB.Text.primary)
@@ -432,7 +435,8 @@ struct PeptideDetailView: View {
             Text(value)
                 .font(PBType.label)
                 .foregroundColor(PB.Text.primary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 3)
     }
@@ -501,7 +505,7 @@ struct PeptideDetailView: View {
             VStack(alignment: .leading, spacing: PB.Space.s3) {
                 SectionHead(idx: peptide.dosage == nil ? "03" : "04", title: "Mechanism")
                 if !peptide.administrationRoutes.isEmpty {
-                    quickRow(icon: "point.3.connected.trianglepath.dotted", title: "Route", value: peptide.administrationRoutes.map(\.rawValue).joined(separator: " · "))
+                    quickRow(icon: "point.3.connected.trianglepath.dotted", title: "Administration", value: peptide.administrationRoutes.map(\.displayName).joined(separator: " · "))
                 }
                 quickRow(icon: "chart.line.uptrend.xyaxis", title: "Stage", value: vm.developmentStageText)
             }

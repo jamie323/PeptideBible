@@ -40,6 +40,33 @@ enum StackEntryCatalog {
     ]
 
     static let routes = ["SubQ", "IM", "Oral"]
+    static let doseUnits = ["mg", "mcg", "IU", "units"]
+}
+
+struct StackDoseInput: Equatable {
+    var amount: String
+    var unit: String
+
+    var formattedDose: String {
+        "\(normalizedAmount) \(unit)"
+    }
+
+    var validationError: String? {
+        let trimmed = normalizedAmount
+        guard !trimmed.isEmpty else { return nil }
+        guard let value = Double(trimmed) else { return "Enter a number." }
+        guard value > 0 else { return "Dose must be above zero." }
+        guard value < 10_000 else { return "Dose looks too high. Check the unit." }
+        return nil
+    }
+
+    var isReadyToSave: Bool {
+        !normalizedAmount.isEmpty && validationError == nil
+    }
+
+    private var normalizedAmount: String {
+        amount.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 }
 
 enum HomeScreenCopy {

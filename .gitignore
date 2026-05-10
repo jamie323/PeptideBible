@@ -40,3 +40,4 @@ credentials.json
 # Working directories (local only)
 design-handoff/
 tmp/
+.playwright-mcp/

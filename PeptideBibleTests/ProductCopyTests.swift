@@ -34,6 +34,25 @@ final class ProductCopyTests: XCTestCase {
         XCTAssertEqual(StackEntryCatalog.routes, ["SubQ", "IM", "Oral"])
     }
 
+    func testStackDoseInputFormatsAmountWithSelectedUnit() {
+        let input = StackDoseInput(amount: "2.5", unit: "mg")
+
+        XCTAssertEqual(input.formattedDose, "2.5 mg")
+    }
+
+    func testStackDoseInputRejectsUnsafeOrUnclearAmounts() {
+        XCTAssertNil(StackDoseInput(amount: "", unit: "mg").validationError)
+        XCTAssertEqual(StackDoseInput(amount: "abc", unit: "mg").validationError, "Enter a number.")
+        XCTAssertEqual(StackDoseInput(amount: "-1", unit: "mg").validationError, "Dose must be above zero.")
+        XCTAssertEqual(StackDoseInput(amount: "100000", unit: "mg").validationError, "Dose looks too high. Check the unit.")
+    }
+
+    func testRouteDisplayNamesAvoidUnexplainedAcronyms() {
+        XCTAssertEqual(AdministrationRoute.subcutaneous.displayName, "Subcutaneous")
+        XCTAssertEqual(AdministrationRoute.intramuscular.displayName, "Intramuscular")
+        XCTAssertEqual(AdministrationRoute.intravenous.displayName, "Intravenous")
+    }
+
     func testSecretLabFeaturedCardHasSharperExplorationCTA() {
         XCTAssertEqual(SecretLabScreenCopy.featuredCTA, "Open Radar")
         XCTAssertEqual(HomeScreenCopy.exploreTitle, "Start here")

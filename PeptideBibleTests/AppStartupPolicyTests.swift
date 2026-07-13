@@ -9,4 +9,14 @@ final class AppStartupPolicyTests: XCTestCase {
     func testDoesNotPrefetchProductsForJourneyScreenshotLaunch() {
         XCTAssertFalse(AppStartupPolicy.shouldLoadProductsOnLaunch(for: .journey))
     }
+
+    func testRefreshesEntitlementsDuringStandardLaunchOnly() {
+        XCTAssertTrue(AppStartupPolicy.shouldRefreshEntitlementsOnLaunch(for: nil))
+        XCTAssertFalse(AppStartupPolicy.shouldRefreshEntitlementsOnLaunch(for: .detail))
+    }
+
+    func testConfiguresRevenueCatDuringStandardLaunchOnly() {
+        XCTAssertTrue(AppStartupPolicy.shouldConfigureRevenueCatOnLaunch(for: nil))
+        XCTAssertFalse(AppStartupPolicy.shouldConfigureRevenueCatOnLaunch(for: .paywall))
+    }
 }

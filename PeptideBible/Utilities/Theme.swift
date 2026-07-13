@@ -1,165 +1,5 @@
 import SwiftUI
 
-// MARK: - Color Palette
-
-enum PBColors {
-    // Primary
-    static let deepSpaceNavy = Color(hex: 0x0A1929)
-    static let midnightPurple = Color(hex: 0x1A0F3D)
-    static let electricBlue = Color(hex: 0x00B4D8)
-    static let neonCyan = Color(hex: 0x90E0EF)
-
-    // Premium
-    static let moltenGold = Color(hex: 0xFFD700)
-    static let goldShimmer = Color(hex: 0xFFC107)
-    static let goldDeep = Color(hex: 0xB8860B)
-
-    // Per-section accents (gives each tab its own identity)
-    static let bibleViolet = Color(hex: 0x9B5DE5)      // Encyclopedia
-    static let bibleMagenta = Color(hex: 0xF15BB5)     // Encyclopedia gradient pair
-    static let journeyEmerald = Color(hex: 0x00C896)   // Journey
-    static let journeyLime = Color(hex: 0xA1E887)      // Journey pair
-    static let goalOrange = Color(hex: 0xFF6B35)       // Goal search
-    static let goalCoral = Color(hex: 0xFF9F1C)        // Goal search pair
-    static let homeAzure = Color(hex: 0x3A86FF)        // Home
-    static let homeTeal = Color(hex: 0x06D6A0)         // Home pair
-
-    // Surface
-    static let iceWhite = Color(hex: 0xF0F4F8)
-    static let cardDark = Color(hex: 0x0F2744)
-    static let cardDarkElevated = Color(hex: 0x142F50)
-    static let cardVioletTint = Color(hex: 0x1F1140)
-    static let cardEmeraldTint = Color(hex: 0x0A2A24)
-    static let cardOrangeTint = Color(hex: 0x2E1710)
-
-    // Semantic
-    static let bioGreen = Color(hex: 0x00C853)
-    static let warningAmber = Color(hex: 0xFFAB00)
-    static let errorRed = Color(hex: 0xFF1744)
-
-    // Text
-    static let textPrimary = Color(hex: 0xF5F9FF)
-    static let textSecondary = Color(hex: 0xB8CADF)
-    static let textMuted = Color(hex: 0x7A96B5)
-
-    // Gradients
-    static let headerGradient = LinearGradient(
-        colors: [deepSpaceNavy, electricBlue.opacity(0.8)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let heroGradient = LinearGradient(
-        colors: [midnightPurple, bibleViolet, electricBlue],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let premiumGradient = LinearGradient(
-        colors: [moltenGold, goldShimmer, moltenGold.opacity(0.7)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let premiumGradientDeep = LinearGradient(
-        colors: [goldDeep, moltenGold, goldShimmer],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let cardGradient = LinearGradient(
-        colors: [cardDark, cardDarkElevated],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-
-    static let evidenceGradient = LinearGradient(
-        colors: [electricBlue, neonCyan],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
-
-    static let bibleGradient = LinearGradient(
-        colors: [bibleViolet, bibleMagenta],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let journeyGradient = LinearGradient(
-        colors: [journeyEmerald, journeyLime],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let goalGradient = LinearGradient(
-        colors: [goalOrange, goalCoral],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let homeGradient = LinearGradient(
-        colors: [deepSpaceNavy, Color(hex: 0x174564), homeTeal.opacity(0.92)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let secretLabGradient = LinearGradient(
-        colors: [midnightPurple, deepSpaceNavy, goldDeep.opacity(0.3)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-}
-
-// MARK: - Typography
-// Legacy scale used by older utility screens. Keep readable without crowding
-// small iPhone layouts; newer screens use PBType in Theme/Typography.swift.
-
-enum PBFont {
-    static func rounded(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
-    }
-
-    static let heroTitle = rounded(38, weight: .heavy)
-    static let screenTitle = rounded(30, weight: .bold)
-    static let sectionTitle = rounded(22, weight: .bold)
-
-    static let bodyLarge = rounded(17, weight: .regular)
-    static let bodyMedium = rounded(15, weight: .regular)
-    static let bodySmall = rounded(13, weight: .regular)
-
-    static let labelLarge = rounded(17, weight: .semibold)
-    static let labelMedium = rounded(15, weight: .semibold)
-    static let labelSmall = rounded(13, weight: .semibold)
-    static let labelMicro = rounded(10, weight: .medium)
-
-    // Numbers
-    static let statLarge = rounded(42, weight: .heavy)
-    static let statMedium = rounded(28, weight: .bold)
-    static let statSmall = rounded(20, weight: .bold)
-}
-
-// MARK: - Spacing
-
-enum PBSpacing {
-    static let xs: CGFloat = 4
-    static let sm: CGFloat = 8
-    static let md: CGFloat = 16
-    static let lg: CGFloat = 24
-    static let xl: CGFloat = 32
-    static let xxl: CGFloat = 48
-}
-
-// MARK: - Corner Radius
-
-enum PBRadius {
-    static let sm: CGFloat = 8
-    static let md: CGFloat = 12
-    static let lg: CGFloat = 18
-    static let xl: CGFloat = 24
-    static let xxl: CGFloat = 32
-    static let pill: CGFloat = 100
-}
-
 // MARK: - Shadows
 
 extension View {
@@ -172,15 +12,15 @@ extension View {
         case .heavy:
             self.shadow(color: .black.opacity(0.35), radius: 16, y: 8)
         case .glow:
-            self.shadow(color: PBColors.electricBlue.opacity(0.45), radius: 18, y: 0)
+            self.shadow(color: PB.Section.electricBlue.opacity(0.45), radius: 18, y: 0)
         case .goldGlow:
-            self.shadow(color: PBColors.moltenGold.opacity(0.45), radius: 18, y: 0)
+            self.shadow(color: PB.Gold.g500.opacity(0.45), radius: 18, y: 0)
         case .violetGlow:
-            self.shadow(color: PBColors.bibleViolet.opacity(0.45), radius: 18, y: 0)
+            self.shadow(color: PB.Section.bibleViolet.opacity(0.45), radius: 18, y: 0)
         case .emeraldGlow:
-            self.shadow(color: PBColors.journeyEmerald.opacity(0.45), radius: 18, y: 0)
+            self.shadow(color: PB.Section.journeyEmerald.opacity(0.45), radius: 18, y: 0)
         case .orangeGlow:
-            self.shadow(color: PBColors.goalOrange.opacity(0.45), radius: 18, y: 0)
+            self.shadow(color: PB.Section.goalOrange.opacity(0.45), radius: 18, y: 0)
         }
     }
 }
@@ -206,18 +46,18 @@ extension Color {
 // MARK: - Button Styles
 
 struct PBPrimaryButtonStyle: ButtonStyle {
-    var gradient: LinearGradient = PBColors.homeGradient
+    var gradient: LinearGradient = PB.Gradient.home
     var glow: PBShadowLevel = .glow
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(PBFont.labelLarge)
+            .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
             .foregroundStyle(.white)
-            .padding(.horizontal, PBSpacing.lg)
-            .padding(.vertical, PBSpacing.md + 4)
+            .padding(.horizontal, PB.Space.s6)
+            .padding(.vertical, PB.Space.s4 + 4)
             .frame(minHeight: 56)
             .background(gradient)
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.spring(response: 0.3), value: configuration.isPressed)
             .pbShadow(glow)
@@ -227,13 +67,13 @@ struct PBPrimaryButtonStyle: ButtonStyle {
 struct PBGoldButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(PBFont.labelLarge)
-            .foregroundStyle(PBColors.deepSpaceNavy)
-            .padding(.horizontal, PBSpacing.lg)
-            .padding(.vertical, PBSpacing.md + 4)
+            .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+            .foregroundStyle(PB.Section.deepSpaceNavy)
+            .padding(.horizontal, PB.Space.s6)
+            .padding(.vertical, PB.Space.s4 + 4)
             .frame(minHeight: 56)
-            .background(PBColors.premiumGradient)
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+            .background(PB.Gradient.premium)
+            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.spring(response: 0.3), value: configuration.isPressed)
             .pbShadow(.goldGlow)
@@ -241,19 +81,19 @@ struct PBGoldButtonStyle: ButtonStyle {
 }
 
 struct PBSecondaryButtonStyle: ButtonStyle {
-    var tint: Color = PBColors.electricBlue
+    var tint: Color = PB.Section.electricBlue
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(PBFont.labelMedium)
+            .font(PBType.label)
             .foregroundStyle(tint)
-            .padding(.horizontal, PBSpacing.lg)
-            .padding(.vertical, PBSpacing.md)
+            .padding(.horizontal, PB.Space.s6)
+            .padding(.vertical, PB.Space.s4)
             .frame(minHeight: 52)
             .background(tint.opacity(0.15))
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
             .overlay(
-                RoundedRectangle(cornerRadius: PBRadius.xl)
+                RoundedRectangle(cornerRadius: PB.Radius.xl)
                     .stroke(tint.opacity(0.4), lineWidth: 1.5)
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
@@ -269,14 +109,14 @@ struct PBCardModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let strokeColor: Color = isPremium
-            ? PBColors.moltenGold.opacity(0.45)
-            : (accent ?? PBColors.electricBlue).opacity(0.18)
+            ? PB.Gold.g500.opacity(0.45)
+            : (accent ?? PB.Section.electricBlue).opacity(0.18)
         return content
-            .padding(PBSpacing.md + 2)
-            .background(PBColors.cardDark)
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+            .padding(PB.Space.s4 + 2)
+            .background(PB.Section.cardDark)
+            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
             .overlay(
-                RoundedRectangle(cornerRadius: PBRadius.xl)
+                RoundedRectangle(cornerRadius: PB.Radius.xl)
                     .stroke(strokeColor, lineWidth: 1.5)
             )
             .pbShadow(.medium)
@@ -297,7 +137,7 @@ struct PBSectionBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         ZStack {
-            PBColors.deepSpaceNavy.ignoresSafeArea()
+            PB.Section.deepSpaceNavy.ignoresSafeArea()
 
             if let imageAsset {
                 Image(imageAsset)
@@ -308,8 +148,8 @@ struct PBSectionBackground: ViewModifier {
                     .overlay(
                         LinearGradient(
                             colors: [
-                                PBColors.deepSpaceNavy.opacity(0.35),
-                                PBColors.deepSpaceNavy.opacity(0.85)
+                                PB.Section.deepSpaceNavy.opacity(0.35),
+                                PB.Section.deepSpaceNavy.opacity(0.85)
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -344,26 +184,26 @@ struct PremiumTeaserBanner: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(alignment: .center, spacing: PBSpacing.md) {
-                VStack(alignment: .leading, spacing: PBSpacing.sm) {
+            HStack(alignment: .center, spacing: PB.Space.s4) {
+                VStack(alignment: .leading, spacing: PB.Space.s2) {
                     HStack(spacing: 6) {
                         Image(systemName: "crown.fill")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(PBColors.moltenGold)
-                        Text("BIBLE PASS")
+                            .foregroundStyle(PB.Gold.g500)
+                        Text("PEPTIDE PASS")
                             .font(.system(size: 11, weight: .black, design: .monospaced))
                             .tracking(1.6)
-                            .foregroundStyle(PBColors.moltenGold)
+                            .foregroundStyle(PB.Gold.g500)
                     }
 
                     Text(title)
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Text.primary)
                         .multilineTextAlignment(.leading)
 
                     Text(subtitle)
-                        .font(PBFont.bodySmall)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.sans(13, relativeTo: .footnote))
+                        .foregroundStyle(PB.Text.secondary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(3)
                 }
@@ -373,25 +213,25 @@ struct PremiumTeaserBanner: View {
                 VStack(spacing: 8) {
                     ZStack {
                         Circle()
-                            .fill(PBColors.premiumGradient)
+                            .fill(PB.Gradient.premium)
                             .frame(width: 54, height: 54)
                         Image(systemName: "arrow.up.right")
                             .font(.system(size: 20, weight: .heavy))
-                            .foregroundStyle(PBColors.deepSpaceNavy)
+                            .foregroundStyle(PB.Section.deepSpaceNavy)
                     }
 
                     Text(cta)
-                        .font(PBFont.labelSmall)
-                        .foregroundStyle(PBColors.moltenGold)
+                        .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                        .foregroundStyle(PB.Gold.g500)
                 }
             }
-            .padding(PBSpacing.md)
+            .padding(PB.Space.s4)
             .background(
-                RoundedRectangle(cornerRadius: PBRadius.xl)
-                    .fill(PBColors.cardDark)
+                RoundedRectangle(cornerRadius: PB.Radius.xl)
+                    .fill(PB.Section.cardDark)
                     .overlay(
-                        RoundedRectangle(cornerRadius: PBRadius.xl)
-                            .stroke(PBColors.moltenGold.opacity(0.5), lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: PB.Radius.xl)
+                            .stroke(PB.Gold.g500.opacity(0.5), lineWidth: 1.5)
                     )
             )
             .pbShadow(.goldGlow)

@@ -6,7 +6,7 @@ struct ParticleEffectView: View {
 
     @State private var particles: [Particle] = []
 
-    init(color: Color = PBColors.electricBlue, count: Int = 20) {
+    init(color: Color = PB.Section.electricBlue, count: Int = 20) {
         self.color = color
         self.count = count
     }

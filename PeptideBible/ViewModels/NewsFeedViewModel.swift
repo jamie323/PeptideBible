@@ -16,7 +16,7 @@ final class NewsFeedViewModel {
         var lines = [
             "\(article.title)",
             "",
-            "From The Peptide Bible research updates."
+            "From Peptide Bible research updates."
         ]
 
         if let sourceURL = article.sourceURL {

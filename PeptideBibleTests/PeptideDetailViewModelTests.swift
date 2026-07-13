@@ -9,6 +9,8 @@ final class PeptideDetailViewModelTests: XCTestCase {
         XCTAssertTrue(vm.showsDosageSummary)
         XCTAssertTrue(vm.showsSafetySummary)
         XCTAssertFalse(vm.sourceSummary.isEmpty)
+        XCTAssertEqual(vm.profileDepthTitle, "Deep Profile")
+        XCTAssertFalse(vm.comparisonCandidates.isEmpty)
     }
 
     func testUnsourcedFieldsStayHiddenForDraftEntries() {
@@ -17,6 +19,7 @@ final class PeptideDetailViewModelTests: XCTestCase {
 
         XCTAssertFalse(vm.showsDosageSummary)
         XCTAssertFalse(vm.showsSafetySummary)
+        XCTAssertEqual(vm.profileDepthTitle, "Watchlist")
     }
 
     func testPromotedPremiumEntryExposesSourceBackedFields() {
@@ -47,5 +50,15 @@ final class PeptideDetailViewModelTests: XCTestCase {
         XCTAssertFalse(vm.showsSafetySummary)
         XCTAssertEqual(vm.verificationBadgeText, "Blocked")
         XCTAssertTrue(vm.sourceSummary.contains("FDA"))
+        XCTAssertEqual(vm.profileDepthTitle, "Caution")
+        XCTAssertTrue(vm.safetySnapshotIsActionable == false)
+    }
+
+    func testGlpProfilesExposeComparisonCandidates() {
+        let peptide = PeptideCatalog.build().first { $0.slug == "tirzepatide" }!
+        let vm = PeptideDetailViewModel(peptide: peptide)
+
+        XCTAssertEqual(vm.comparisonCandidates.map(\.slug), ["semaglutide", "tirzepatide", "retatrutide", "liraglutide"])
+        XCTAssertEqual(vm.comparisonTitle, "Compare GLP-1 / incretin profiles")
     }
 }

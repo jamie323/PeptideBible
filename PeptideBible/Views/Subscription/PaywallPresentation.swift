@@ -39,8 +39,8 @@ struct PaywallCTAState: Equatable {
         switch selectedPlan {
         case .yearly:
             return PaywallCTAState(
-                title: hasIntroOffer ? "Start 7-Day Free Trial" : "Start Yearly Membership",
-                detail: hasIntroOffer ? "Then billed yearly through the App Store. Cancel anytime." : "Billed yearly through the App Store. Cancel anytime.",
+                title: "Start Yearly Membership",
+                detail: hasIntroOffer ? "Trial may be available; then billed yearly through the App Store. Cancel anytime." : "Billed yearly through the App Store. Cancel anytime.",
                 isDisabled: false
             )
         case .monthly:
@@ -70,13 +70,25 @@ enum PaywallPurchaseErrorMessage {
         let normalized = message.lowercased()
 
         if normalized.contains("not available") || normalized.contains("unavailable") {
-            return "This plan is not available in the App Store sandbox yet. Check the product in App Store Connect, then tap Retry App Store Pricing."
+            return "This plan is temporarily unavailable through the App Store. Please try again shortly."
         }
 
         if normalized.contains("network") || normalized.contains("internet") {
             return "The App Store could not be reached. Check your connection and try again."
         }
 
-        return message.isEmpty ? "Purchase failed. Please try again." : message
+        if normalized.contains("cancel") {
+            return "Purchase cancelled. No charge was made."
+        }
+
+        if normalized.contains("storekit") ||
+            normalized.contains("asde") ||
+            normalized.contains("unknown") ||
+            normalized.contains("couldn") ||
+            normalized.contains("failed") {
+            return "The App Store could not complete this purchase after sign-in. No charge was made. Please try again or use Restore if you already subscribed."
+        }
+
+        return message.isEmpty ? "The App Store could not complete this purchase. No charge was made. Please try again." : message
     }
 }

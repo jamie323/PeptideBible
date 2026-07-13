@@ -7,12 +7,13 @@ import SwiftUI
 
 struct PeptideRowView: View {
     let peptide: Peptide
+    @State private var subscriptionService = SubscriptionService.shared
 
     var body: some View {
-        HStack(spacing: PBSpacing.md) {
+        HStack(spacing: PB.Space.s4) {
             ZStack {
                 Circle()
-                    .stroke(PBColors.bibleViolet.opacity(0.25), lineWidth: 4)
+                    .stroke(PB.Section.bibleViolet.opacity(0.25), lineWidth: 4)
                     .frame(width: 54, height: 54)
                 Circle()
                     .trim(from: 0, to: CGFloat(peptide.evidenceScore) / 100)
@@ -20,16 +21,19 @@ struct PeptideRowView: View {
                     .frame(width: 54, height: 54)
                     .rotationEffect(.degrees(-90))
                 Text("\(peptide.evidenceScore)")
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textPrimary)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.primary)
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: PBSpacing.xs) {
+                HStack(spacing: PB.Space.s1) {
                     Text(peptide.name)
-                        .font(PBFont.labelMedium)
-                        .foregroundStyle(PBColors.textPrimary)
-                        .lineLimit(1)
+                        .font(PBType.label)
+                        .foregroundStyle(PB.Text.primary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.78)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
                     if peptide.trendDirection == .up {
                         Image(systemName: "flame.fill")
                             .font(.system(size: 13, weight: .bold))
@@ -37,43 +41,52 @@ struct PeptideRowView: View {
                     }
                 }
                 Text("\(peptide.category.rawValue) • \(evidenceBandText)")
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.textSecondary)
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Text.secondary)
                 Text(verificationText)
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.textMuted)
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Text.tertiary)
             }
 
-            Spacer(minLength: PBSpacing.sm)
+            Spacer(minLength: PB.Space.s2)
 
             if peptide.isFree {
                 Text("FREE")
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.bioGreen)
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Semantic.ok)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(PBColors.bioGreen.opacity(0.18))
+                    .background(PB.Semantic.ok.opacity(0.18))
                     .clipShape(Capsule())
-                    .overlay(Capsule().stroke(PBColors.bioGreen.opacity(0.4), lineWidth: 1))
+                    .overlay(Capsule().stroke(PB.Semantic.ok.opacity(0.4), lineWidth: 1))
+            } else if subscriptionService.hasPremiumAccess {
+                Text("PASS")
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Gold.g500)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(PB.Gold.g500.opacity(0.15))
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(PB.Gold.g500.opacity(0.4), lineWidth: 1))
             } else {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(PBColors.moltenGold)
+                    .foregroundStyle(PB.Gold.g500)
                     .padding(8)
-                    .background(PBColors.moltenGold.opacity(0.15))
+                    .background(PB.Gold.g500.opacity(0.15))
                     .clipShape(Circle())
             }
 
             Image(systemName: "chevron.right")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(PBColors.textMuted)
+                .foregroundStyle(PB.Text.tertiary)
         }
-        .pbCard(accent: PBColors.bibleViolet)
+        .pbCard(accent: PB.Section.bibleViolet)
     }
 
     private var evidenceColor: Color {
-        if peptide.evidenceScore >= 80 { return PBColors.bioGreen }
-        if peptide.evidenceScore >= 50 { return PBColors.bibleViolet }
+        if peptide.evidenceScore >= 80 { return PB.Semantic.ok }
+        if peptide.evidenceScore >= 50 { return PB.Section.bibleViolet }
         return .orange
     }
 
@@ -90,7 +103,7 @@ struct PeptideRowView: View {
 
     private var verificationText: String {
         switch peptide.verificationStatus {
-        case .verified:          "Verified source packet"
+        case .verified:          "Verified sources"
         case .partiallyVerified: "Partially verified"
         case .draft:             "Draft profile"
         case .blocked:           "Blocked"

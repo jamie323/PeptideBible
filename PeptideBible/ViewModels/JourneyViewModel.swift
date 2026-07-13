@@ -8,6 +8,18 @@ final class JourneyViewModel {
     var todaysDoses: [DoseLog] = []
     var activePeptides: [ActivePeptide] = []
 
+    @discardableResult
+    private func save(_ modelContext: ModelContext, context: String) -> Bool {
+        do {
+            try modelContext.save()
+            return true
+        } catch {
+            assertionFailure("\(context) failed: \(error)")
+            print("\(context) failed: \(error)")
+            return false
+        }
+    }
+
     func loadTodaysData(modelContext: ModelContext) {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: selectedDate)
@@ -30,9 +42,19 @@ final class JourneyViewModel {
         calculateStreak(modelContext: modelContext)
     }
 
-    func logDose(peptideID: String, peptideName: String, dose: String, route: String, site: String?, notes: String?, modelContext: ModelContext) {
+    func logDose(
+        peptideID: String,
+        peptideName: String,
+        dose: String,
+        route: String,
+        site: String?,
+        notes: String?,
+        at date: Date? = nil,
+        modelContext: ModelContext
+    ) {
         // Check if this is the first-ever dose BEFORE insertion.
         let totalBefore = (try? modelContext.fetchCount(FetchDescriptor<DoseLog>(predicate: #Predicate { $0.wasTaken == true }))) ?? 0
+        let logDate = date ?? selectedDate
 
         JourneyStore.recordDose(
             peptideID: peptideID,
@@ -41,9 +63,11 @@ final class JourneyViewModel {
             route: route,
             site: site,
             notes: notes,
+            at: logDate,
             modelContext: modelContext
         )
 
+        selectedDate = logDate
         // Celebrate first-ever dose
         if totalBefore == 0 {
             CelebrationManager.shared.trigger(.firstDose)
@@ -71,13 +95,45 @@ final class JourneyViewModel {
         let totalBefore = (try? modelContext.fetchCount(FetchDescriptor<DoseLog>(predicate: #Predicate { $0.wasTaken == true }))) ?? 0
         log.wasTaken = true
         log.timestamp = .now
-        try? modelContext.save()
+        guard save(modelContext, context: "Marking dose as taken") else { return }
         if totalBefore == 0 {
             CelebrationManager.shared.trigger(.firstDose)
         }
         loadTodaysData(modelContext: modelContext)
         trackReviewMomentsAfterDose()
         celebrateStreakIfNeeded()
+    }
+
+    func updateDoseLog(
+        _ log: DoseLog,
+        active: ActivePeptide,
+        dose: String,
+        route: String,
+        site: String?,
+        notes: String?,
+        at date: Date,
+        modelContext: ModelContext
+    ) {
+        JourneyStore.updateDoseLog(
+            log,
+            peptideID: active.peptideID,
+            peptideName: active.peptideName,
+            dose: dose,
+            route: route,
+            site: site,
+            notes: notes,
+            at: date,
+            modelContext: modelContext
+        )
+        selectedDate = date
+        loadTodaysData(modelContext: modelContext)
+    }
+
+    func deleteDoseLog(_ log: DoseLog, modelContext: ModelContext) {
+        let logDate = log.timestamp
+        JourneyStore.deleteDoseLog(log, modelContext: modelContext)
+        selectedDate = logDate
+        loadTodaysData(modelContext: modelContext)
     }
 
     /// Fires streak celebrations only once per milestone reached.
@@ -96,7 +152,7 @@ final class JourneyViewModel {
 
     func skipDose(_ log: DoseLog, modelContext: ModelContext) {
         log.wasSkipped = true
-        try? modelContext.save()
+        guard save(modelContext, context: "Skipping dose") else { return }
         loadTodaysData(modelContext: modelContext)
     }
 

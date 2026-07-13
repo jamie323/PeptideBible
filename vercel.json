@@ -1,3 +1,105 @@
 {
-  "cleanUrls": true
+  "cleanUrls": false,
+  "rewrites": [
+    {
+      "source": "/peptides",
+      "destination": "/peptides.html"
+    },
+    {
+      "source": "/peptides/",
+      "destination": "/peptides.html"
+    },
+    {
+      "source": "/peptide/bpc-157",
+      "destination": "/peptide-bpc-157.html"
+    },
+    {
+      "source": "/peptide/bpc-157/",
+      "destination": "/peptide-bpc-157.html"
+    },
+    {
+      "source": "/peptide/tb-500",
+      "destination": "/peptide-tb-500.html"
+    },
+    {
+      "source": "/peptide/tb-500/",
+      "destination": "/peptide-tb-500.html"
+    },
+    {
+      "source": "/peptide/mots-c",
+      "destination": "/peptide-mots-c.html"
+    },
+    {
+      "source": "/peptide/mots-c/",
+      "destination": "/peptide-mots-c.html"
+    },
+    {
+      "source": "/peptide/ss-31",
+      "destination": "/peptide-ss-31.html"
+    },
+    {
+      "source": "/peptide/ss-31/",
+      "destination": "/peptide-ss-31.html"
+    },
+    {
+      "source": "/peptide/semaglutide",
+      "destination": "/peptide-semaglutide.html"
+    },
+    {
+      "source": "/peptide/semaglutide/",
+      "destination": "/peptide-semaglutide.html"
+    },
+    {
+      "source": "/peptide/retatrutide",
+      "destination": "/peptide-retatrutide.html"
+    },
+    {
+      "source": "/peptide/retatrutide/",
+      "destination": "/peptide-retatrutide.html"
+    },
+    {
+      "source": "/peptide/tesamorelin",
+      "destination": "/peptide-tesamorelin.html"
+    },
+    {
+      "source": "/peptide/tesamorelin/",
+      "destination": "/peptide-tesamorelin.html"
+    },
+    {
+      "source": "/peptide/ghk-cu",
+      "destination": "/peptide-ghk-cu.html"
+    },
+    {
+      "source": "/peptide/ghk-cu/",
+      "destination": "/peptide-ghk-cu.html"
+    },
+    {
+      "source": "/peptide/epitalon",
+      "destination": "/peptide-epitalon.html"
+    },
+    {
+      "source": "/peptide/epitalon/",
+      "destination": "/peptide-epitalon.html"
+    },
+    {
+      "source": "/peptide/cjc-1295-ipamorelin",
+      "destination": "/peptide-cjc-1295-ipamorelin.html"
+    },
+    {
+      "source": "/peptide/cjc-1295-ipamorelin/",
+      "destination": "/peptide-cjc-1295-ipamorelin.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/seo/bpc-157",
+      "destination": "/peptide/bpc-157",
+      "permanent": true
+    },
+    {
+      "source": "/seo/bpc-157.html",
+      "destination": "/peptide/bpc-157",
+      "permanent": true
+    }
+  ]
 }

@@ -9,63 +9,63 @@ struct SecretLabSectionPreviewView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: PBSpacing.lg) {
-                VStack(spacing: PBSpacing.md) {
+            VStack(spacing: PB.Space.s6) {
+                VStack(spacing: PB.Space.s4) {
                     Text("PREVIEW")
                         .font(.system(size: 11, weight: .black, design: .monospaced))
                         .tracking(1.6)
-                        .foregroundStyle(PBColors.moltenGold)
+                        .foregroundStyle(PB.Gold.g500)
 
                     ZStack {
                         Circle()
-                            .fill(PBColors.moltenGold.opacity(0.16))
+                            .fill(PB.Gold.g500.opacity(0.16))
                             .frame(width: 72, height: 72)
                         Image(systemName: icon)
                             .font(.system(size: 32, weight: .bold))
-                            .foregroundStyle(PBColors.moltenGold)
+                            .foregroundStyle(PB.Gold.g500)
                     }
 
                     Text(title)
-                        .font(PBFont.screenTitle)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.title1)
+                        .foregroundStyle(PB.Text.primary)
                         .multilineTextAlignment(.center)
 
                     Text(subtitle)
-                        .font(PBFont.bodyMedium)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.bodySmall)
+                        .foregroundStyle(PB.Text.secondary)
                         .multilineTextAlignment(.center)
                 }
-                .padding(.top, PBSpacing.lg)
+                .padding(.top, PB.Space.s6)
 
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
+                VStack(alignment: .leading, spacing: PB.Space.s4) {
                     Text("What’s inside this watchlist")
-                        .font(PBFont.sectionTitle)
-                        .foregroundStyle(PBColors.moltenGold)
+                        .font(PBType.title2)
+                        .foregroundStyle(PB.Gold.g500)
 
                     ForEach(highlights, id: \.self) { highlight in
-                        HStack(alignment: .top, spacing: PBSpacing.sm) {
+                        HStack(alignment: .top, spacing: PB.Space.s2) {
                             Image(systemName: "checkmark.seal.fill")
-                                .foregroundStyle(PBColors.moltenGold)
+                                .foregroundStyle(PB.Gold.g500)
                                 .padding(.top, 2)
                             Text(highlight)
-                                .font(PBFont.bodyMedium)
-                                .foregroundStyle(PBColors.textSecondary)
+                                .font(PBType.bodySmall)
+                                .foregroundStyle(PB.Text.secondary)
                         }
                     }
                 }
                 .pbCard(isPremium: true)
                 .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
+                VStack(alignment: .leading, spacing: PB.Space.s4) {
                     Text("Why it matters")
-                        .font(PBFont.sectionTitle)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.title2)
+                        .foregroundStyle(PB.Text.primary)
 
                     Text("Secret Lab works best as a research watchlist. It helps you understand where attention is building without turning the app into a protocol guide or medical decision tool.")
-                        .font(PBFont.bodyMedium)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.bodySmall)
+                        .foregroundStyle(PB.Text.secondary)
                 }
-                .pbCard(accent: PBColors.moltenGold)
+                .pbCard(accent: PB.Gold.g500)
                 .padding(.horizontal)
 
                 Button(action: onUnlock) {
@@ -78,10 +78,10 @@ struct SecretLabSectionPreviewView: View {
                 .buttonStyle(PBGoldButtonStyle())
                 .padding(.horizontal)
 
-                Spacer(minLength: PBSpacing.xxl)
+                Spacer(minLength: PB.Space.s9)
             }
         }
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }

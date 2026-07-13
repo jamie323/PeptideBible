@@ -14,7 +14,7 @@ Best positioning: a calm, source-aware intelligence tool with a fun "Secret Lab"
 4. Bible lets users search/filter the catalog and open consistent peptide profile pages.
 5. Secret Lab creates the premium "what's next" hook through frontier signals and credibility/hype labels.
 6. Track/Journey lets motivated users add peptides, log doses, and review routine history.
-7. Bible Pass unlocks deeper profiles, full matching, and Secret Lab context.
+7. Peptide Pass unlocks deeper profiles, full matching, and Secret Lab context.
 
 ## Biggest UX/UI Problems
 

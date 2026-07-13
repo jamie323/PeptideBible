@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - NewsFeedView (redesign v1)
 // Implements `design-handoff/.../Phase 2 - News.html` / `News.jsx`.
-// Pre-redesign layout preserved in `NewsFeedView.swift.bak`.
+// Retained for deep links and legacy launch routes.
 //
 // Header eyebrow, category chips with counts, hero article, a tight
 // list of latest stories. Opens the existing NewsArticleDetailView for
@@ -27,7 +27,7 @@ struct NewsFeedView: View {
         .background(PB.Surface.bg1)
         .scrollIndicators(.hidden)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showPaywall) { PaywallView() }
+        .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
     }
 
     // MARK: - Derived
@@ -223,7 +223,7 @@ struct NewsFeedView: View {
                 .lineSpacing(2)
                 .multilineTextAlignment(.leading)
             HStack(spacing: 8) {
-                Text("The Peptide Bible").pbMicro(color: PB.Text.secondary)
+                Text("Peptide Bible").pbMicro(color: PB.Text.secondary)
                 Text("·").foregroundColor(PB.Text.quaternary)
                 Text(relativeTime(article.publishedAt)).pbMicro()
             }

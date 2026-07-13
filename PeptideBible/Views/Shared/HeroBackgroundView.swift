@@ -5,7 +5,7 @@ import SwiftUI
 // Combines a radial gradient, orbital particles, DNA helix strands, and floating sparkles.
 
 struct HeroBackgroundView: View {
-    var gradient: LinearGradient = PBColors.heroGradient
+    var gradient: LinearGradient = PB.Gradient.hero
     var intensity: Double = 1.0
     /// Optional Asset Catalog image name. If provided, it's drawn behind the
     /// animated layers for a rich, polished backdrop.
@@ -43,7 +43,7 @@ struct HeroBackgroundView: View {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [PBColors.electricBlue.opacity(0.6 * intensity), .clear],
+                            colors: [PB.Section.electricBlue.opacity(0.6 * intensity), .clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: 220
@@ -56,7 +56,7 @@ struct HeroBackgroundView: View {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [PBColors.bibleMagenta.opacity(0.5 * intensity), .clear],
+                            colors: [PB.Section.bibleMagenta.opacity(0.5 * intensity), .clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: 200
@@ -69,7 +69,7 @@ struct HeroBackgroundView: View {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [PBColors.neonCyan.opacity(0.35 * intensity), .clear],
+                            colors: [PB.Section.neonCyan.opacity(0.35 * intensity), .clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: 180
@@ -85,8 +85,8 @@ struct HeroBackgroundView: View {
             TimelineView(.animation) { ctx in
                 Canvas { gc, size in
                     let t = ctx.date.timeIntervalSinceReferenceDate
-                    drawHelix(gc, size: size, time: t, phaseOffset: 0, color: PBColors.neonCyan.opacity(0.55))
-                    drawHelix(gc, size: size, time: t, phaseOffset: .pi, color: PBColors.bibleMagenta.opacity(0.45))
+                    drawHelix(gc, size: size, time: t, phaseOffset: 0, color: PB.Section.neonCyan.opacity(0.55))
+                    drawHelix(gc, size: size, time: t, phaseOffset: .pi, color: PB.Section.bibleMagenta.opacity(0.45))
                 }
             }
             .blendMode(.plusLighter)
@@ -162,9 +162,9 @@ struct HeroBackgroundView: View {
 
             let colorChoice: Color
             switch i % 3 {
-            case 0: colorChoice = PBColors.neonCyan
-            case 1: colorChoice = PBColors.bibleMagenta
-            default: colorChoice = PBColors.moltenGold
+            case 0: colorChoice = PB.Section.neonCyan
+            case 1: colorChoice = PB.Section.bibleMagenta
+            default: colorChoice = PB.Gold.g500
             }
 
             let rect = CGRect(x: x - CGFloat(radius), y: y - CGFloat(radius), width: CGFloat(radius * 2), height: CGFloat(radius * 2))
@@ -175,18 +175,18 @@ struct HeroBackgroundView: View {
 
 // Simplified static variant (for previews/cards where animation is overkill)
 struct HeroStaticGradient: View {
-    var gradient: LinearGradient = PBColors.heroGradient
+    var gradient: LinearGradient = PB.Gradient.hero
 
     var body: some View {
         ZStack {
             gradient.ignoresSafeArea()
             Circle()
-                .fill(PBColors.electricBlue.opacity(0.45))
+                .fill(PB.Section.electricBlue.opacity(0.45))
                 .frame(width: 300, height: 300)
                 .blur(radius: 60)
                 .offset(x: -80, y: -200)
             Circle()
-                .fill(PBColors.bibleMagenta.opacity(0.4))
+                .fill(PB.Section.bibleMagenta.opacity(0.4))
                 .frame(width: 260, height: 260)
                 .blur(radius: 60)
                 .offset(x: 100, y: 180)

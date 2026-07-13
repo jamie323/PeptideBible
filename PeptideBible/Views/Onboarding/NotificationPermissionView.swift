@@ -23,7 +23,7 @@ struct NotificationPermissionView: View {
         PrefItem(name: "Evidence updates", icon: "doc.text.magnifyingglass"),
         PrefItem(name: "Ranking changes", icon: "chart.line.uptrend.xyaxis"),
         PrefItem(name: "Pipeline alerts", icon: "flask.fill"),
-        PrefItem(name: "Dose reminders", icon: "syringe")
+        PrefItem(name: "Log reminders", icon: "bell.badge")
     ] }
 
     var body: some View {

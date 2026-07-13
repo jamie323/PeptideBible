@@ -2,12 +2,12 @@ import SwiftUI
 import SwiftData
 
 // MARK: - OnboardingContainerView (redesign v1)
-// Routes the 11 step views. Each step renders its own PBOnboardingChrome
+// Routes the compact launch onboarding flow. Each step renders its own PBOnboardingChrome
 // (progress + back + skip) and PBOnboardingCTABar (primary / secondary /
 // tertiary actions) so the container is intentionally minimal — no
 // external chrome, no nav buttons.
 //
-// Pre-redesign layout preserved in OnboardingContainerView.swift.bak.
+// Launch onboarding flow.
 
 struct OnboardingContainerView: View {
     let onComplete: () -> Void
@@ -49,19 +49,14 @@ struct OnboardingContainerView: View {
         case 3:
             CurrentUsageView(selectedPeptides: $vm.currentPeptides, onNext: advance, onBack: back)
         case 4:
-            EvidencePreviewView(onNext: advance, onBack: back)
-        case 5:
-            DeepDivePreviewView(onNext: advance, onBack: back)
-        case 6:
-            JourneyPreviewView(onNext: advance, onBack: back)
-        case 7:
-            RetatrutideTeaser(onNext: advance, onBack: back)
-        case 8:
-            SecretLabTeaser(interested: $vm.interestedInSecret, onNext: advance, onBack: back)
-        case 9:
             NotificationPermissionView(onNext: advance, onBack: back)
-        case 10:
-            GetStartedView(onNext: {
+        case 5:
+            GetStartedView(
+                knowledgeLevel: vm.knowledgeLevel,
+                selectedGoals: Array(vm.selectedGoals),
+                currentPeptides: Array(vm.currentPeptides),
+                interestedInSecret: vm.interestedInSecret,
+                onNext: {
                 vm.saveProfile(modelContext: modelContext)
                 onComplete()
             }, onBack: back)

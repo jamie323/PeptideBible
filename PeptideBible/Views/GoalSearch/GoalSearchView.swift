@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - GoalSearchView (redesign v2)
 // Implements `design-handoff/.../Phase 2 - Goal Search.html` / `GoalSearch.jsx`.
-// Pre-redesign layout preserved in `GoalSearchView.swift.bak`.
+// Legacy goal route retained for screenshots/deep links; primary discovery lives in PeptideDex.
 //
 // Discovery wizard: goal first, evidence comfort second, full results after CTA.
 

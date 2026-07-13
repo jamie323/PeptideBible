@@ -10,7 +10,7 @@ final class OnboardingViewModel {
     var interestedInSecret = false
     var onboardingRating: Int = 0
 
-    let totalPages = 11
+    let totalPages = 6
 
     var canAdvance: Bool {
         switch currentPage {
@@ -24,10 +24,8 @@ final class OnboardingViewModel {
         switch currentPage {
         case 0: return "Welcome"
         case 1...3: return "Personalize"
-        case 4...6: return "How It Works"
-        case 7...8: return "Premium Preview"
-        case 9: return "Stay in the Loop"
-        case 10: return "You're Ready"
+        case 4: return "Stay in the Loop"
+        case 5: return "You're Ready"
         default: return "Onboarding"
         }
     }
@@ -36,10 +34,8 @@ final class OnboardingViewModel {
         switch currentPage {
         case 0: return "Start with the essentials"
         case 1...3: return "Shape the app around your goals"
-        case 4...6: return "Research depth and practical tools"
-        case 7...8: return "See what Bible Pass adds"
-        case 9: return "Choose how you want reminders"
-        case 10: return "Start inside the app with a focused first step"
+        case 4: return "Choose how you want reminders"
+        case 5: return "Start inside the app with a focused first step"
         default: return ""
         }
     }
@@ -47,11 +43,28 @@ final class OnboardingViewModel {
     var continueLabel: String {
         switch currentPage {
         case 0: return "Start"
-        case 4...6: return "Keep Going"
-        case 7: return "Show Me More"
-        case 8: return "Almost There"
         default: return "Continue"
         }
+    }
+
+    var goalReportInput: GoalReportInput {
+        let experience: GoalReportInput.Experience = switch knowledgeLevel.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "expert", "advanced": .advanced
+        case "intermediate": .intermediate
+        default: .beginner
+        }
+
+        return GoalReportInput(
+            goals: selectedGoals.isEmpty ? GoalReportInput.starter.goals : Array(selectedGoals).sorted(),
+            experience: experience,
+            evidencePreference: interestedInSecret ? .frontierAllowed : .approvedOrHuman,
+            routeComfort: .any,
+            riskComfort: experience == .beginner ? .low : .medium,
+            timeline: .twelveWeeks,
+            currentPeptides: Array(currentPeptides).sorted(),
+            avoidedEffects: [],
+            doctorInvolvement: .researching
+        )
     }
 
     func advance() {

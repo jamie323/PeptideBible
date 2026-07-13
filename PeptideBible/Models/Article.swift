@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Article (from Supabase)
 
-struct Article: Codable, Identifiable {
+struct Article: Codable, Identifiable, Hashable {
     let id: UUID
     let peptideID: UUID?
     let title: String

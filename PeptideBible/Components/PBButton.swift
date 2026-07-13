@@ -81,13 +81,7 @@ struct PBStickyBottomCTA<Content: View>: View {
                 .padding(.top, PB.Space.s4)
                 .padding(.bottom, PB.SafeArea.ctaBottomInset)
         }
-        .background(
-            ZStack {
-                PB.Surface.bg1.opacity(0.85)
-                Rectangle().fill(.ultraThinMaterial)
-            }
-            .ignoresSafeArea(edges: .bottom)
-        )
+        .background(PB.Surface.bg1.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(PB.Hairline.regular)
@@ -100,7 +94,7 @@ struct PBStickyBottomCTA<Content: View>: View {
 #Preview {
     VStack(spacing: PB.Space.s4) {
         Button("Add to my stack") {}.buttonStyle(PBSolidButtonStyle(tone: .accent))
-        Button("Unlock Bible Pass") {}.buttonStyle(PBSolidButtonStyle(tone: .gold))
+        Button("Unlock Peptide Pass") {}.buttonStyle(PBSolidButtonStyle(tone: .gold))
         Button("Remove from stack") {}.buttonStyle(PBSolidButtonStyle(tone: .destructive))
         Button("Read full profile") {}.buttonStyle(PBOutlineButtonStyle())
     }

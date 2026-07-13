@@ -61,11 +61,18 @@ struct MyStackView: View {
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .picker:
-                PeptidePickerSheet { peptide in
+                PeptidePickerSheet(activePeptideIDs: activePeptides.map(\.peptideID)) { peptide in
                     activeSheet = .add(peptide)
                 }
             case .add(let peptide):
                 AddToStackSheet(peptide: peptide) { active in
+                    guard !StackMembership.isAlreadyTracking(
+                        peptideID: active.peptideID,
+                        activePeptideIDs: activePeptides.map(\.peptideID)
+                    ) else {
+                        activeSheet = nil
+                        return
+                    }
                     let stackCountBefore = (try? modelContext.fetchCount(FetchDescriptor<ActivePeptide>())) ?? 0
                     modelContext.insert(active)
                     try? modelContext.save()
@@ -81,7 +88,7 @@ struct MyStackView: View {
         .overlay(alignment: .top) {
             if justAdded {
                 AddedToStackToast()
-                    .padding(.top, PBSpacing.md)
+                    .padding(.top, PB.Space.s4)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
@@ -94,7 +101,7 @@ struct MyStackView: View {
 
     private var stackHeader: some View {
         VStack(alignment: .leading, spacing: PB.Space.s2) {
-            Text("ACTIVE STACK")
+            Text("ACTIVE ITEMS")
                 .pbMicro(color: PB.Accent.a300)
 
             Text(activePeptides.isEmpty ? JourneyScreenCopy.stackHeaderEmptyTitle : JourneyScreenCopy.stackHeaderTitle)
@@ -133,6 +140,7 @@ private enum StackSheet: Identifiable {
 // MARK: - Peptide Picker Sheet
 
 struct PeptidePickerSheet: View {
+    var activePeptideIDs: [String] = []
     let onPick: (Peptide) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -143,11 +151,20 @@ struct PeptidePickerSheet: View {
     private let subscriptionService = SubscriptionService.shared
 
     var filtered: [Peptide] {
-        let accessible = peptides.filter { subscriptionService.canAccess($0) }
-        if searchText.isEmpty { return accessible }
-        return accessible.filter {
+        let accessible = peptides.filter {
+            subscriptionService.canAccess($0) &&
+            $0.isTrackableInPersonalLog &&
+            !StackMembership.isAlreadyTracking(
+                peptideID: $0.id.uuidString,
+                activePeptideIDs: activePeptideIDs
+            )
+        }
+        let matches = searchText.isEmpty ? accessible : accessible.filter {
             $0.name.localizedCaseInsensitiveContains(searchText) ||
             $0.category.rawValue.localizedCaseInsensitiveContains(searchText)
+        }
+        return matches.sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
     }
 
@@ -158,31 +175,31 @@ struct PeptidePickerSheet: View {
 
                 if isLoading {
                     ProgressView()
-                        .tint(PBColors.journeyEmerald)
+                        .tint(PB.Section.journeyEmerald)
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: PBSpacing.sm) {
+                        LazyVStack(spacing: PB.Space.s2) {
                             if filtered.isEmpty {
-                                VStack(spacing: PBSpacing.md) {
+                                VStack(spacing: PB.Space.s4) {
                                     Image(systemName: "magnifyingglass")
                                         .font(.system(size: 48))
                                         .foregroundColor(PB.Text.tertiary)
-                                    Text("No peptides available")
+                                    Text("No loggable peptides available")
                                         .font(PBType.title3)
                                         .foregroundColor(PB.Text.primary)
-                                    Text("Search the accessible library or unlock Bible Pass to build from the full curated catalog.")
+                                    Text("Only profiles with linked sources can be added to Tracker logs. Watchlist and caution cards stay read-only.")
                                         .font(PBType.bodySmall)
                                         .foregroundColor(PB.Text.secondary)
                                         .multilineTextAlignment(.center)
                                 }
                                 .padding(.top, 80)
-                                .padding(.horizontal, PBSpacing.lg)
+                                .padding(.horizontal, PB.Space.s6)
                             } else {
                                 ForEach(filtered) { peptide in
                                     Button {
                                         onPick(peptide)
                                     } label: {
-                                        HStack(spacing: PBSpacing.md) {
+                                        HStack(spacing: PB.Space.s4) {
                                             Image(systemName: peptide.category.icon)
                                                 .font(.system(size: 20, weight: .semibold))
                                                 .foregroundColor(PB.Accent.a300)
@@ -222,7 +239,7 @@ struct PeptidePickerSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Cancel") { dismiss() }
-                        .foregroundStyle(PBColors.textSecondary)
+                        .foregroundStyle(PB.Text.secondary)
                 }
             }
             .task {
@@ -241,28 +258,28 @@ struct StackItemCard: View {
     @State private var showRemoveConfirm = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(peptide.peptideName)
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Text.primary)
                     Text("Tracking since \(peptide.startDate.formatted(.dateTime.month().day()))")
-                        .font(PBFont.labelSmall)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                        .foregroundStyle(PB.Text.secondary)
                 }
                 Spacer()
-                Text(peptide.route)
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.journeyEmerald)
+                Text(RouteDisplayName.make(peptide.route))
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Section.journeyEmerald)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(PBColors.journeyEmerald.opacity(0.15))
+                    .background(PB.Section.journeyEmerald.opacity(0.15))
                     .clipShape(Capsule())
             }
 
-            HStack(spacing: PBSpacing.lg) {
-                InfoPill(label: "Dose", value: peptide.dosage)
+            HStack(spacing: PB.Space.s6) {
+                InfoPill(label: "Amount", value: peptide.dosage)
                 InfoPill(label: "Frequency", value: peptide.frequency.replacingOccurrences(of: "_", with: " "))
                 if let supply = peptide.supplyRemaining {
                     InfoPill(label: "Supply", value: "\(String(format: "%.0f", supply)) \(peptide.supplyUnit ?? "")")
@@ -271,8 +288,8 @@ struct StackItemCard: View {
 
             HStack {
                 Text("Reminder: \(String(format: "%02d:%02d", peptide.reminderHour, peptide.reminderMinute))")
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textMuted)
+                    .font(PBType.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.tertiary)
                 Spacer()
 
                 Button(role: .destructive) {
@@ -280,15 +297,15 @@ struct StackItemCard: View {
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(PBColors.errorRed)
+                        .foregroundStyle(PB.Semantic.err)
                         .padding(8)
-                        .background(PBColors.errorRed.opacity(0.15))
+                        .background(PB.Semantic.err.opacity(0.15))
                         .clipShape(Circle())
                 }
             }
         }
-        .pbCard(accent: PBColors.journeyEmerald)
-        .confirmationDialog("Remove \(peptide.peptideName) from your stack?", isPresented: $showRemoveConfirm, titleVisibility: .visible) {
+        .pbCard(accent: PB.Section.journeyEmerald)
+        .confirmationDialog("Remove \(peptide.peptideName) from Tracker?", isPresented: $showRemoveConfirm, titleVisibility: .visible) {
             Button("Remove", role: .destructive, action: onRemove)
             Button("Cancel", role: .cancel) { }
         }
@@ -302,11 +319,11 @@ struct InfoPill: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(PBFont.labelMicro)
-                .foregroundStyle(PBColors.textMuted)
+                .font(PBType.micro)
+                .foregroundStyle(PB.Text.tertiary)
             Text(value)
-                .font(PBFont.labelSmall)
-                .foregroundStyle(PBColors.textPrimary)
+                .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                .foregroundStyle(PB.Text.primary)
         }
     }
 }

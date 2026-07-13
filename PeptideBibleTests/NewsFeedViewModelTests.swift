@@ -54,11 +54,20 @@ final class NewsFeedViewModelTests: XCTestCase {
     }
 
     func testUnconfirmedFrontierItemCanExistWithoutPrimarySourceLink() {
-        let article = ArticleCatalog.build().first { $0.title.contains("Brenipatide") }
+        let article = ArticleCatalog.build().first { $0.title.contains("Muscle plus brain-power") }
 
         XCTAssertNotNil(article)
         XCTAssertEqual(article?.frontierTier, .mythical)
         XCTAssertEqual(article?.truthSignal, .unconfirmed)
         XCTAssertNil(article?.sourceURL)
+    }
+
+    func testBrenipatideFrontierItemIsNowSourceAnchored() {
+        let article = ArticleCatalog.build().first { $0.title.contains("Brenipatide") }
+
+        XCTAssertNotNil(article)
+        XCTAssertEqual(article?.frontierTier, .verifiedFrontier)
+        XCTAssertEqual(article?.truthSignal, .partiallyVerified)
+        XCTAssertNotNil(article?.sourceURL)
     }
 }

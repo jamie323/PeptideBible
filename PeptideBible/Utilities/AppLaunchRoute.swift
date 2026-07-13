@@ -3,6 +3,8 @@ import Foundation
 enum AppLaunchRoute: String, Equatable {
     case home
     case encyclopedia
+    case learn
+    case goals
     case journey
     case secretLab
     case goalSearch
@@ -37,16 +39,16 @@ enum AppLaunchRoute: String, Equatable {
 
     var tab: AppTab? {
         switch self {
-        case .home:
-            .home
-        case .encyclopedia:
-            .encyclopedia
+        case .home, .encyclopedia, .goalSearch:
+            .peptideDex
+        case .learn:
+            .learn
+        case .goals:
+            .peptideDex
         case .journey:
-            .journey
+            .stack
         case .secretLab:
             .secretLab
-        case .goalSearch:
-            .goalSearch
         case .myStack:
             nil
         case .detail, .paywall, .news,

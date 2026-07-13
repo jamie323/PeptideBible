@@ -7,7 +7,7 @@ struct MoleculeAnimationView: View {
 
     @State private var rotation: Double = 0
 
-    init(particleCount: Int = 8, radius: CGFloat = 50, color: Color = PBColors.electricBlue) {
+    init(particleCount: Int = 8, radius: CGFloat = 50, color: Color = PB.Section.electricBlue) {
         self.particleCount = particleCount
         self.radius = radius
         self.color = color
@@ -48,5 +48,5 @@ struct MoleculeAnimationView: View {
 
 #Preview {
     MoleculeAnimationView()
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
 }

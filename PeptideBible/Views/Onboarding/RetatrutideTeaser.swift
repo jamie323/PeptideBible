@@ -11,8 +11,8 @@ struct RetatrutideTeaser: View {
         VStack(spacing: 0) {
             OnboardingStep(
                 step: 8,
-                label: "Radar",
-                title: "We track peptides before they go mainstream.",
+                label: "Top Secret",
+                title: "Track frontier research signals.",
                 onBack: onBack,
                 onSkip: onNext
             ) {
@@ -24,27 +24,20 @@ struct RetatrutideTeaser: View {
 
     private var featuredCard: some View {
         VStack(alignment: .leading, spacing: PB.Space.s4) {
-            HStack {
-                RadarSweepView(accent: PB.Gold.g500)
-                Spacer()
-                VStack(alignment: .trailing, spacing: PB.Space.s2) {
-                    PBBadge(text: "CONFIDENTIAL", style: .gold)
-                    PBBadge(text: "PHASE 3", style: .blue)
-                }
-            }
+            classifiedHeader
             VStack(alignment: .leading, spacing: 6) {
                 Text("Retatrutide")
-                    .font(PBType.title1)
+                    .font(PBType.display)
                     .tracking(-0.7)
-                    .foregroundColor(PB.Text.primary)
-                Text("Triple-agonist watchlist")
-                    .font(PBType.body)
-                    .foregroundColor(PB.Text.secondary)
+                    .foregroundColor(.white)
+                Text("Triple-agonist frontier card")
+                    .font(PBType.sans(18, weight: .heavy))
+                    .foregroundColor(PB.Gold.g500)
             }
             HStack(spacing: PB.Space.s2) {
-                statTile(value: "24%", label: "Phase 2", color: PB.Semantic.ok)
-                statTile(value: "P3", label: "Stage", color: PB.Accent.a300)
-                statTile(value: "Watch", label: "Signal", color: PB.Gold.g500)
+                statTile(value: "HOT", label: "Hype signal", color: PB.Gold.g500)
+                statTile(value: "P3", label: "Pipeline", color: PB.Accent.a300)
+                statTile(value: "Source", label: "Trail", color: PB.Semantic.ok)
             }
         }
         .padding(PB.Space.s5)
@@ -59,6 +52,37 @@ struct RetatrutideTeaser: View {
                 )
                 .overlay(RoundedRectangle(cornerRadius: PB.Radius.xl).stroke(PB.Gold.g500.opacity(0.34), lineWidth: 1))
         )
+    }
+
+    private var classifiedHeader: some View {
+        HStack(spacing: PB.Space.s3) {
+            ZStack {
+                RoundedRectangle(cornerRadius: PB.Radius.lg)
+                    .fill(PB.Surface.bg0.opacity(0.70))
+                    .frame(width: 78, height: 78)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: PB.Radius.lg)
+                            .stroke(PB.Gold.g500.opacity(0.55), lineWidth: 1.5)
+                    )
+                Image(systemName: "folder.badge.gearshape")
+                    .font(.system(size: 34, weight: .heavy))
+                    .foregroundColor(PB.Gold.g500)
+                Text("LAB")
+                    .font(PBType.mono(9, weight: .heavy))
+                    .foregroundColor(PB.Gold.g500)
+                    .offset(y: 25)
+            }
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 7) {
+                    PBBadge(text: "TOP SECRET", style: .gold)
+                    PBBadge(text: "FRONTIER", style: .blue)
+                }
+                Text("Pipeline intel before it hits the mainstream feed.")
+                    .font(PBType.sans(15, weight: .heavy))
+                    .foregroundColor(PB.Text.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func statTile(value: String, label: String, color: Color) -> some View {

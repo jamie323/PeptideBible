@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MARK: - Legacy Journey helpers
-// Extracted from JourneyHomeView.swift.bak so consumers (MyStackView,
+// Extracted from the original Journey screen so consumers (MyStackView,
 // DoseLogView, etc.) continue to compile while those screens migrate.
 
 struct EmptyStackCard: View {
@@ -40,7 +40,7 @@ struct EmptyStackCard: View {
                 .padding(.top, PB.Space.s1)
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+        .contentShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
         .onTapGesture { onAction?() }
         .frame(maxWidth: .infinity)
         .padding(PB.Space.s5)

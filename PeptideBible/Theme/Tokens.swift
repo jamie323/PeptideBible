@@ -20,6 +20,98 @@ enum PB {
         static let bg5 = Color(hex: 0x232836)   // input / pressed
     }
 
+    // MARK: Legacy section accents, now namespaced under PB
+
+    enum Section {
+        static let deepSpaceNavy = Color(hex: 0x0A1929)
+        static let midnightPurple = Color(hex: 0x1A0F3D)
+        static let electricBlue = Color(hex: 0x00B4D8)
+        static let neonCyan = Color(hex: 0x90E0EF)
+        static let bibleViolet = Color(hex: 0x9B5DE5)
+        static let bibleMagenta = Color(hex: 0xF15BB5)
+        static let journeyEmerald = Color(hex: 0x00C896)
+        static let journeyLime = Color(hex: 0xA1E887)
+        static let goalOrange = Color(hex: 0xFF6B35)
+        static let goalCoral = Color(hex: 0xFF9F1C)
+        static let homeAzure = Color(hex: 0x3A86FF)
+        static let homeTeal = Color(hex: 0x06D6A0)
+        static let cardDark = Color(hex: 0x0F2744)
+        static let cardDarkElevated = Color(hex: 0x142F50)
+        static let cardVioletTint = Color(hex: 0x1F1140)
+        static let cardEmeraldTint = Color(hex: 0x0A2A24)
+        static let cardOrangeTint = Color(hex: 0x2E1710)
+    }
+
+    // MARK: Gradients
+
+    enum Gradient {
+        static let header = LinearGradient(
+            colors: [Section.deepSpaceNavy, Section.electricBlue.opacity(0.8)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let hero = LinearGradient(
+            colors: [Section.midnightPurple, Section.bibleViolet, Section.electricBlue],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let premium = LinearGradient(
+            colors: [Gold.g500, Gold.g300, Gold.g500.opacity(0.7)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let premiumDeep = LinearGradient(
+            colors: [Gold.g700, Gold.g500, Gold.g300],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let card = LinearGradient(
+            colors: [Section.cardDark, Section.cardDarkElevated],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+
+        static let evidence = LinearGradient(
+            colors: [Section.electricBlue, Section.neonCyan],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+
+        static let bible = LinearGradient(
+            colors: [Section.bibleViolet, Section.bibleMagenta],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let journey = LinearGradient(
+            colors: [Section.journeyEmerald, Section.journeyLime],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let goal = LinearGradient(
+            colors: [Section.goalOrange, Section.goalCoral],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let home = LinearGradient(
+            colors: [Section.deepSpaceNavy, Color(hex: 0x174564), Section.homeTeal.opacity(0.92)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+
+        static let secretLab = LinearGradient(
+            colors: [Section.midnightPurple, Section.deepSpaceNavy, Gold.g700.opacity(0.3)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
     // MARK: Hairlines (subtle white overlays used as borders)
 
     enum Hairline {
@@ -55,6 +147,22 @@ enum PB {
         static let bg2 = a500.opacity(0.22)  // focus ring / pill
     }
 
+    // MARK: Tracker-specific accents
+    // Kept inside the shared token namespace so the tracker does not drift into
+    // a separate visual system while we continue consolidating older tokens.
+
+    enum Tracker {
+        static let navyTop = Color(hex: 0x071B31)
+        static let navyBottom = Color(hex: 0x0B1323)
+        static let cardBlue = Color(hex: 0x123A66)
+        static let cardBlue2 = Color(hex: 0x0E2A4C)
+        static let electricBlue = Color(hex: 0x2F83FF)
+        static let softBlue = Color(hex: 0xDDEEFF)
+        static let green = Color(hex: 0x36B957)
+        static let mint = Color(hex: 0xDFF8E4)
+        static let lime = Color(hex: 0xA7E777)
+    }
+
     // MARK: Gold (premium mark — hue 90, used sparingly)
 
     enum Gold {
@@ -81,10 +189,16 @@ enum PB {
 
     enum Radius {
         static let xs: CGFloat = 6    // chips / pills-short
+        static let xxs: CGFloat = 8
         static let sm: CGFloat = 10   // rows / inputs
+        static let compact: CGFloat = 12
         static let md: CGFloat = 14   // buttons
+        static let button: CGFloat = 16
         static let lg: CGFloat = 18   // cards (default)
+        static let modal: CGFloat = 22
         static let xl: CGFloat = 24   // hero / sheets
+        static let sheet: CGFloat = 28
+        static let xxl: CGFloat = 32
         static let pill: CGFloat = 999
     }
 

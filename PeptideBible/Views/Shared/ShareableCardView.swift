@@ -7,49 +7,49 @@ struct ShareableCardView: View {
     let elevatorPitch: String
 
     var body: some View {
-        VStack(spacing: PBSpacing.md) {
+        VStack(spacing: PB.Space.s4) {
             // Header
             HStack {
                 VStack(alignment: .leading) {
                     Text(peptideName)
-                        .font(PBFont.screenTitle)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.title1)
+                        .foregroundStyle(PB.Text.primary)
                     Text(category)
-                        .font(PBFont.labelSmall)
-                        .foregroundStyle(PBColors.electricBlue)
+                        .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                        .foregroundStyle(PB.Section.electricBlue)
                 }
                 Spacer()
                 ZStack {
                     Circle()
-                        .stroke(PBColors.electricBlue, lineWidth: 3)
+                        .stroke(PB.Section.electricBlue, lineWidth: 3)
                         .frame(width: 50, height: 50)
                     Text("\(evidenceScore)")
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.electricBlue)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Section.electricBlue)
                 }
             }
 
             Text(elevatorPitch)
-                .font(PBFont.bodyMedium)
-                .foregroundStyle(PBColors.textSecondary)
+                .font(PBType.bodySmall)
+                .foregroundStyle(PB.Text.secondary)
 
             Divider()
-                .background(PBColors.cardDarkElevated)
+                .background(PB.Section.cardDarkElevated)
 
             HStack {
                 Image(systemName: "book.fill")
-                    .foregroundStyle(PBColors.electricBlue)
-                Text("The Peptide Bible")
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textMuted)
+                    .foregroundStyle(PB.Section.electricBlue)
+                Text("Peptide Bible")
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.tertiary)
             }
         }
-        .padding(PBSpacing.lg)
-        .background(PBColors.deepSpaceNavy)
-        .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+        .padding(PB.Space.s6)
+        .background(PB.Section.deepSpaceNavy)
+        .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
         .overlay(
-            RoundedRectangle(cornerRadius: PBRadius.xl)
-                .stroke(PBColors.electricBlue.opacity(0.3), lineWidth: 1)
+            RoundedRectangle(cornerRadius: PB.Radius.xl)
+                .stroke(PB.Section.electricBlue.opacity(0.3), lineWidth: 1)
         )
     }
 }

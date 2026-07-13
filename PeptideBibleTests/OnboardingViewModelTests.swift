@@ -41,26 +41,32 @@ final class OnboardingViewModelTests: XCTestCase {
     func testStageMetadataMatchesNarrativeFlow() {
         let viewModel = OnboardingViewModel()
 
+        XCTAssertEqual(viewModel.totalPages, 6)
         XCTAssertEqual(viewModel.progressTitle, "Welcome")
         XCTAssertEqual(viewModel.progressDetail, "Start with the essentials")
         XCTAssertEqual(viewModel.continueLabel, "Start")
 
         viewModel.currentPage = 4
-        XCTAssertEqual(viewModel.progressTitle, "How It Works")
-        XCTAssertEqual(viewModel.progressDetail, "Research depth and practical tools")
-        XCTAssertEqual(viewModel.continueLabel, "Keep Going")
-
-        viewModel.currentPage = 7
-        XCTAssertEqual(viewModel.progressTitle, "Premium Preview")
-        XCTAssertEqual(viewModel.progressDetail, "See what Bible Pass adds")
-        XCTAssertEqual(viewModel.continueLabel, "Show Me More")
-
-        viewModel.currentPage = 9
         XCTAssertEqual(viewModel.progressTitle, "Stay in the Loop")
         XCTAssertEqual(viewModel.progressDetail, "Choose how you want reminders")
 
-        viewModel.currentPage = 10
+        viewModel.currentPage = 5
         XCTAssertEqual(viewModel.progressTitle, "You're Ready")
         XCTAssertEqual(viewModel.progressDetail, "Start inside the app with a focused first step")
+    }
+
+    func testOnboardingAnswersBuildPersonalizedGoalReportInput() {
+        let viewModel = OnboardingViewModel()
+        viewModel.knowledgeLevel = "intermediate"
+        viewModel.selectedGoals = ["Weight Loss", "Recovery"]
+        viewModel.currentPeptides = ["Semaglutide"]
+        viewModel.interestedInSecret = true
+
+        let input = viewModel.goalReportInput
+
+        XCTAssertEqual(input.experience, .intermediate)
+        XCTAssertEqual(input.evidencePreference, .frontierAllowed)
+        XCTAssertEqual(input.goals, ["Recovery", "Weight Loss"])
+        XCTAssertEqual(input.currentPeptides, ["Semaglutide"])
     }
 }

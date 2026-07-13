@@ -22,7 +22,7 @@ struct InjectionSiteMapView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: PBSpacing.lg) {
+            VStack(spacing: PB.Space.s6) {
                 header
 
                 // Front/Back toggle
@@ -52,12 +52,12 @@ struct InjectionSiteMapView: View {
                 .frame(maxWidth: .infinity)
                 .background(
                     LinearGradient(
-                        colors: [PBColors.cardDarkElevated, PBColors.deepSpaceNavy],
+                        colors: [PB.Section.cardDarkElevated, PB.Section.deepSpaceNavy],
                         startPoint: .top,
                         endPoint: .bottom
                     )
                 )
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.xxl))
+                .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xxl))
                 .padding(.horizontal)
 
                 // Selected site card
@@ -75,30 +75,37 @@ struct InjectionSiteMapView: View {
                 // Rotation schedule summary
                 rotationList
 
-                Spacer(minLength: PBSpacing.xxl)
+                Spacer(minLength: PB.Space.s9)
             }
-            .padding(.top, PBSpacing.sm)
+            .padding(.top, PB.Space.s2)
         }
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
         .navigationTitle("Injection Sites")
+        .onChange(of: view) { _, newView in
+            if let selectedSite, selectedSite.bodyView != newView {
+                self.selectedSite = nil
+            }
+        }
     }
 
     // MARK: - Header
 
     private var header: some View {
-        VStack(spacing: PBSpacing.sm) {
+        VStack(spacing: PB.Space.s2) {
             Text("ROTATION GUIDE")
                 .font(.system(size: 11, weight: .black, design: .monospaced))
                 .tracking(1.5)
-                .foregroundStyle(PBColors.electricBlue)
+                .foregroundStyle(PB.Section.electricBlue)
 
             Text("Tap a shaded zone to review placement and recent usage")
-                .font(PBFont.labelLarge)
-                .foregroundStyle(PBColors.textPrimary)
+                .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                .foregroundStyle(PB.Text.primary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
 
             Text("Use this as a simple rotation reference so you can spread injections more consistently across available areas.")
-                .font(PBFont.bodyMedium)
-                .foregroundStyle(PBColors.textSecondary)
+                .font(PBType.bodySmall)
+                .foregroundStyle(PB.Text.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding(.horizontal)
@@ -109,7 +116,7 @@ struct InjectionSiteMapView: View {
     private var siteUsageCount: [InjectionSite: Int] {
         var counts: [InjectionSite: Int] = [:]
         for log in doseLogs {
-            if let raw = log.injectionSite, let site = InjectionSite(rawValue: raw) {
+            if let raw = log.injectionSite, let site = InjectionSite.fromLogValue(raw) {
                 counts[site, default: 0] += 1
             }
         }
@@ -117,7 +124,10 @@ struct InjectionSiteMapView: View {
     }
 
     private func lastUsedDate(for site: InjectionSite) -> Date? {
-        doseLogs.first(where: { $0.injectionSite == site.rawValue })?.timestamp
+        doseLogs.first { log in
+            guard let raw = log.injectionSite else { return false }
+            return InjectionSite.fromLogValue(raw) == site
+        }?.timestamp
     }
 
     private func recommendation(for site: InjectionSite) -> String {
@@ -134,21 +144,21 @@ struct InjectionSiteMapView: View {
     // MARK: - Rotation list
 
     private var rotationList: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rotation Snapshot")
-                    .font(PBFont.sectionTitle)
-                    .foregroundStyle(PBColors.textPrimary)
-                Text("A quick count of which zones you’ve used most often.")
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textSecondary)
+                    .font(PBType.title2)
+                    .foregroundStyle(PB.Text.primary)
+                Text("A quick count for the visible \(view.rawValue.lowercased()) zones.")
+                    .font(PBType.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.secondary)
             }
             .padding(.horizontal)
 
-            VStack(spacing: PBSpacing.sm) {
-                ForEach(InjectionSite.allCases) { site in
+            VStack(spacing: PB.Space.s2) {
+                ForEach(InjectionSite.sites(for: view)) { site in
                     let count = siteUsageCount[site] ?? 0
-                    HStack(spacing: PBSpacing.md) {
+                    HStack(spacing: PB.Space.s4) {
                         Image(systemName: site.icon)
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(site.tint)
@@ -158,25 +168,25 @@ struct InjectionSiteMapView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(site.displayName)
-                                .font(PBFont.labelMedium)
-                                .foregroundStyle(PBColors.textPrimary)
+                                .font(PBType.label)
+                                .foregroundStyle(PB.Text.primary)
                             Text(site.anatomyNote)
-                                .font(PBFont.labelMicro)
-                                .foregroundStyle(PBColors.textMuted)
+                                .font(PBType.micro)
+                                .foregroundStyle(PB.Text.tertiary)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             Text("\(count)")
-                                .font(PBFont.rounded(22, weight: .heavy))
-                                .foregroundStyle(count == 0 ? PBColors.textMuted : PBColors.journeyEmerald)
+                                .font(PBType.sans(22, weight: .heavy))
+                                .foregroundStyle(count == 0 ? PB.Text.tertiary : PB.Section.journeyEmerald)
                             Text("uses")
-                                .font(PBFont.labelMicro)
-                                .foregroundStyle(PBColors.textMuted)
+                                .font(PBType.micro)
+                                .foregroundStyle(PB.Text.tertiary)
                         }
                     }
-                    .padding(PBSpacing.md)
-                    .background(PBColors.cardDark)
-                    .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
+                    .padding(PB.Space.s4)
+                    .background(PB.Section.cardDark)
+                    .clipShape(RoundedRectangle(cornerRadius: PB.Radius.lg))
                     .padding(.horizontal)
                 }
             }
@@ -193,7 +203,7 @@ private struct SiteDetailCard: View {
     let recommendation: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
             HStack {
                 Image(systemName: site.icon)
                     .font(.system(size: 22, weight: .bold))
@@ -203,52 +213,52 @@ private struct SiteDetailCard: View {
                     .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(site.displayName)
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Text.primary)
                     Text(site.anatomyNote)
-                        .font(PBFont.labelSmall)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                        .foregroundStyle(PB.Text.secondary)
                 }
                 Spacer()
             }
 
-            VStack(alignment: .leading, spacing: PBSpacing.sm) {
+            VStack(alignment: .leading, spacing: PB.Space.s2) {
                 DetailGuideRow(icon: "ruler", label: "Placement", text: site.placementGuide)
                 DetailGuideRow(icon: "syringe.fill", label: "Route", text: site.preferredRoute)
                 DetailGuideRow(icon: "exclamationmark.triangle.fill", label: "Avoid", text: site.avoidNote)
             }
 
-            HStack(spacing: PBSpacing.lg) {
+            HStack(spacing: PB.Space.s6) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(usageCount)")
-                        .font(PBFont.rounded(28, weight: .heavy))
-                        .foregroundStyle(PBColors.journeyEmerald)
+                        .font(PBType.sans(28, weight: .heavy))
+                        .foregroundStyle(PB.Section.journeyEmerald)
                     Text("Total uses")
-                        .font(PBFont.labelMicro)
-                        .foregroundStyle(PBColors.textMuted)
+                        .font(PBType.micro)
+                        .foregroundStyle(PB.Text.tertiary)
                 }
-                Divider().frame(height: 40).background(PBColors.textMuted.opacity(0.25))
+                Divider().frame(height: 40).background(PB.Text.tertiary.opacity(0.25))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(lastUsedText)
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Text.primary)
                     Text("Last used")
-                        .font(PBFont.labelMicro)
-                        .foregroundStyle(PBColors.textMuted)
+                        .font(PBType.micro)
+                        .foregroundStyle(PB.Text.tertiary)
                 }
                 Spacer()
             }
 
-            HStack(spacing: PBSpacing.sm) {
+            HStack(spacing: PB.Space.s2) {
                 Image(systemName: "checkmark.seal.fill")
-                    .foregroundStyle(PBColors.bioGreen)
+                    .foregroundStyle(PB.Semantic.ok)
                 Text(recommendation)
-                    .font(PBFont.bodyMedium)
-                    .foregroundStyle(PBColors.bioGreen)
+                    .font(PBType.bodySmall)
+                    .foregroundStyle(PB.Semantic.ok)
             }
-            .padding(PBSpacing.sm + 2)
-            .background(PBColors.bioGreen.opacity(0.12))
-            .clipShape(RoundedRectangle(cornerRadius: PBRadius.md))
+            .padding(PB.Space.s2 + 2)
+            .background(PB.Semantic.ok.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: PB.Radius.compact))
         }
         .pbCard(accent: site.tint)
     }
@@ -268,18 +278,18 @@ private struct DetailGuideRow: View {
     let text: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: PBSpacing.sm) {
+        HStack(alignment: .top, spacing: PB.Space.s2) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(PBColors.journeyEmerald)
+                .foregroundStyle(PB.Section.journeyEmerald)
                 .frame(width: 22, alignment: .center)
             VStack(alignment: .leading, spacing: 2) {
                 Text(label.uppercased())
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.textMuted)
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Text.tertiary)
                 Text(text)
-                    .font(PBFont.bodyMedium)
-                    .foregroundStyle(PBColors.textPrimary)
+                    .font(PBType.bodySmall)
+                    .foregroundStyle(PB.Text.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -299,11 +309,11 @@ private struct FrontBodyView: View {
             ZStack {
                 // Silhouette (fill)
                 BodySilhouette(view: .front)
-                    .fill(PBColors.bibleViolet.opacity(0.08))
+                    .fill(PB.Section.bibleViolet.opacity(0.08))
                     .frame(width: w * 0.72, height: h * 0.94)
                 // Silhouette (stroke)
                 BodySilhouette(view: .front)
-                    .stroke(PBColors.neonCyan.opacity(0.5), lineWidth: 1.5)
+                    .stroke(PB.Section.neonCyan.opacity(0.5), lineWidth: 1.5)
                     .frame(width: w * 0.72, height: h * 0.94)
 
                 // Zones — positioned relative to body center
@@ -375,10 +385,10 @@ private struct BackBodyView: View {
             let h = geo.size.height
             ZStack {
                 BodySilhouette(view: .back)
-                    .fill(PBColors.bibleViolet.opacity(0.08))
+                    .fill(PB.Section.bibleViolet.opacity(0.08))
                     .frame(width: w * 0.72, height: h * 0.94)
                 BodySilhouette(view: .back)
-                    .stroke(PBColors.neonCyan.opacity(0.5), lineWidth: 1.5)
+                    .stroke(PB.Section.neonCyan.opacity(0.5), lineWidth: 1.5)
                     .frame(width: w * 0.72, height: h * 0.94)
 
                 // Upper outer glutes (dorsogluteal zone — upper-outer quadrant)
@@ -571,6 +581,19 @@ enum InjectionSite: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var bodyView: InjectionSiteMapView.BodyView {
+        switch self {
+        case .gluteLeft, .gluteRight:
+            .back
+        case .abdomenLeft, .abdomenRight, .thighLeft, .thighRight, .deltoidLeft, .deltoidRight:
+            .front
+        }
+    }
+
+    static func sites(for view: InjectionSiteMapView.BodyView) -> [InjectionSite] {
+        allCases.filter { $0.bodyView == view }
+    }
+
     var displayName: String {
         switch self {
         case .abdomenLeft: "Left Abdomen"
@@ -613,13 +636,13 @@ enum InjectionSite: String, CaseIterable, Identifiable {
     var preferredRoute: String {
         switch self {
         case .abdomenLeft, .abdomenRight:
-            "Subcutaneous (SubQ) — best absorption for GLP-1s and most peptides"
+            "SC injection — common for GLP-1s and many peptide routines"
         case .thighLeft, .thighRight:
-            "SubQ or intramuscular (IM)"
+            "SC injection or IM injection"
         case .deltoidLeft, .deltoidRight:
-            "Intramuscular (IM) preferred — limited fat for SubQ"
+            "IM injection preferred — limited fat for SC"
         case .gluteLeft, .gluteRight:
-            "Intramuscular (IM) — deep muscle absorption"
+            "IM injection — deep muscle absorption"
         }
     }
 
@@ -647,11 +670,46 @@ enum InjectionSite: String, CaseIterable, Identifiable {
 
     var tint: Color {
         switch self {
-        case .abdomenLeft, .abdomenRight: PBColors.journeyEmerald
-        case .thighLeft, .thighRight: PBColors.electricBlue
-        case .deltoidLeft, .deltoidRight: PBColors.bibleViolet
-        case .gluteLeft, .gluteRight: PBColors.goalOrange
+        case .abdomenLeft, .abdomenRight: PB.Section.journeyEmerald
+        case .thighLeft, .thighRight: PB.Section.electricBlue
+        case .deltoidLeft, .deltoidRight: PB.Section.bibleViolet
+        case .gluteLeft, .gluteRight: PB.Section.goalOrange
         }
+    }
+
+    static func fromLogValue(_ rawValue: String) -> InjectionSite? {
+        let normalized = rawValue
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .replacingOccurrences(of: "-", with: " ")
+            .replacingOccurrences(of: "_", with: " ")
+
+        if let exact = allCases.first(where: {
+            $0.rawValue.lowercased() == normalized ||
+            $0.displayName.lowercased() == normalized
+        }) {
+            return exact
+        }
+
+        if normalized.contains("right") {
+            if normalized.contains("abdomen") { return .abdomenRight }
+            if normalized.contains("thigh") { return .thighRight }
+            if normalized.contains("arm") || normalized.contains("deltoid") { return .deltoidRight }
+            if normalized.contains("glute") { return .gluteRight }
+        }
+
+        if normalized.contains("left") {
+            if normalized.contains("abdomen") { return .abdomenLeft }
+            if normalized.contains("thigh") { return .thighLeft }
+            if normalized.contains("arm") || normalized.contains("deltoid") { return .deltoidLeft }
+            if normalized.contains("glute") { return .gluteLeft }
+        }
+
+        if normalized.contains("abdomen") { return .abdomenLeft }
+        if normalized.contains("thigh") { return .thighLeft }
+        if normalized.contains("upper arm") || normalized.contains("arm") || normalized.contains("deltoid") { return .deltoidLeft }
+        if normalized.contains("glute") || normalized.contains("buttock") { return .gluteLeft }
+        return nil
     }
 }
 

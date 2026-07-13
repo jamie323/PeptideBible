@@ -9,7 +9,7 @@ final class IntelDropViewModelTests: XCTestCase {
         XCTAssertEqual(vm.drops.map(\.title), [
             "Semaglutide remains the approved benchmark in the library",
             "Retatrutide watch: late-stage obesity program stays one of the biggest pipeline stories",
-            "Survodutide stays on the radar as a differentiated obesity contender"
+            "Survodutide stays on the watchlist as a differentiated obesity contender"
         ])
         XCTAssertTrue(vm.drops.allSatisfy { $0.sourceURL != nil })
     }

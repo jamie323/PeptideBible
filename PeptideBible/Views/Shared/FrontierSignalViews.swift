@@ -3,24 +3,24 @@ import SwiftUI
 func frontierTierColor(_ tier: FrontierTier) -> Color {
     switch tier {
     case .verifiedFrontier:
-        PBColors.bioGreen
+        PB.Semantic.ok
     case .speculativeFrontier:
-        PBColors.electricBlue
+        PB.Section.electricBlue
     case .mythical:
-        PBColors.moltenGold
+        PB.Gold.g500
     }
 }
 
 func truthSignalColor(_ signal: TruthSignal) -> Color {
     switch signal {
     case .verified:
-        PBColors.bioGreen
+        PB.Semantic.ok
     case .partiallyVerified:
-        PBColors.electricBlue
+        PB.Section.electricBlue
     case .weakEvidence, .anecdotal:
-        PBColors.moltenGold
+        PB.Gold.g500
     case .unconfirmed, .blocked:
-        PBColors.errorRed
+        PB.Semantic.err
     }
 }
 
@@ -30,7 +30,7 @@ struct IntelBadge: View {
 
     var body: some View {
         Text(title)
-            .font(PBFont.labelMicro)
+            .font(PBType.micro)
             .foregroundStyle(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -48,16 +48,16 @@ struct FrontierScoreLine: View {
         HStack(spacing: 8) {
             if let credibilityScore {
                 Text("Credibility \(credibilityScore)")
-                    .foregroundStyle(PBColors.bioGreen)
+                    .foregroundStyle(PB.Semantic.ok)
             }
             if let hypeScore {
                 Text("Hype \(hypeScore)")
-                    .foregroundStyle(PBColors.moltenGold)
+                    .foregroundStyle(PB.Gold.g500)
             }
-            Text(hasSourceLink ? "Source linked" : "No source packet yet")
-                .foregroundStyle(hasSourceLink ? PBColors.electricBlue : PBColors.textMuted)
+            Text(hasSourceLink ? "Source linked" : "No source yet")
+                .foregroundStyle(hasSourceLink ? PB.Section.electricBlue : PB.Text.tertiary)
         }
-        .font(PBFont.labelSmall)
+        .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
     }
 }
 

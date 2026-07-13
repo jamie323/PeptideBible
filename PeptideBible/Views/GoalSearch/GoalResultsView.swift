@@ -22,7 +22,7 @@ struct GoalResultsView: View {
         [
             ResultSection(
                 title: "Best Evidence",
-                subtitle: "Source-backed picks first.",
+                subtitle: "Sources linked picks first.",
                 peptides: sortedPeptides.filter { $0.verificationStatus != .draft && $0.verificationStatus != .blocked }
             ),
             ResultSection(
@@ -318,9 +318,11 @@ private struct GoalResultRow: View {
                 Text(scoreText)
                     .font(PBType.mono(20, weight: .semibold))
                     .foregroundColor(scoreColor)
-                Text("EV")
+                Text("Evidence")
                     .font(PBType.mono(8, weight: .semibold))
                     .foregroundColor(PB.Text.quaternary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
             }
             .frame(width: 42)
 
@@ -333,7 +335,8 @@ private struct GoalResultRow: View {
                 Text(peptide.elevatorPitch)
                     .font(PBType.bodySmall)
                     .foregroundColor(PB.Text.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 6) {
                     resultPill(status, color: statusColor)

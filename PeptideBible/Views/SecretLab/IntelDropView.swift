@@ -6,20 +6,20 @@ struct IntelDropView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: PBSpacing.lg) {
+            VStack(spacing: PB.Space.s6) {
                 Text("PREMIUM BRIEFINGS")
                     .font(.system(size: 11, weight: .black, design: .monospaced))
                     .tracking(1.8)
-                    .foregroundStyle(PBColors.moltenGold)
+                    .foregroundStyle(PB.Gold.g500)
                     .padding(.top)
 
                 Text("Intel Drops")
-                    .font(PBFont.screenTitle)
-                    .foregroundStyle(PBColors.moltenGold)
+                    .font(PBType.title1)
+                    .foregroundStyle(PB.Gold.g500)
 
                 Text("Premium briefings built from named public sources, current watchlist programs, and clearly labeled research context.")
-                    .font(PBFont.bodyMedium)
-                    .foregroundStyle(PBColors.textSecondary)
+                    .font(PBType.bodySmall)
+                    .foregroundStyle(PB.Text.secondary)
                     .multilineTextAlignment(.center)
 
                 ForEach(vm.drops) { drop in
@@ -39,17 +39,17 @@ struct IntelDropView: View {
                     }
                 }
 
-                Button("Unlock Bible Pass") {
+                Button("Unlock Peptide Pass") {
                     showPaywall = true
                 }
                 .buttonStyle(PBGoldButtonStyle())
-                .padding(.top, PBSpacing.sm)
+                .padding(.top, PB.Space.s2)
             }
             .padding(.horizontal)
         }
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
         .navigationTitle("Intel Drops")
-        .sheet(isPresented: $showPaywall) {
+        .fullScreenCover(isPresented: $showPaywall) {
             PaywallView()
         }
     }
@@ -67,22 +67,22 @@ struct IntelCard: View {
     let isLocked: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
             HStack {
                 Text(date)
-                    .font(PBFont.labelMicro)
-                    .foregroundStyle(PBColors.moltenGold)
+                    .font(PBType.micro)
+                    .foregroundStyle(PB.Gold.g500)
                 Spacer()
                 if isLocked {
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(PBColors.moltenGold)
+                        .foregroundStyle(PB.Gold.g500)
                 }
             }
 
             Text(title)
-                .font(PBFont.labelLarge)
-                .foregroundStyle(PBColors.textPrimary)
+                .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                .foregroundStyle(PB.Text.primary)
 
             if frontierTier != nil || truthSignal != nil {
                 FlowRow(spacing: 6) {
@@ -93,44 +93,44 @@ struct IntelCard: View {
                         IntelBadge(title: truthSignal.title, color: truthSignalColor(truthSignal))
                     }
                     if let credibilityScore {
-                        IntelBadge(title: "Credibility \(credibilityScore)", color: PBColors.bioGreen)
+                        IntelBadge(title: "Credibility \(credibilityScore)", color: PB.Semantic.ok)
                     }
                     if let hypeScore {
-                        IntelBadge(title: "Hype \(hypeScore)", color: PBColors.moltenGold)
+                        IntelBadge(title: "Hype \(hypeScore)", color: PB.Gold.g500)
                     }
                 }
             }
 
             if isLocked {
                 Text("Unlock the full briefing for the neutral summary, why the program matters, and the linked source context.")
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textSecondary)
+                    .font(PBType.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.secondary)
                     .lineLimit(3)
             } else {
                 Text(summary)
-                    .font(PBFont.bodySmall)
-                    .foregroundStyle(PBColors.textSecondary)
+                    .font(PBType.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.secondary)
                     .lineLimit(3)
             }
 
             if let sourceURL {
                 Text(sourceURL)
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.electricBlue)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Section.electricBlue)
                     .lineLimit(1)
             } else if frontierTier == .mythical {
-                Text("No primary source packet linked yet.")
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textMuted)
+                Text("No primary source linked yet.")
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.tertiary)
             }
 
             HStack(spacing: 6) {
                 Text("Unlock briefing")
-                    .font(PBFont.labelSmall)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))
             }
-            .foregroundStyle(PBColors.moltenGold)
+            .foregroundStyle(PB.Gold.g500)
         }
         .pbCard(isPremium: true)
     }

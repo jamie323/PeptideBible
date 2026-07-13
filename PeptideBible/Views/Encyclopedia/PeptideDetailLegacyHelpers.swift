@@ -16,30 +16,30 @@ struct LockedPeptideView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: PBSpacing.lg) {
+            VStack(spacing: PB.Space.s6) {
                 ZStack {
-                    PBColors.bibleGradient
+                    PB.Gradient.bible
                         .opacity(0.95)
 
-                    VStack(spacing: PBSpacing.md) {
+                    VStack(spacing: PB.Space.s4) {
                         ZStack {
                             Circle()
                                 .fill(Color.white.opacity(0.15))
                                 .frame(width: 110, height: 110)
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 48, weight: .heavy))
-                                .foregroundStyle(PBColors.moltenGold)
-                                .shadow(color: PBColors.moltenGold.opacity(0.7), radius: 16)
+                                .foregroundStyle(PB.Gold.g500)
+                                .shadow(color: PB.Gold.g500.opacity(0.7), radius: 16)
                         }
 
-                        HStack(spacing: PBSpacing.xs) {
+                        HStack(spacing: PB.Space.s1) {
                             Image(systemName: peptide.category.icon)
                                 .font(.system(size: 14, weight: .bold))
                             Text(peptide.category.rawValue)
-                                .font(PBFont.labelSmall)
+                                .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
                         }
                         .foregroundStyle(.white)
-                        .padding(.horizontal, PBSpacing.md)
+                        .padding(.horizontal, PB.Space.s4)
                         .padding(.vertical, 6)
                         .background(Color.white.opacity(0.2))
                         .clipShape(Capsule())
@@ -49,75 +49,75 @@ struct LockedPeptideView: View {
                             .foregroundStyle(.white)
 
                         Text(peptide.elevatorPitch)
-                            .font(PBFont.bodyMedium)
+                            .font(PBType.bodySmall)
                             .foregroundStyle(Color.white.opacity(0.9))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal)
                     }
-                    .padding(.vertical, PBSpacing.xl)
+                    .padding(.vertical, PB.Space.s7)
                     .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal)
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.xxl))
+                .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xxl))
                 .padding(.horizontal)
                 .pbShadow(.goldGlow)
 
-                VStack(alignment: .leading, spacing: PBSpacing.sm) {
-                    HStack(spacing: PBSpacing.sm) {
+                VStack(alignment: .leading, spacing: PB.Space.s2) {
+                    HStack(spacing: PB.Space.s2) {
                         Image(systemName: "crown.fill")
-                            .foregroundStyle(PBColors.moltenGold)
-                        Text("Inside Bible Pass")
-                            .font(PBFont.labelLarge)
-                            .foregroundStyle(PBColors.moltenGold)
+                            .foregroundStyle(PB.Gold.g500)
+                        Text("Inside Peptide Pass")
+                            .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                            .foregroundStyle(PB.Gold.g500)
                     }
 
                     LockedFeatureRow(icon: "text.book.closed.fill", text: "Full profile")
-                    LockedFeatureRow(icon: "syringe.fill", text: "Source-backed dose context")
+                    LockedFeatureRow(icon: "syringe.fill", text: "Sources linked dose context")
                     LockedFeatureRow(icon: "chart.bar.fill", text: "Evidence, stage, and sources")
                     LockedFeatureRow(icon: "rectangle.stack.fill", text: "Tracker tools")
                 }
-                .padding(PBSpacing.lg)
-                .background(PBColors.cardDark)
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.xl))
+                .padding(PB.Space.s6)
+                .background(PB.Section.cardDark)
+                .clipShape(RoundedRectangle(cornerRadius: PB.Radius.xl))
                 .overlay(
-                    RoundedRectangle(cornerRadius: PBRadius.xl)
-                        .stroke(PBColors.moltenGold.opacity(0.4), lineWidth: 1.5)
+                    RoundedRectangle(cornerRadius: PB.Radius.xl)
+                        .stroke(PB.Gold.g500.opacity(0.4), lineWidth: 1.5)
                 )
                 .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: PBSpacing.xs) {
+                VStack(alignment: .leading, spacing: PB.Space.s1) {
                     Text("No fake certainty")
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Text.primary)
 
-                    Text("Unsupported details stay locked until a source packet exists.")
-                        .font(PBFont.bodySmall)
-                        .foregroundStyle(PBColors.textSecondary)
+                    Text("Unsupported details stay locked until reviewed sources exist.")
+                        .font(PBType.sans(13, relativeTo: .footnote))
+                        .foregroundStyle(PB.Text.secondary)
                 }
-                .padding(PBSpacing.md)
-                .background(PBColors.cardDarkElevated)
-                .clipShape(RoundedRectangle(cornerRadius: PBRadius.lg))
+                .padding(PB.Space.s4)
+                .background(PB.Section.cardDarkElevated)
+                .clipShape(RoundedRectangle(cornerRadius: PB.Radius.lg))
                 .padding(.horizontal)
 
-                VStack(spacing: PBSpacing.sm) {
+                VStack(spacing: PB.Space.s2) {
                     Button(action: onUnlock) {
                         HStack {
                             Image(systemName: "lock.open.fill")
-                            Text("Unlock with Bible Pass")
+                            Text("Unlock with Peptide Pass")
                         }
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PBGoldButtonStyle())
 
                     Text("App Store pricing shown at checkout")
-                        .font(PBFont.bodySmall)
-                        .foregroundStyle(PBColors.textMuted)
+                        .font(PBType.sans(13, relativeTo: .footnote))
+                        .foregroundStyle(PB.Text.tertiary)
                 }
                 .padding(.horizontal)
 
-                Spacer(minLength: PBSpacing.xxl)
+                Spacer(minLength: PB.Space.s9)
             }
-            .padding(.top, PBSpacing.sm)
+            .padding(.top, PB.Space.s2)
         }
         .onAppear { shimmer = true }
     }
@@ -128,18 +128,18 @@ struct LockedFeatureRow: View {
     let text: String
 
     var body: some View {
-        HStack(spacing: PBSpacing.md) {
+        HStack(spacing: PB.Space.s4) {
             ZStack {
                 Circle()
-                    .fill(PBColors.moltenGold.opacity(0.15))
+                    .fill(PB.Gold.g500.opacity(0.15))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(PBColors.moltenGold)
+                    .foregroundStyle(PB.Gold.g500)
             }
             Text(text)
-                .font(PBFont.bodyMedium)
-                .foregroundStyle(PBColors.textPrimary)
+                .font(PBType.bodySmall)
+                .foregroundStyle(PB.Text.primary)
             Spacer()
         }
     }
@@ -155,8 +155,17 @@ struct AddToStackSheet: View {
     @State private var doseAmount: String = ""
     @State private var doseUnit: String = StackEntryCatalog.doseUnits[0]
     @State private var frequency: String = "daily"
-    @State private var route: String = "SubQ"
+    @State private var route: String = ""
     @State private var reminderTime = Date()
+    @State private var confirmedSafety = false
+
+    init(peptide: Peptide, onSave: @escaping (ActivePeptide) -> Void) {
+        self.peptide = peptide
+        self.onSave = onSave
+        _doseUnit = State(initialValue: StackEntryCatalog.doseUnitKey(for: peptide.dosage?.typicalDose))
+        _frequency = State(initialValue: StackEntryCatalog.frequencyKey(for: peptide.dosage?.frequency))
+        _route = State(initialValue: peptide.administrationRoutes.first?.displayName ?? "")
+    }
 
     private var referenceDose: String {
         peptide.dosage?.typicalDose ?? ""
@@ -164,6 +173,11 @@ struct AddToStackSheet: View {
 
     private var doseInput: StackDoseInput {
         StackDoseInput(amount: doseAmount, unit: doseUnit)
+    }
+
+    private var routeOptions: [String] {
+        let sourcedRoutes = peptide.administrationRoutes.map(\.displayName)
+        return sourcedRoutes.isEmpty ? ["Route not specified"] : sourcedRoutes
     }
 
     var body: some View {
@@ -176,14 +190,18 @@ struct AddToStackSheet: View {
                             .font(PBType.title1)
                             .foregroundColor(PB.Text.primary)
 
-                        PBBadge(text: "Personal log", style: .blue)
+                        PBBadge(text: "Tracker", style: .blue)
+                        Text("Log a routine you already follow. Peptide Bible does not recommend doses or protocols.")
+                            .font(PBType.bodySmall)
+                            .foregroundColor(PB.Text.secondary)
+                            .lineSpacing(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(PB.Space.s4)
                     .background(cardBackground)
 
                     VStack(alignment: .leading, spacing: PB.Space.s2) {
-                        Text("Dose").font(PBType.title2).foregroundColor(PB.Text.primary)
+                        Text("Entry amount").font(PBType.title2).foregroundColor(PB.Text.primary)
 
                         HStack(spacing: PB.Space.s2) {
                             TextField("Amount", text: $doseAmount)
@@ -221,7 +239,7 @@ struct AddToStackSheet: View {
                                 .font(PBType.bodySmall)
                                 .foregroundColor(PB.Semantic.warn)
                         } else if !referenceDose.isEmpty {
-                            Text("Reference: \(referenceDose)")
+                            Text("Source context available in the peptide profile. Enter only details from a plan you already follow.")
                                 .font(PBType.bodySmall)
                                 .foregroundColor(PB.Text.tertiary)
                                 .lineLimit(2)
@@ -257,7 +275,7 @@ struct AddToStackSheet: View {
                             .foregroundColor(PB.Text.primary)
 
                         LazyVGrid(columns: [.init(.flexible()), .init(.flexible()), .init(.flexible())], spacing: PB.Space.s2) {
-                            ForEach(StackEntryCatalog.routes, id: \.self) { option in
+                            ForEach(routeOptions, id: \.self) { option in
                                 StackChoiceButton(
                                     title: option,
                                     isSelected: route == option
@@ -290,6 +308,24 @@ struct AddToStackSheet: View {
                     .background(cardBackground)
 
                     Button {
+                        confirmedSafety.toggle()
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: confirmedSafety ? "checkmark.square.fill" : "square")
+                                .font(.system(size: 20, weight: .heavy))
+                                .foregroundColor(confirmedSafety ? PB.Semantic.ok : PB.Text.tertiary)
+                            Text("I understand this is a tracker log for a routine I already follow, not medical guidance from the app.")
+                                .font(PBType.bodySmall)
+                                .foregroundColor(PB.Text.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer()
+                        }
+                        .padding(PB.Space.s4)
+                        .background(cardBackground)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
                         let active = ActivePeptide(
                             peptideID: peptide.id.uuidString,
                             peptideName: peptide.name,
@@ -300,6 +336,7 @@ struct AddToStackSheet: View {
                             reminderHour: Calendar.current.component(.hour, from: reminderTime),
                             reminderMinute: Calendar.current.component(.minute, from: reminderTime)
                         )
+                        active.supplyUnit = doseInput.unit
                         onSave(active)
                         dismiss()
                     } label: {
@@ -310,8 +347,8 @@ struct AddToStackSheet: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PBSolidButtonStyle(tone: .accent))
-                    .disabled(!doseInput.isReadyToSave)
-                    .opacity(doseInput.isReadyToSave ? 1 : 0.55)
+                    .disabled(!canSave)
+                    .opacity(canSave ? 1 : 0.55)
                 }
                 .padding(PB.Space.s4)
             }
@@ -324,6 +361,11 @@ struct AddToStackSheet: View {
                         .foregroundColor(PB.Text.secondary)
                 }
             }
+            .onAppear {
+                if route.isEmpty {
+                    route = routeOptions.first ?? "Route not specified"
+                }
+            }
         }
     }
 
@@ -331,6 +373,10 @@ struct AddToStackSheet: View {
         RoundedRectangle(cornerRadius: PB.Radius.lg)
             .fill(PB.Surface.bg3)
             .overlay(RoundedRectangle(cornerRadius: PB.Radius.lg).stroke(PB.Hairline.regular, lineWidth: 1))
+    }
+
+    private var canSave: Bool {
+        doseInput.isReadyToSave && confirmedSafety && peptide.isTrackableInPersonalLog
     }
 }
 
@@ -363,19 +409,19 @@ private struct StackChoiceButton: View {
 
 struct AddedToStackToast: View {
     var body: some View {
-        HStack(spacing: PBSpacing.sm) {
+        HStack(spacing: PB.Space.s2) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(PBColors.journeyEmerald)
-            Text("Added to your stack")
-                .font(PBFont.labelMedium)
-                .foregroundStyle(PBColors.textPrimary)
+                .foregroundStyle(PB.Section.journeyEmerald)
+            Text("Added to Tracker")
+                .font(PBType.label)
+                .foregroundStyle(PB.Text.primary)
         }
-        .padding(.horizontal, PBSpacing.md)
-        .padding(.vertical, PBSpacing.sm + 2)
-        .background(PBColors.cardDark)
+        .padding(.horizontal, PB.Space.s4)
+        .padding(.vertical, PB.Space.s2 + 2)
+        .background(PB.Section.cardDark)
         .clipShape(Capsule())
         .overlay(
-            Capsule().stroke(PBColors.journeyEmerald.opacity(0.5), lineWidth: 1.5)
+            Capsule().stroke(PB.Section.journeyEmerald.opacity(0.5), lineWidth: 1.5)
         )
         .pbShadow(.emeraldGlow)
     }

@@ -14,26 +14,26 @@ struct MetricsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: PBSpacing.lg) {
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
+            VStack(spacing: PB.Space.s6) {
+                VStack(alignment: .leading, spacing: PB.Space.s4) {
                     Text("DAILY CHECK-IN")
                         .font(.system(size: 11, weight: .black, design: .monospaced))
                         .tracking(1.5)
-                        .foregroundStyle(PBColors.journeyEmerald)
+                        .foregroundStyle(PB.Section.journeyEmerald)
 
                     Text("How are you feeling today?")
-                        .font(PBFont.labelLarge)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(PB.Text.primary)
 
                     Text("A quick score across energy, mood, recovery, sleep, and skin gives Journey a better daily picture.")
-                        .font(PBFont.bodyMedium)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.bodySmall)
+                        .foregroundStyle(PB.Text.secondary)
 
-                    MetricSliderRow(name: "Energy", icon: "bolt.fill", color: PBColors.moltenGold, value: $energy)
-                    MetricSliderRow(name: "Mood", icon: "face.smiling.fill", color: PBColors.bioGreen, value: $mood)
-                    MetricSliderRow(name: "Recovery", icon: "bandage.fill", color: PBColors.electricBlue, value: $recovery)
+                    MetricSliderRow(name: "Energy", icon: "bolt.fill", color: PB.Gold.g500, value: $energy)
+                    MetricSliderRow(name: "Mood", icon: "face.smiling.fill", color: PB.Semantic.ok, value: $mood)
+                    MetricSliderRow(name: "Recovery", icon: "bandage.fill", color: PB.Section.electricBlue, value: $recovery)
                     MetricSliderRow(name: "Sleep", icon: "moon.fill", color: .indigo, value: $sleep)
-                    MetricSliderRow(name: "Skin", icon: "sparkles", color: PBColors.neonCyan, value: $skin)
+                    MetricSliderRow(name: "Skin", icon: "sparkles", color: PB.Section.neonCyan, value: $skin)
 
                     Button {
                         saveMetrics()
@@ -44,66 +44,66 @@ struct MetricsView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(PBPrimaryButtonStyle(gradient: PBColors.journeyGradient, glow: .emeraldGlow))
+                    .buttonStyle(PBPrimaryButtonStyle(gradient: PB.Gradient.journey, glow: .emeraldGlow))
                 }
-                .pbCard(accent: PBColors.journeyEmerald)
+                .pbCard(accent: PB.Section.journeyEmerald)
                 .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
+                VStack(alignment: .leading, spacing: PB.Space.s4) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Recent Check-ins")
-                            .font(PBFont.sectionTitle)
-                            .foregroundStyle(PBColors.textPrimary)
+                            .font(PBType.title2)
+                            .foregroundStyle(PB.Text.primary)
                         Text("Your latest daily entries, kept lightweight and easy to scan.")
-                            .font(PBFont.bodySmall)
-                            .foregroundStyle(PBColors.textSecondary)
+                            .font(PBType.sans(13, relativeTo: .footnote))
+                            .foregroundStyle(PB.Text.secondary)
                     }
 
                     if metrics.isEmpty {
                         ZStack {
-                            RoundedRectangle(cornerRadius: PBRadius.md)
-                                .fill(PBColors.cardDark)
+                            RoundedRectangle(cornerRadius: PB.Radius.compact)
+                                .fill(PB.Section.cardDark)
                                 .frame(height: 200)
 
-                            VStack(spacing: PBSpacing.sm) {
+                            VStack(spacing: PB.Space.s2) {
                                 Image(systemName: "chart.xyaxis.line")
                                     .font(.system(size: 40))
-                                    .foregroundStyle(PBColors.textMuted)
+                                    .foregroundStyle(PB.Text.tertiary)
                                 Text("Log metrics for a few days to build a trend line")
-                                    .font(PBFont.bodySmall)
-                                    .foregroundStyle(PBColors.textMuted)
+                                    .font(PBType.sans(13, relativeTo: .footnote))
+                                    .foregroundStyle(PB.Text.tertiary)
                             }
                         }
                     } else {
-                        VStack(spacing: PBSpacing.sm) {
+                        VStack(spacing: PB.Space.s2) {
                             ForEach(metrics.prefix(7)) { m in
                                 HStack {
                                     Text(m.date.formatted(.dateTime.month(.abbreviated).day()))
-                                        .font(PBFont.labelSmall)
-                                        .foregroundStyle(PBColors.textSecondary)
+                                        .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                                        .foregroundStyle(PB.Text.secondary)
                                         .frame(width: 64, alignment: .leading)
-                                    MetricDot(label: "E", value: m.energy, color: PBColors.moltenGold)
-                                    MetricDot(label: "M", value: m.mood, color: PBColors.bioGreen)
-                                    MetricDot(label: "R", value: m.recovery, color: PBColors.electricBlue)
+                                    MetricDot(label: "E", value: m.energy, color: PB.Gold.g500)
+                                    MetricDot(label: "M", value: m.mood, color: PB.Semantic.ok)
+                                    MetricDot(label: "R", value: m.recovery, color: PB.Section.electricBlue)
                                     MetricDot(label: "S", value: m.sleepQuality, color: .indigo)
-                                    MetricDot(label: "Sk", value: m.skin, color: PBColors.neonCyan)
+                                    MetricDot(label: "Sk", value: m.skin, color: PB.Section.neonCyan)
                                     Spacer()
                                 }
-                                .padding(.horizontal, PBSpacing.md)
-                                .padding(.vertical, PBSpacing.sm)
-                                .background(PBColors.cardDark)
-                                .clipShape(RoundedRectangle(cornerRadius: PBRadius.md))
+                                .padding(.horizontal, PB.Space.s4)
+                                .padding(.vertical, PB.Space.s2)
+                                .background(PB.Section.cardDark)
+                                .clipShape(RoundedRectangle(cornerRadius: PB.Radius.compact))
                             }
                         }
                     }
                 }
                 .padding(.horizontal)
 
-                Spacer(minLength: PBSpacing.xxl)
+                Spacer(minLength: PB.Space.s9)
             }
             .padding(.top)
         }
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
         .navigationTitle("Metrics")
         .onAppear(perform: loadTodayMetric)
     }
@@ -147,17 +147,17 @@ struct MetricSliderRow: View {
     @Binding var value: Double
 
     var body: some View {
-        VStack(spacing: PBSpacing.xs) {
+        VStack(spacing: PB.Space.s1) {
             HStack {
                 Image(systemName: icon)
                     .foregroundStyle(color)
                     .frame(width: 24)
                 Text(name)
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textPrimary)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.primary)
                 Spacer()
                 Text("\(Int(value))/5")
-                    .font(PBFont.labelSmall)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
                     .foregroundStyle(color)
             }
             Slider(value: $value, in: 1...5, step: 1)
@@ -174,8 +174,8 @@ private struct MetricDot: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(PBFont.labelMicro)
-                .foregroundStyle(PBColors.textMuted)
+                .font(PBType.micro)
+                .foregroundStyle(PB.Text.tertiary)
             ZStack {
                 Circle()
                     .fill(color.opacity(valueOpacity))

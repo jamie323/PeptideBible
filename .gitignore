@@ -17,6 +17,7 @@ build/
 Packages/
 Package.pins
 Package.resolved
+.venv-youtube/
 
 # CocoaPods
 Pods/
@@ -35,6 +36,7 @@ Pods/
 .env
 *.p8
 credentials.json
+secrets/
 .vercel
 
 # Working directories (local only)

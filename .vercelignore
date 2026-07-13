@@ -1,10 +1,30 @@
+# Keep the Vercel deploy focused on the static marketing site while
+# avoiding a fragile allowlist that can drop nested assets.
 .git
 .claude
+.playwright-mcp
+.venv-youtube
 .vercel
 PeptideBible
-PeptideBibleTests
 PeptideBible.xcodeproj
+PeptideBibleTests
 build
+design-handoff
 docs
-preview.html
-project.yml
+dogfood-output
+marketing
+metadata
+scripts
+secrets
+tmp
+tools
+website
+*.docx
+*.pdf
+*.md
+*.yml
+requirements-youtube.txt
+FINAL_POLISH_AUDIT.md
+CODEX_TASKS.md
+/.DS_Store
+/*.png

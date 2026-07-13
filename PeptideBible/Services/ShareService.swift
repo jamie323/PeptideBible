@@ -19,7 +19,7 @@ final class ShareService {
             elevatorPitch: peptide.elevatorPitch
         )
         .frame(width: 350)
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
 
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3
@@ -35,13 +35,13 @@ final class ShareService {
         Evidence Score: \(peptide.evidenceScore)/100
         Category: \(peptide.category.rawValue)
 
-        Learn more in The Peptide Bible app
+        Learn more in Peptide Bible
         """
     }
 
     // MARK: - Share Milestone
 
     func streakShareText(days: Int) -> String {
-        "\(days)-day streak on The Peptide Bible! Tracking my peptide journey every day."
+        "\(days)-day streak on Peptide Bible! Tracking my peptide journey every day."
     }
 }

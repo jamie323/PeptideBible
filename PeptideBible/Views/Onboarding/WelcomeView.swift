@@ -22,15 +22,15 @@ struct WelcomeView: View {
                 AnimatedWelcome {
                     AppLogoHeader(
                         title: "Peptide Bible",
-                        subtitle: "Search. Check evidence. Track."
+                        subtitle: "Search. Check. Track."
                     )
                 }
                 .frame(height: 230)
 
                 VStack(spacing: PB.Space.s3) {
-                    PrimaryActionCard(title: "Search Peptides", subtitle: "Fast lookup", icon: "magnifyingglass", action: onNext)
-                    PrimaryActionCard(title: "Check Evidence", subtitle: "Proven vs experimental", icon: "checkmark.seal.fill", accent: PB.Semantic.ok, action: onNext)
-                    PrimaryActionCard(title: "Latest Discoveries", subtitle: "Frontier Radar", icon: "scope", accent: PB.Gold.g500, action: onNext)
+                    featureCard(title: "Search Peptides", subtitle: "Fast lookup", icon: "magnifyingglass", accent: PB.Accent.a300)
+                    featureCard(title: "Check Evidence", subtitle: "Evidence-rated vs experimental", icon: "checkmark.seal.fill", accent: PB.Semantic.ok)
+                    featureCard(title: "Latest Discoveries", subtitle: "Secret Lab", icon: "scope", accent: PB.Gold.g500)
                 }
             }
             .padding(.horizontal, PB.Space.s5)
@@ -38,6 +38,44 @@ struct WelcomeView: View {
             .padding(.bottom, 140)
         }
         .scrollIndicators(.hidden)
+    }
+
+    private func featureCard(title: String, subtitle: String, icon: String, accent: Color) -> some View {
+        HStack(spacing: PB.Space.s3) {
+            Image(systemName: icon)
+                .font(.system(size: 22, weight: .heavy))
+                .foregroundColor(accent)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(accent.opacity(0.16)))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(PBType.title3)
+                    .foregroundColor(.white)
+                Text(subtitle)
+                    .font(PBType.bodySmall)
+                    .foregroundColor(PB.Text.primary)
+            }
+            Spacer()
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 19, weight: .heavy))
+                .foregroundColor(accent)
+        }
+        .padding(PB.Space.s4)
+        .background(
+            RoundedRectangle(cornerRadius: PB.Radius.xl, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [accent.opacity(0.15), PB.Surface.bg3],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PB.Radius.xl, style: .continuous)
+                        .stroke(accent.opacity(0.30), lineWidth: 1)
+                )
+        )
     }
 }
 

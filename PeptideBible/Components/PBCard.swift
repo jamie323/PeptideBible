@@ -24,6 +24,7 @@ struct PBCard<Content: View>: View {
 extension View {
     func pbCardStyle(_ variant: PBCardVariant = .regular) -> some View {
         self
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(PB.Space.s4)
             .background(PBCardBackground(variant: variant))
             .clipShape(RoundedRectangle(cornerRadius: PB.Radius.lg, style: .continuous))
@@ -371,7 +372,7 @@ struct SectionHeader: View {
     }
 }
 
-struct FrontierRadarCard: View {
+struct FrontierSignalCard: View {
     let title: String
     var subtitle: String? = nil
     var score: String? = nil
@@ -434,7 +435,7 @@ struct FrontierRadarCard: View {
     }
 }
 
-struct RadarSweepView: View {
+struct SignalSweepView: View {
     @State private var spin = false
     var accent: Color = PB.Accent.a300
 
@@ -506,12 +507,63 @@ enum PBRarity: String {
 
     var shortLabel: String {
         switch self {
-        case .common: "COM"
-        case .uncommon: "UNC"
-        case .rare: "RARE"
-        case .legendary: "LEG"
-        case .watch: "WATCH"
-        case .caution: "RISK"
+        case .common: "Research"
+        case .uncommon: "B-Tier"
+        case .rare: "A-Tier"
+        case .legendary: "S-Tier"
+        case .watch: "Watchlist"
+        case .caution: "Caution"
+        }
+    }
+}
+
+extension PeptideDisplayClass {
+    var accentColor: Color {
+        switch self {
+        case .metabolic: Color(hex: 0x62D7F5)
+        case .repair: Color(hex: 0x64D98B)
+        case .skin: Color(hex: 0xF0A7D8)
+        case .sleep: Color(hex: 0x8A7CFF)
+        case .cognitive: PB.Section.electricBlue
+        case .hormonal: Color(hex: 0xC68DFF)
+        case .immune: PB.Semantic.ok
+        case .mitochondrial: Color(hex: 0xF4C95D)
+        case .frontier: PB.Gold.g500
+        case .caution: PB.Semantic.err
+        }
+    }
+
+    var shortPurposeLabel: String {
+        switch self {
+        case .metabolic: "Weight / metabolic"
+        case .repair: "Repair / recovery"
+        case .skin: "Skin / hair"
+        case .sleep: "Sleep"
+        case .cognitive: "Cognitive"
+        case .hormonal: "Hormonal"
+        case .immune: "Immune"
+        case .mitochondrial: "Mitochondrial"
+        case .frontier: "Frontier"
+        case .caution: "Caution"
+        }
+    }
+}
+
+extension PeptideCategory {
+    var accentColor: Color {
+        switch self {
+        case .weightLoss: Color(hex: 0x62D7F5)
+        case .recovery: Color(hex: 0x64D98B)
+        case .skinHair: Color(hex: 0xF0A7D8)
+        case .sleep: Color(hex: 0x8A7CFF)
+        case .cognitive: PB.Section.electricBlue
+        case .muscleGrowth: Color(hex: 0xC68DFF)
+        case .sexualHealth: Color(hex: 0xFF7DAA)
+        case .moodAnxiety: Color(hex: 0xF4C95D)
+        case .longevity: Color(hex: 0x7CE7C8)
+        case .antiAging: Color(hex: 0x9FD7FF)
+        case .immune: PB.Semantic.ok
+        case .experimental: PB.Gold.g500
         }
     }
 }
@@ -527,12 +579,11 @@ extension Peptide {
     }
 
     var pbDexNumber: String {
-        let hash = abs(slug.unicodeScalars.reduce(0) { ($0 &* 31) &+ Int($1.value) })
-        return String(format: "#%03d", (hash % max(PeptideCatalog.shippedCount, 1)) + 1)
+        PeptideDexNumber.label(for: slug)
     }
 
     var pbHypeScore: Int {
-        max(1, min(99, 100 - popularityRank))
+        PeptideRankingEngine.hypeScore(for: self)
     }
 }
 
@@ -568,11 +619,12 @@ struct PeptideOrb: View {
     var size: CGFloat = 54
 
     var body: some View {
+        let accent = peptide.category.accentColor
         ZStack {
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [peptide.pbRarity.color.opacity(0.85), PB.Surface.bg4, PB.Surface.bg0],
+                        colors: [accent.opacity(0.92), PB.Surface.bg4, PB.Surface.bg0],
                         center: .topLeading,
                         startRadius: 4,
                         endRadius: size
@@ -583,14 +635,14 @@ struct PeptideOrb: View {
             Image(systemName: peptide.category.icon)
                 .font(.system(size: size * 0.42, weight: .heavy))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundColor(peptide.pbRarity.color)
+                .foregroundColor(accent)
             Circle()
                 .fill(Color.white.opacity(0.26))
                 .frame(width: size * 0.20, height: size * 0.20)
                 .offset(x: -size * 0.18, y: -size * 0.20)
         }
         .frame(width: size, height: size)
-        .shadow(color: peptide.pbRarity.color.opacity(0.26), radius: 12)
+        .shadow(color: accent.opacity(0.30), radius: 12)
         .accessibilityHidden(true)
     }
 }
@@ -627,18 +679,21 @@ struct PeptideSignalCard: View {
                     Text(peptide.name)
                         .font(PBType.title3)
                         .foregroundColor(PB.Text.primary)
-                        .lineLimit(1)
-                    Text(peptide.category.rawValue)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.76)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("\(peptide.category.rawValue) • \(peptide.peptideClass.shortPurposeLabel)")
                         .font(PBType.bodySmall)
                         .foregroundColor(PB.Text.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             HStack(spacing: 6) {
-                stat("EV", value: peptide.verificationStatus == .draft ? "?" : "\(peptide.evidenceScore)", color: peptide.pbRarity.color)
-                stat("HY", value: "\(peptide.pbHypeScore)", color: PB.Gold.g500)
-                stat("SR", value: "\(peptide.sourcePacket.count)", color: PB.Accent.a300)
+                stat("Evidence", value: peptide.verificationStatus == .draft ? "?" : "\(peptide.evidenceScore)", color: peptide.pbRarity.color)
+                stat("Attention", value: "\(peptide.pbHypeScore)", color: PB.Gold.g500)
+                stat("Sources", value: "\(peptide.displaySourceCount)", color: PB.Accent.a300)
             }
         }
         .padding(PB.Space.s3)
@@ -673,6 +728,8 @@ struct PeptideSignalCard: View {
             Text(label)
                 .font(PBType.mono(8, weight: .heavy))
                 .foregroundColor(PB.Text.tertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.68)
             Text(value)
                 .font(PBType.mono(14, weight: .semibold))
                 .foregroundColor(PB.Text.primary)

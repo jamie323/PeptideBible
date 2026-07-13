@@ -1,22 +1,13 @@
-# iPhone 17 Pro Max Screenshot Set
+# Current App Store Screenshot Set
 
-Captured on April 19, 2026 from the current simulator build in light mode with a standardized status bar.
+Final launch screenshots for the iPhone 6.7-inch App Store slot. The supplied artwork was flattened to opaque PNG and resized to `1290 x 2796`.
 
-All screenshots in this folder are `1320 x 2868`.
+Included:
+- `peptidex.png`
+- `detail.png`
+- `secretLab.png`
+- `evidence.png`
+- `goal-mode.png`
+- `stack.png`
 
-## Recommended Upload Order
-
-1. `home.png`
-   Caption: `Explore a curated peptide library`
-2. `encyclopedia.png`
-   Caption: `Browse peptides by trend and category`
-3. `detail.png`
-   Caption: `See evidence, history, and research context`
-4. `goalSearch.png`
-   Caption: `Find peptides by your goals`
-5. `journey.png`
-   Caption: `Track doses, reminders, and progress`
-6. `secretLab.png`
-   Caption: `Follow emerging research watchlists`
-7. `paywall.png`
-   Caption: `Unlock the full library with Bible Pass`
+`contact-sheet.png` is included for quick visual audit only and should not be uploaded to App Store Connect.

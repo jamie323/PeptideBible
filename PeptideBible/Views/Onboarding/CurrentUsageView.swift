@@ -22,8 +22,8 @@ struct CurrentUsageView: View {
         VStack(spacing: 0) {
             OnboardingStep(
                 step: 4,
-                label: "Stack",
-                title: "Anything already on your radar?",
+                label: "Tracker",
+                title: "Anything already on your list?",
                 subtitle: "Pick what you know. Or skip it.",
                 onBack: onBack,
                 onSkip: onNext
@@ -43,7 +43,7 @@ struct CurrentUsageView: View {
         let isOn = selectedPeptides.contains(name) && !noneSelected
         return SelectableCard(
             title: name,
-            icon: "capsule.fill",
+            icon: icon(for: name),
             isSelected: isOn,
             accent: accent(for: name),
             minHeight: 112
@@ -65,6 +65,16 @@ struct CurrentUsageView: View {
                 selectedPeptides.removeAll()
                 selectedPeptides.insert(noneKey)
             }
+        }
+    }
+
+    private func icon(for name: String) -> String {
+        switch name {
+        case "BPC-157", "TB-500": "bandage.fill"
+        case "Semaglutide", "Tirzepatide", "Retatrutide": "drop.fill"
+        case "GHK-Cu": "sparkles"
+        case "CJC-1295", "Ipamorelin": "figure.strengthtraining.traditional"
+        default: "capsule.fill"
         }
     }
 

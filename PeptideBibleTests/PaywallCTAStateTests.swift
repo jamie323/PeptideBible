@@ -28,7 +28,7 @@ final class PaywallCTAStateTests: XCTestCase {
         XCTAssertFalse(state.isDisabled)
     }
 
-    func testYearlyIntroOfferUsesTrialCTA() {
+    func testYearlyIntroOfferKeepsBilledPlanPrimary() {
         let state = PaywallCTAState.make(
             selectedPlan: .yearly,
             hasProduct: true,
@@ -37,8 +37,8 @@ final class PaywallCTAStateTests: XCTestCase {
             isRestoring: false
         )
 
-        XCTAssertEqual(state.title, "Start 7-Day Free Trial")
-        XCTAssertEqual(state.detail, "Then billed yearly through the App Store. Cancel anytime.")
+        XCTAssertEqual(state.title, "Start Yearly Membership")
+        XCTAssertEqual(state.detail, "Trial may be available; then billed yearly through the App Store. Cancel anytime.")
         XCTAssertFalse(state.isDisabled)
     }
 
@@ -81,12 +81,12 @@ final class PaywallCTAStateTests: XCTestCase {
         XCTAssertTrue(state.isDisabled)
     }
 
-    func testUnavailablePurchaseErrorUsesActionableSandboxCopy() {
+    func testUnavailablePurchaseErrorUsesUserSafeCopy() {
         let message = PaywallPurchaseErrorMessage.make(from: "This item is not available.")
 
         XCTAssertEqual(
             message,
-            "This plan is not available in the App Store sandbox yet. Check the product in App Store Connect, then tap Retry App Store Pricing."
+            "This plan is temporarily unavailable through the App Store. Please try again shortly."
         )
     }
 }

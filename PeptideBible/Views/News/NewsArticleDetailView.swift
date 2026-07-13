@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MARK: - NewsArticleDetailView (legacy)
-// Preserved from NewsFeedView.swift.bak so article links keep opening the
+// Preserved so article links keep opening the
 // existing detail UI while the feed layer is redesigned.
 
 struct NewsArticleDetailView: View {
@@ -14,19 +14,19 @@ struct NewsArticleDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: PBSpacing.lg) {
-                VStack(alignment: .leading, spacing: PBSpacing.md) {
+            VStack(alignment: .leading, spacing: PB.Space.s6) {
+                VStack(alignment: .leading, spacing: PB.Space.s4) {
                     Text(article.category.rawValue.uppercased())
-                        .font(PBFont.labelMicro)
-                        .foregroundStyle(isPremiumPreview ? PBColors.moltenGold : PBColors.electricBlue)
+                        .font(PBType.micro)
+                        .foregroundStyle(isPremiumPreview ? PB.Gold.g500 : PB.Section.electricBlue)
 
                     Text(article.title)
-                        .font(PBFont.screenTitle)
-                        .foregroundStyle(PBColors.textPrimary)
+                        .font(PBType.title1)
+                        .foregroundStyle(PB.Text.primary)
 
                     Text(article.publishedAt.formatted(.dateTime.month(.wide).day().year()))
-                        .font(PBFont.bodySmall)
-                        .foregroundStyle(PBColors.textMuted)
+                        .font(PBType.sans(13, relativeTo: .footnote))
+                        .foregroundStyle(PB.Text.tertiary)
 
                     if article.category == .secretLab {
                         FlowRow(spacing: 6) {
@@ -48,33 +48,33 @@ struct NewsArticleDetailView: View {
                 .padding(.top)
 
                 if isPremiumPreview {
-                    VStack(alignment: .leading, spacing: PBSpacing.md) {
+                    VStack(alignment: .leading, spacing: PB.Space.s4) {
                         Text(article.body)
-                            .font(PBFont.bodyMedium)
-                            .foregroundStyle(PBColors.textSecondary)
+                            .font(PBType.bodySmall)
+                            .foregroundStyle(PB.Text.secondary)
 
                         if let disclaimer = article.disclaimer {
                             Text(disclaimer)
-                                .font(PBFont.bodySmall)
-                                .foregroundStyle(PBColors.textMuted)
+                                .font(PBType.sans(13, relativeTo: .footnote))
+                                .foregroundStyle(PB.Text.tertiary)
                         }
 
                         if let sourceURL = article.sourceURL,
                            let url = URL(string: sourceURL) {
                             Link(destination: url) {
                                 Label("Open linked source", systemImage: "arrow.up.right.square")
-                                    .font(PBFont.labelMedium)
-                                    .foregroundStyle(PBColors.electricBlue)
+                                    .font(PBType.label)
+                                    .foregroundStyle(PB.Section.electricBlue)
                             }
                         } else {
-                            Text("No primary source packet is linked yet, so keep this one in the rumor lane.")
-                                .font(PBFont.bodySmall)
-                                .foregroundStyle(PBColors.textMuted)
+                            Text("No primary source is linked yet, so keep this one in the watchlist lane.")
+                                .font(PBType.sans(13, relativeTo: .footnote))
+                                .foregroundStyle(PB.Text.tertiary)
                         }
 
-                        Text("Unlock Bible Pass for the extended context, deeper watch notes, and premium Secret Lab coverage.")
-                            .font(PBFont.bodySmall)
-                            .foregroundStyle(PBColors.textMuted)
+                        Text("Unlock Peptide Pass for the extended context, deeper watch notes, and premium Secret Lab coverage.")
+                            .font(PBType.sans(13, relativeTo: .footnote))
+                            .foregroundStyle(PB.Text.tertiary)
 
                         Button(action: onUnlock) {
                             HStack {
@@ -87,27 +87,27 @@ struct NewsArticleDetailView: View {
                     }
                     .pbCard(isPremium: true)
                 } else {
-                    VStack(alignment: .leading, spacing: PBSpacing.md) {
+                    VStack(alignment: .leading, spacing: PB.Space.s4) {
                         Text(article.body)
-                            .font(PBFont.bodyMedium)
-                            .foregroundStyle(PBColors.textSecondary)
+                            .font(PBType.bodySmall)
+                            .foregroundStyle(PB.Text.secondary)
 
                         if let sourceURL = article.sourceURL,
                            let url = URL(string: sourceURL) {
                             Link(destination: url) {
                                 Label("Open source", systemImage: "arrow.up.right.square")
-                                    .font(PBFont.labelMedium)
-                                    .foregroundStyle(PBColors.electricBlue)
+                                    .font(PBType.label)
+                                    .foregroundStyle(PB.Section.electricBlue)
                             }
                         }
                     }
-                    .pbCard(accent: PBColors.electricBlue)
+                    .pbCard(accent: PB.Section.electricBlue)
                 }
             }
             .padding(.horizontal)
             .padding(.bottom, 120)
         }
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

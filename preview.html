@@ -384,7 +384,7 @@
       <div class="section">Goal</div>
       <div class="grid" id="goalGrid"></div>
       <div class="card gold-card" style="margin-top:12px;">
-        <div class="between"><div><h3>Bible Pass preview</h3><p>Free tier shows the first signals. Premium unlocks the full match context.</p></div><span class="score">↗</span></div>
+        <div class="between"><div><h3>Peptide Pass preview</h3><p>Free tier shows the first signals. Premium unlocks the full match context.</p></div><span class="score">↗</span></div>
       </div>
     </section>
 
@@ -437,7 +437,7 @@
     <section class="screen" data-screen="paywall">
       <button class="btn secondary small" data-action="back">× Close</button>
       <div class="hero gold-card">
-        <div class="eyebrow">Bible Pass</div>
+        <div class="eyebrow">Peptide Pass</div>
         <h1>Unlock everything.</h1>
         <p>Full 200+ map, Lab source trail, deeper goal matching, and tracking tools.</p>
       </div>
@@ -541,7 +541,7 @@ function renderPeptideRow(p) {
         <h3>${p.name}</h3>
         <p>${p.pitch}</p>
         <span class="pill blue">${p.status}</span>
-        <span class="pill ${p.access === "free" ? "green" : "gold"}">${locked ? "Bible Pass" : p.category}</span>
+        <span class="pill ${p.access === "free" ? "green" : "gold"}">${locked ? "Peptide Pass" : p.category}</span>
       </span>
       <strong>${locked ? "🔒" : "›"}</strong>
     </button>`;
@@ -571,7 +571,7 @@ function render() {
   const isLockedDetail = detail.access === "premium" && !state.premium;
   $("#detailHero").innerHTML = `<div class="eyebrow">${detail.category}</div><h1>${detail.name}</h1><p>${detail.pitch}</p><span class="pill gold">${isLockedDetail ? "Premium preview" : "Unlocked"}</span>${isLockedDetail ? '<button class="btn gold small" data-screen-target="paywall">Unlock source trail</button>' : ""}`;
   $("#detailScores").innerHTML = `<div class="card"><h3>${detail.evidence}</h3><p>Evidence</p></div><div class="card"><h3>#${detail.popularity}</h3><p>Popularity</p></div><div class="card"><h3>${detail.status}</h3><p>Status</p></div><div class="card"><h3>${detail.access === "free" || state.premium ? "Open" : "Locked"}</h3><p>Access</p></div>`;
-  $("#detailBody").textContent = isLockedDetail ? "This preview shows the headline signal. Bible Pass unlocks the source trail, deeper notes, and full context." : detail.pitch;
+  $("#detailBody").textContent = isLockedDetail ? "This preview shows the headline signal. Peptide Pass unlocks the source trail, deeper notes, and full context." : detail.pitch;
   $("#detailSafety").textContent = detail.safety;
 
   $("#premiumToggle").classList.toggle("on", state.premium);

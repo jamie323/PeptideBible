@@ -6,26 +6,26 @@ struct TrendingPeptidesView: View {
         .prefix(3)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.md) {
+        VStack(alignment: .leading, spacing: PB.Space.s4) {
             HStack {
                 Image(systemName: "flame.fill")
                     .foregroundStyle(.orange)
                 Text("Trending Now")
-                    .font(PBFont.sectionTitle)
-                    .foregroundStyle(PBColors.textPrimary)
+                    .font(PBType.title2)
+                    .foregroundStyle(PB.Text.primary)
                 Spacer()
                 Text("See All")
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.electricBlue)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Section.electricBlue)
             }
             .padding(.horizontal)
 
             Text("Editorial watchlist based on current research attention")
-                .font(PBFont.bodySmall)
-                .foregroundStyle(PBColors.textSecondary)
+                .font(PBType.sans(13, relativeTo: .footnote))
+                .foregroundStyle(PB.Text.secondary)
                 .padding(.horizontal)
 
-            VStack(spacing: PBSpacing.sm) {
+            VStack(spacing: PB.Space.s2) {
                 ForEach(Array(peptides.enumerated()), id: \.element.id) { index, peptide in
                     TrendingRow(
                         rank: index + 1,
@@ -47,19 +47,19 @@ struct TrendingRow: View {
     let trend: TrendDirection
 
     var body: some View {
-        HStack(spacing: PBSpacing.md) {
+        HStack(spacing: PB.Space.s4) {
             Text("#\(rank)")
-                .font(PBFont.rounded(24, weight: .heavy))
-                .foregroundStyle(PBColors.homeAzure)
+                .font(PBType.sans(24, weight: .heavy))
+                .foregroundStyle(PB.Section.homeAzure)
                 .frame(width: 48)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(PBFont.labelLarge)
-                    .foregroundStyle(PBColors.textPrimary)
+                    .font(PBType.sans(17, weight: .semibold, relativeTo: .body))
+                    .foregroundStyle(PB.Text.primary)
                 Text(category)
-                    .font(PBFont.labelSmall)
-                    .foregroundStyle(PBColors.textSecondary)
+                    .font(PBType.sans(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(PB.Text.secondary)
             }
 
             Spacer()
@@ -68,7 +68,7 @@ struct TrendingRow: View {
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(trendColor)
         }
-        .pbCard(accent: PBColors.homeAzure)
+        .pbCard(accent: PB.Section.homeAzure)
     }
 
     private var trendIcon: String {
@@ -81,15 +81,15 @@ struct TrendingRow: View {
 
     private var trendColor: Color {
         switch trend {
-        case .up: PBColors.bioGreen
-        case .down: PBColors.errorRed
-        case .stable: PBColors.textSecondary
+        case .up: PB.Semantic.ok
+        case .down: PB.Semantic.err
+        case .stable: PB.Text.secondary
         }
     }
 }
 
 #Preview {
     TrendingPeptidesView()
-        .background(PBColors.deepSpaceNavy)
+        .background(PB.Section.deepSpaceNavy)
         .preferredColorScheme(.dark)
 }

@@ -32,7 +32,7 @@ Also add one explicit in-app share/rate row in Settings (see #3).
 
 ### 2. Settings is missing legally-required and conversion-critical rows
 `HomeView.swift` → `SettingsView` currently contains only:
-- Access status card ("Free Mode" / "Bible Pass Active")
+- Access status card ("Free Mode" / "Peptide Pass Active")
 - Tester Premium toggle (DEBUG only)
 
 Missing — Apple will likely reject for the first three:
@@ -174,7 +174,7 @@ like a true start, not a continuation.
 
 ### 14. Bible tab "0 cards" flicker on first load
 First launch into the Bible tab showed `Peptidex 0 cards · 0 shown · 0 more
-· Bible Pass` for ~600ms before populating. Add a skeleton loading state
+· Peptide Pass` for ~600ms before populating. Add a skeleton loading state
 (or at minimum hide the unlock footer + "shown" line until
 `vm.peptides.isEmpty == false`).
 

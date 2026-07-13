@@ -7,15 +7,15 @@ struct EvidenceMeterView: View {
     @State private var animatedScore: CGFloat = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PBSpacing.xs) {
+        VStack(alignment: .leading, spacing: PB.Space.s1) {
             if showLabel {
                 HStack {
                     Text("Evidence Score")
-                        .font(PBFont.labelMicro)
-                        .foregroundStyle(PBColors.textSecondary)
+                        .font(PBType.micro)
+                        .foregroundStyle(PB.Text.secondary)
                     Spacer()
                     Text(strengthLabel)
-                        .font(PBFont.labelMicro)
+                        .font(PBType.micro)
                         .foregroundStyle(strengthColor)
                 }
             }
@@ -24,7 +24,7 @@ struct EvidenceMeterView: View {
                 ZStack(alignment: .leading) {
                     // Background track
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(PBColors.cardDarkElevated)
+                        .fill(PB.Section.cardDarkElevated)
                         .frame(height: 8)
 
                     // Filled portion
@@ -61,20 +61,20 @@ struct EvidenceMeterView: View {
 
     private var strengthColor: Color {
         switch score {
-        case 0..<25: PBColors.warningAmber
-        case 25..<50: PBColors.neonCyan
-        case 50..<75: PBColors.electricBlue
-        case 75..<90: PBColors.bioGreen
-        default: PBColors.bioGreen
+        case 0..<25: PB.Semantic.warn
+        case 25..<50: PB.Section.neonCyan
+        case 50..<75: PB.Section.electricBlue
+        case 75..<90: PB.Semantic.ok
+        default: PB.Semantic.ok
         }
     }
 
     private var gradientColors: [Color] {
         switch score {
-        case 0..<25: [PBColors.warningAmber, PBColors.warningAmber.opacity(0.6)]
-        case 25..<50: [PBColors.neonCyan, PBColors.electricBlue]
-        case 50..<75: [PBColors.electricBlue, PBColors.neonCyan]
-        default: [PBColors.electricBlue, PBColors.bioGreen]
+        case 0..<25: [PB.Semantic.warn, PB.Semantic.warn.opacity(0.6)]
+        case 25..<50: [PB.Section.neonCyan, PB.Section.electricBlue]
+        case 50..<75: [PB.Section.electricBlue, PB.Section.neonCyan]
+        default: [PB.Section.electricBlue, PB.Semantic.ok]
         }
     }
 }
@@ -88,6 +88,6 @@ struct EvidenceMeterView: View {
         EvidenceMeterView(score: 95)
     }
     .padding()
-    .background(PBColors.deepSpaceNavy)
+    .background(PB.Section.deepSpaceNavy)
     .preferredColorScheme(.dark)
 }

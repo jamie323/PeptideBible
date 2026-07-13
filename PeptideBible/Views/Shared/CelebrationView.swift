@@ -6,7 +6,7 @@ import Combine
 // right intensity, color, emoji, and message so the firing site stays a one-liner.
 
 enum CelebrationEvent: String {
-    case firstDose           // User logged their first-ever dose
+    case firstDose           // User logged their first personal-log entry
     case firstStackAdd       // Added their first active peptide
     case firstSiteRotation   // Used a new injection site for the first time
     case firstBookmark       // Bookmarked first goal match (unused; kept for future)
@@ -16,11 +16,11 @@ enum CelebrationEvent: String {
     case streak100           // 100-day legendary
     case firstMetricLog      // First time logging health metrics
     case onboardingComplete  // Finished onboarding
-    case subscribed          // Became a Bible Pass member
+    case subscribed          // Became a Peptide Pass member
 
     var title: String {
         switch self {
-        case .firstDose: "FIRST DOSE LOGGED"
+        case .firstDose: "FIRST ENTRY LOGGED"
         case .firstStackAdd: "STACK STARTED"
         case .firstSiteRotation: "SITE LOGGED"
         case .firstBookmark: "SAVED"
@@ -30,14 +30,14 @@ enum CelebrationEvent: String {
         case .streak100: "100 DAYS — LEGENDARY"
         case .firstMetricLog: "FIRST CHECK-IN"
         case .onboardingComplete: "WELCOME TO THE BIBLE"
-        case .subscribed: "BIBLE PASS UNLOCKED"
+        case .subscribed: "PEPTIDE PASS UNLOCKED"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .firstDose: "You're on the board. Let's keep the chain alive."
-        case .firstStackAdd: "Your protocol is live. Time to track it."
+        case .firstDose: "You're on the board. Keep the record clean."
+        case .firstStackAdd: "Your tracker log is live."
         case .firstSiteRotation: "Rotation tracked — healthier tissue ahead."
         case .firstBookmark: "Added to your list."
         case .streak3: "Three in a row — momentum is real."
@@ -46,7 +46,7 @@ enum CelebrationEvent: String {
         case .streak100: "Elite territory. One in a thousand."
         case .firstMetricLog: "Tracking outcomes is the secret to results."
         case .onboardingComplete: "You have access to 3 free peptides."
-        case .subscribed: "\(PeptideCatalog.shippedCount) curated peptides, Secret Lab, full tracker."
+        case .subscribed: "\(PeptideCatalog.shippedCount) curated peptides, Secret Lab, tracker log."
         }
     }
 
@@ -79,11 +79,11 @@ enum CelebrationEvent: String {
 
     var primaryColor: Color {
         switch self {
-        case .firstDose, .firstStackAdd, .streak3: PBColors.journeyEmerald
-        case .firstSiteRotation, .firstMetricLog: PBColors.electricBlue
-        case .streak7, .streak30, .streak100, .subscribed: PBColors.moltenGold
-        case .firstBookmark: PBColors.goalOrange
-        case .onboardingComplete: PBColors.bibleViolet
+        case .firstDose, .firstStackAdd, .streak3: PB.Section.journeyEmerald
+        case .firstSiteRotation, .firstMetricLog: PB.Section.electricBlue
+        case .streak7, .streak30, .streak100, .subscribed: PB.Gold.g500
+        case .firstBookmark: PB.Section.goalOrange
+        case .onboardingComplete: PB.Section.bibleViolet
         }
     }
 }
@@ -197,7 +197,7 @@ struct CelebrationView: View {
                     }
                 case .fireworksBig:
                     ZStack {
-                        FireworksView(color: PBColors.moltenGold, bursts: 6)
+                        FireworksView(color: PB.Gold.g500, bursts: 6)
                         FireworksView(color: event.primaryColor, bursts: 4)
                         ConfettiView(primary: event.primaryColor, density: 1)
                     }
@@ -205,30 +205,30 @@ struct CelebrationView: View {
             }
 
             // Message card
-            VStack(spacing: PBSpacing.sm) {
+            VStack(spacing: PB.Space.s2) {
                 Text(event.emoji)
                     .font(.system(size: 80))
                     .shadow(color: event.primaryColor.opacity(0.7), radius: 20)
 
                 Text(event.title)
-                    .font(PBFont.rounded(28, weight: .heavy))
+                    .font(PBType.sans(28, weight: .heavy))
                     .tracking(2)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white)
                     .shadow(color: event.primaryColor.opacity(0.8), radius: 12)
 
                 Text(event.subtitle)
-                    .font(PBFont.bodyMedium)
+                    .font(PBType.bodySmall)
                     .foregroundStyle(Color.white.opacity(0.9))
                     .multilineTextAlignment(.center)
             }
-            .padding(.horizontal, PBSpacing.xl)
-            .padding(.vertical, PBSpacing.lg)
+            .padding(.horizontal, PB.Space.s7)
+            .padding(.vertical, PB.Space.s6)
             .background(
-                RoundedRectangle(cornerRadius: PBRadius.xxl)
-                    .fill(PBColors.deepSpaceNavy.opacity(0.85))
+                RoundedRectangle(cornerRadius: PB.Radius.xxl)
+                    .fill(PB.Section.deepSpaceNavy.opacity(0.85))
                     .overlay(
-                        RoundedRectangle(cornerRadius: PBRadius.xxl)
+                        RoundedRectangle(cornerRadius: PB.Radius.xxl)
                             .stroke(event.primaryColor.opacity(0.7), lineWidth: 2)
                     )
             )
@@ -236,7 +236,7 @@ struct CelebrationView: View {
             .scaleEffect(labelScale)
             .opacity(labelOpacity)
             .offset(y: labelOffset)
-            .padding(.horizontal, PBSpacing.xl)
+            .padding(.horizontal, PB.Space.s7)
         }
         .onAppear {
             // Haptic punch
@@ -309,7 +309,7 @@ private struct ConfettiView: View {
     @State private var startTime: Date = .now
 
     private var colors: [Color] {
-        [primary, PBColors.moltenGold, PBColors.neonCyan, PBColors.bibleMagenta, PBColors.journeyLime]
+        [primary, PB.Gold.g500, PB.Section.neonCyan, PB.Section.bibleMagenta, PB.Section.journeyLime]
     }
 
     var body: some View {
@@ -405,14 +405,14 @@ private struct FireworksView: View {
 
 #Preview("Fireworks") {
     ZStack {
-        PBColors.deepSpaceNavy.ignoresSafeArea()
+        PB.Section.deepSpaceNavy.ignoresSafeArea()
         CelebrationView(event: .streak7)
     }
 }
 
 #Preview("Stars") {
     ZStack {
-        PBColors.deepSpaceNavy.ignoresSafeArea()
+        PB.Section.deepSpaceNavy.ignoresSafeArea()
         CelebrationView(event: .firstDose)
     }
 }
